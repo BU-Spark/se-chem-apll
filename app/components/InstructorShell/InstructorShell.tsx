@@ -30,7 +30,7 @@ export default function InstructorShell({
         <div className={styles.brand}>
           <span className={styles.brandMark}>Spark 26</span>
           <span className={styles.brandSub}>{teaching ? 'Instructor' : 'Workspaces'}</span>
-          <UserButton afterSignOutUrl="/sign-in" />
+          <UserButton />
         </div>
         <SidebarNavigation items={items} />
       </aside>
