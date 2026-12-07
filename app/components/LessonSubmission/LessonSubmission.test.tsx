@@ -41,7 +41,7 @@ it('reuses the pending key after a lost response and displays the saved receipt'
   expect(await screen.findByRole('heading', { name: 'Submission receipt' })).toBeInTheDocument();
   expect(screen.getByText('Submission details').closest('details')).toHaveAttribute('open');
   expect(screen.getByText('80%')).toBeInTheDocument();
-  expect(screen.getByText('10% of earned score')).toBeInTheDocument();
+  expect(screen.getByText('Late penalty').nextSibling).toHaveTextContent('10% of earned score');
   expect(screen.getByText('72%')).toBeInTheDocument();
   expect(fetchMock.mock.calls.map(([, init]) => JSON.parse(init.body))).toEqual([
     { action: 'submitRoadmap', key: view.pendingKey },

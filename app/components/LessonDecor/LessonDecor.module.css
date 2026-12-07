@@ -11,12 +11,15 @@
   pointer-events: none;
 }
 
+/* Tall pictures stop at 6rem high, wide ones at 10rem wide, so none reaches the title. */
 .topLeft,
 .topRight,
 .bottomRight {
   position: absolute;
   width: auto;
-  height: 6rem;
+  height: auto;
+  max-width: 10rem;
+  max-height: 6rem;
 }
 
 .topLeft {

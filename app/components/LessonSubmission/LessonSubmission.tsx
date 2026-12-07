@@ -24,7 +24,9 @@ function ReceiptView({ receipt }: { receipt: Receipt }) {
         </div>
         <div>
           <dt>Late penalty</dt>
-          <dd>{percent(receipt.penaltyPercent)} of earned score</dd>
+          <dd>
+            {percent(receipt.penaltyPercent)} <span className={styles.unit}>of earned score</span>
+          </dd>
         </div>
         <div>
           <dt>Final grade</dt>
