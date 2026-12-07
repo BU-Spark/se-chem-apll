@@ -6,7 +6,7 @@
   flex-wrap: wrap;
 }
 .progress {
-  color: #334155;
+  color: var(--apll-text);
   font-size: 0.9rem;
   margin: 0;
 }
@@ -29,9 +29,9 @@
 }
 .group {
   container: checkpoint-group / inline-size;
-  border: 1px solid #dbe3ee;
+  border: 1px solid var(--apll-line);
   border-radius: 1rem;
-  background: #f8fafc;
+  background: var(--apll-cream);
   overflow: hidden;
 }
 .groupHeader {
@@ -48,26 +48,26 @@
 }
 .groupHeader::before {
   content: '▸';
-  color: #64748b;
+  color: var(--apll-icon);
 }
 .group[open] > .groupHeader::before {
   content: '▾';
 }
 .groupHeader:focus-visible {
-  outline: 2px solid #2563eb;
+  outline: 2px solid var(--apll-teal-ring);
   outline-offset: -3px;
   border-radius: 1rem;
 }
 .groupName {
   grid-column: 2;
   font-weight: 650;
-  color: #334155;
+  color: var(--apll-text);
   overflow-wrap: anywhere;
 }
 .count {
   grid-column: 3;
   font-size: 0.8rem;
-  color: #64748b;
+  color: var(--apll-icon);
 }
 .time,
 .unplaced {
@@ -92,7 +92,7 @@
   padding: 0 1rem 1rem;
 }
 .hint {
-  color: #64748b;
+  color: var(--apll-icon);
   font-size: 0.85rem;
   line-height: 1.5;
 }
@@ -115,7 +115,7 @@
 .manualTime label {
   display: grid;
   gap: 0.35rem;
-  color: #475569;
+  color: var(--apll-icon);
   font-size: 0.8rem;
   font-weight: 600;
 }
@@ -123,14 +123,14 @@
   width: 7rem;
   max-width: 100%;
   padding: 0.6rem 0.75rem;
-  border: 1px solid #cbd5e1;
+  border: 1px solid var(--apll-line);
   border-radius: 0.5rem;
   font: inherit;
-  background: white;
+  background: var(--apll-cream);
   color: #0f172a;
 }
 .manualTime input:focus-visible {
-  outline: 2px solid #2563eb;
+  outline: 2px solid var(--apll-teal-ring);
   outline-offset: 2px;
 }
 .error {
@@ -139,11 +139,11 @@
 }
 .noVideo,
 .orderNotice {
-  border: 1px solid #dbe3ee;
-  background: #f8fafc;
+  border: 1px solid var(--apll-line);
+  background: var(--apll-cream);
   border-radius: 0.75rem;
   padding: 1rem;
-  color: #475569;
+  color: var(--apll-icon);
   line-height: 1.5;
 }
 @container checkpoint-authoring (max-width: 65rem) {
@@ -186,13 +186,13 @@
   font-size: 1rem;
   font-weight: 600;
   line-height: 1.4;
-  color: #111827;
+  color: var(--apll-text);
 }
 .subtitle {
   margin: 0;
   font-size: 0.85rem;
   line-height: 1.5;
-  color: #6b7280;
+  color: var(--apll-icon);
 }
 
 @container checkpoint-group (max-width: 32rem) {

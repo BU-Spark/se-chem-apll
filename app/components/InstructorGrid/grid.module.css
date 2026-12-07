@@ -8,13 +8,13 @@
 .title {
   font-size: 1.75rem;
   font-weight: 700;
-  color: #111827;
+  color: var(--apll-text);
 }
 
 .createButton {
   padding: 0.55rem 1.2rem;
-  background: #1f5fab;
-  color: #fff;
+  background: var(--apll-teal);
+  color: var(--apll-text);
   border-radius: 0.6rem;
   text-decoration: none;
   font-size: 0.9rem;
@@ -27,7 +27,7 @@
 }
 
 .empty {
-  color: #6b7280;
+  color: var(--apll-icon);
   font-size: 0.95rem;
 }
 
@@ -53,7 +53,7 @@
   max-width: 100%;
 }
 .filters :is(input, button, a):focus-visible {
-  outline: 2px solid #1f5fab;
+  outline: 2px solid var(--apll-teal-ring);
   outline-offset: 2px;
 }
 .filterActions {
@@ -67,9 +67,9 @@
   min-height: 36px;
   font: inherit;
   font-size: 0.8rem;
-  color: #1f5fab;
-  background: #eff6ff;
-  border: 1px solid #bfdbfe;
+  color: var(--apll-teal-ink);
+  background: var(--apll-teal-pale);
+  border: 1px solid var(--apll-teal-soft);
   border-radius: 0.45rem;
   padding: 0.4rem 0.7rem;
   cursor: pointer;
@@ -77,7 +77,7 @@
   white-space: nowrap;
 }
 .filterActions button:hover {
-  background: #dbeafe;
+  background: var(--apll-teal-pale);
 }
 .gridMeta {
   display: flex;
@@ -91,7 +91,7 @@
 .sortDescription {
   margin: 0;
   font-size: 0.8rem;
-  color: #6b7280;
+  color: var(--apll-icon);
   overflow-wrap: anywhere;
 }
 .srOnly {
@@ -134,25 +134,25 @@
   border: 0;
   padding: 0;
   background: transparent;
-  color: #1f5fab;
+  color: var(--apll-teal-ink);
   text-decoration: underline;
   cursor: pointer;
   font: inherit;
 }
 .lessonDialog button {
-  border: 1px solid #cbd5e1;
+  border: 1px solid var(--apll-line);
   border-radius: 0.4rem;
-  background: white;
+  background: var(--apll-cream);
   padding: 0.5rem 0.75rem;
   cursor: pointer;
-  color: #334155;
+  color: var(--apll-text);
   font: inherit;
 }
 .lessonDialog {
   margin: auto;
   max-width: min(500px, 90vw);
   max-height: 80vh;
-  border: 1px solid #d1d5db;
+  border: 1px solid var(--apll-line);
   border-radius: 0.75rem;
   padding: 1.5rem;
 }
@@ -171,14 +171,14 @@
   display: none;
 }
 .titleLink {
-  color: #1f5fab;
+  color: var(--apll-teal-ink);
   text-decoration: underline;
   text-underline-offset: 2px;
 }
 .titleLink:focus-visible,
 .newTabLink:focus-visible,
 .usageButton:focus-visible {
-  outline: 2px solid #2563eb;
+  outline: 2px solid var(--apll-teal-ring);
   outline-offset: 2px;
 }
 
@@ -205,8 +205,8 @@
 }
 .newTabLink:hover,
 .newTabLink:focus-visible {
-  color: #1f5fab;
-  background: #e7f0fc;
+  color: var(--apll-teal-ink);
+  background: var(--apll-teal-pale);
 }
 
 .statusBadge {
@@ -235,7 +235,7 @@
   display: flex;
   align-items: center;
   gap: 0.5rem;
-  color: #374151;
+  color: var(--apll-text);
   font-size: 0.875rem;
 }
 
@@ -248,14 +248,14 @@
   width: 1rem;
   height: 1rem;
   margin: 0;
-  accent-color: #1f5fab;
+  accent-color: var(--apll-teal-ring);
 }
 
 .rowDeleteButton {
   padding: 4px 8px;
   border: 1px solid #f1c8c8;
   border-radius: 5px;
-  background: white;
+  background: var(--apll-cream);
   color: #a42222;
   font: inherit;
   font-size: 0.8rem;
@@ -270,7 +270,7 @@
   cursor: default;
 }
 .rowDeleteButton:focus-visible {
-  outline: 2px solid #2563eb;
+  outline: 2px solid var(--apll-teal-ring);
   outline-offset: 2px;
 }
 .actionError {
@@ -284,26 +284,26 @@
   overflow-x: auto;
   border: 1px solid #d5deeb;
   border-radius: 0.75rem;
-  background: #fff;
+  background: var(--apll-sand);
 }
 .table {
   width: 100%;
   min-width: 480px;
   border-collapse: collapse;
-  color: #374151;
+  color: var(--apll-text);
   text-align: left;
   font-size: 0.9rem;
 }
 .table th {
   padding: 0.9rem 1rem;
-  background: #edf2f8;
-  color: #1f2937;
+  background: var(--apll-teal-pale);
+  color: var(--apll-text);
   font-weight: 600;
 }
 .table td {
   padding: 0.75rem 1rem;
-  border-top: 1px solid #e5e7eb;
+  border-top: 1px solid var(--apll-line);
 }
 .table tbody tr:nth-child(even) {
-  background: #f8fafc;
+  background: var(--apll-cream);
 }

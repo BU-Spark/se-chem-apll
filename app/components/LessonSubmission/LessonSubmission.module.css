@@ -1,25 +1,133 @@
 .panel {
-  width: min(100%, 48rem);
-  padding: 1.5rem;
-  border: 1px solid currentColor;
-  border-radius: 1rem;
+  display: grid;
+  justify-items: center;
+  gap: 0.75rem;
+  width: min(100%, 34rem);
+  margin: 1.25rem auto 0;
 }
 
-.panel p,
-.panel h3 {
-  margin-block: 0.75rem;
+.panel p {
+  margin: 0;
+}
+
+/* Finished work waiting to be submitted: the one thing here that needs the student. */
+.pending {
+  display: grid;
+  justify-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  padding: 1rem 1.25rem;
+  border: 1px solid var(--apll-teal-ring);
+  border-radius: 0.75rem;
+  background: var(--apll-teal-pale);
+}
+
+.error {
+  width: 100%;
+  padding: 0.75rem 1.25rem;
+  border: 1px solid #fecaca;
+  border-radius: 0.75rem;
+  background: #fef2f2;
+}
+
+.details {
+  display: grid;
+  justify-items: center;
+  width: 100%;
+}
+
+/* A small pill until opened, so the page stays about the map. */
+.details summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.4rem 1rem;
+  border-radius: 999px;
+  background: var(--apll-sand);
+  font-size: 0.875rem;
+  font-weight: 600;
+  list-style: none;
+  cursor: pointer;
+}
+
+.details summary:hover {
+  background: var(--apll-sand-hover);
+}
+
+.details summary::-webkit-details-marker {
+  display: none;
+}
+
+/* Chevron that points down when closed and up when open. */
+.details summary::after {
+  content: '';
+  width: 0.4rem;
+  height: 0.4rem;
+  margin-top: -0.2rem;
+  border-right: 2px solid var(--apll-icon);
+  border-bottom: 2px solid var(--apll-icon);
+  transform: rotate(45deg);
+  transition: transform 0.15s ease;
+}
+
+.details[open] summary::after {
+  margin-top: 0.2rem;
+  transform: rotate(-135deg);
+}
+
+.details summary:focus-visible {
+  outline: 2px solid var(--apll-teal-strong);
+  outline-offset: 2px;
+}
+
+.content {
+  display: grid;
+  gap: 0.75rem;
+  width: 100%;
+  margin-top: 0.75rem;
+  padding: 1rem 1.25rem;
+  border: 1px solid var(--apll-line);
+  border-radius: 0.75rem;
+  background: var(--apll-sand);
+  font-size: 0.9rem;
+  text-align: left;
+}
+
+.heading {
+  margin: 0.5rem 0 0.25rem;
+  font-size: 0.95rem;
+}
+
+.receipt {
+  padding: 0.75rem 1rem;
+  border-radius: 0.6rem;
+  background: var(--apll-cream);
+}
+
+.receiptTitle {
+  font-size: 0.875rem;
 }
 
 .grades {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 1rem 2rem;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.75rem;
+  margin: 0.75rem 0 0;
 }
 
 .grades dt {
-  font-weight: 600;
+  font-size: 0.8rem;
 }
 
 .grades dd {
-  margin: 0.25rem 0 0;
+  margin: 0.15rem 0 0;
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+
+/* "of earned score" under the penalty, small, so the number stays on one line. */
+.unit {
+  display: block;
+  font-size: 0.75rem;
+  font-weight: 400;
 }

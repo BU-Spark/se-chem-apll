@@ -1,0 +1,46 @@
+/* A band just wider than the map, centered, so the pictures sit right beside it.
+   It's behind the page content, and the pictures never take clicks. */
+.decor {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: min(100%, 46rem);
+  transform: translateX(-50%);
+  z-index: -1;
+  pointer-events: none;
+}
+
+/* Tall pictures stop at 6rem high, wide ones at 10rem wide, so none reaches the title. */
+.topLeft,
+.topRight,
+.bottomRight {
+  position: absolute;
+  width: auto;
+  height: auto;
+  max-width: 10rem;
+  max-height: 6rem;
+}
+
+.topLeft {
+  top: 4.5rem;
+  left: 0;
+}
+
+.topRight {
+  top: 4.5rem;
+  right: 0;
+}
+
+/* Below the map's last row, so it never covers a node. */
+.bottomRight {
+  bottom: -3rem;
+  right: 2rem;
+}
+
+/* No room beside the map on narrow screens. */
+@media (max-width: 900px) {
+  .decor {
+    display: none;
+  }
+}

@@ -16,68 +16,35 @@
   opacity: 0.5;
 }
 
-/* Variants using CSS variables from the global scope */
+/* Variants, in the app's design tokens (app/globals.css). */
 .primary {
-  background-color: var(--primary-accent);
-  color: #ffffff; /* Text color for primary buttons */
+  background-color: var(--apll-teal);
+  color: var(--apll-text);
   border: 1px solid transparent;
 }
 
 .primary:not(:disabled):hover {
-  background-color: color-mix(in srgb, var(--primary-accent) 90%, black);
-}
-
-:global(html.dark) .primary {
-  background-color: var(--primary-accent);
-  color: #ffffff; /* Ensure text is white in dark mode */
-}
-
-:global(html.dark) .primary:not(:disabled):hover {
-  background-color: color-mix(in srgb, var(--primary-accent) 90%, white);
+  background-color: var(--apll-teal-hover);
 }
 
 .secondary {
-  background-color: var(--card-bg);
-  color: var(--primary-accent);
-  border: 1px solid var(--primary-accent);
+  background-color: var(--apll-sand);
+  color: var(--apll-text);
+  border: 1px solid var(--apll-line);
 }
 
 .secondary:not(:disabled):hover {
-  background-color: color-mix(in srgb, var(--card-bg) 90%, black);
-  border-color: color-mix(in srgb, var(--primary-accent) 80%, black);
+  background-color: var(--apll-sand-hover);
 }
 
-:global(html.dark) .secondary {
-  background-color: var(--card-bg);
-  color: #ffffff; /* Ensure text is white in dark mode */
-  border: 1px solid var(--primary-accent);
-}
-
-:global(html.dark) .secondary:not(:disabled):hover {
-  background-color: color-mix(in srgb, var(--card-bg) 90%, white);
-  border-color: color-mix(in srgb, var(--primary-accent) 80%, white);
-}
-
-/* Outline variant is essentially a secondary button in terms of color scheme */
 .outline {
   background-color: transparent;
-  color: var(--primary-accent);
-  border: 1px solid var(--primary-accent);
+  color: var(--apll-text);
+  border: 1px solid var(--apll-teal-ring);
 }
 
 .outline:not(:disabled):hover {
-  background-color: var(--primary-accent);
-  color: #ffffff; /* Text color for hovered outline buttons */
-}
-
-:global(html.dark) .outline {
-  color: var(--primary-accent);
-  border-color: var(--primary-accent);
-}
-
-:global(html.dark) .outline:not(:disabled):hover {
-  background-color: var(--primary-accent);
-  color: var(--page-bg);
+  background-color: var(--apll-teal-pale);
 }
 
 /* Sizes */

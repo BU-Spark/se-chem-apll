@@ -292,7 +292,7 @@ export default function LessonEditForm({
             Click empty space to add a node. Draw prerequisite paths between nodes — no cycles allowed.
           </p>
           <p className={styles.sectionNote}>
-            Pan with scroll/trackpad or right click drag. Drag nodes with left click; connect from the blue dots.
+            Pan with scroll/trackpad or right click drag. Drag nodes with left click; connect from the teal dots.
           </p>
           <LessonRoadmapBuilder
             availableNodes={availableNodes}
