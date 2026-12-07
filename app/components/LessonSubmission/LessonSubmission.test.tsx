@@ -1,6 +1,7 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import LessonSubmission from './LessonSubmission';
 import type { LessonSubmissionView } from '@/lib/submissions/service';
+import { mockTimeZone } from '@/test/mocks/timeZone';
 
 const mockRefresh = jest.fn();
 jest.mock('next/navigation', () => ({ useRouter: () => ({ refresh: mockRefresh }) }));
@@ -27,6 +28,7 @@ const view: LessonSubmissionView = {
 };
 
 beforeEach(() => jest.clearAllMocks());
+afterEach(() => jest.restoreAllMocks());
 
 it('reuses the pending key after a lost response and displays the saved receipt', async () => {
   const fetchMock = jest
@@ -90,6 +92,7 @@ it.each(['CLOSED', 'NOT_OPEN'] as const)('does not allow recovery in the %s wind
 });
 
 it('keeps the late deadline and penalty in the submission details', () => {
+  mockTimeZone('America/New_York');
   render(<LessonSubmission assignmentId="cl1" view={view} />);
   expect(screen.getByText('Submission details').closest('details')).not.toHaveAttribute('open');
   expect(screen.getByText('Nov 1, 2026, 7:00 PM EST')).toBeInTheDocument();

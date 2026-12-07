@@ -1,11 +1,7 @@
 import { render, screen } from '@testing-library/react';
 import { renderToString } from 'react-dom/server.node';
+import { mockTimeZone } from '@/test/mocks/timeZone';
 import DeadlineTime from './DeadlineTime';
-
-function mockTimeZone(timeZone: string) {
-  const options = Intl.DateTimeFormat().resolvedOptions();
-  jest.spyOn(Intl.DateTimeFormat.prototype, 'resolvedOptions').mockReturnValue({ ...options, timeZone });
-}
 
 afterEach(() => {
   jest.restoreAllMocks();

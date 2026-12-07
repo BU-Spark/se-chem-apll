@@ -1,4 +1,5 @@
 import { render, screen } from '@testing-library/react';
+import { mockTimeZone } from '@/test/mocks/timeZone';
 import StudentCoursePage from './page';
 
 const mockRequireStudent = jest.fn();
@@ -25,6 +26,7 @@ const unscheduled = {
 };
 
 describe('StudentCoursePage', () => {
+  afterEach(() => jest.restoreAllMocks());
   beforeEach(() => {
     jest.clearAllMocks();
     mockRequireStudent.mockResolvedValue({ id: 'student-1' });
@@ -52,6 +54,7 @@ describe('StudentCoursePage', () => {
   });
 
   it('shows the due date, submission window and grade on each lesson card', async () => {
+    mockTimeZone('America/New_York');
     render(await StudentCoursePage({ params }));
 
     expect(screen.getByText('Oct 12, 2026, 10:30 AM EDT')).toBeVisible();

@@ -43,7 +43,7 @@ describe('StudentLessonPage', () => {
     render(await StudentLessonPage({ params }));
 
     const header = within(screen.getByRole('banner'));
-    expect(header.queryByText('Oct 12, 2026, 10:30 AM EDT')).not.toBeInTheDocument();
+    expect(header.queryByRole('time')).not.toBeInTheDocument();
     expect(header.getByText('Lesson submission receipt')).toBeVisible();
   });
 
