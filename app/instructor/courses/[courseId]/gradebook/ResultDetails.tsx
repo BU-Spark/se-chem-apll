@@ -102,7 +102,7 @@ function SubmissionView({ submission: s, best, url }: { submission: Submission; 
           >
             {open ? '▾' : '▸'} Submission #{s.number}
           </button>
-          {best && <span className={styles.badge}>Best</span>}
+          {best && <span className={styles.badge}>Original best</span>}
         </td>
         <td>{date(s.submittedAt)}</td>
         <td>{s.passed ? 'Passed' : 'Not passed'}</td>
@@ -201,7 +201,7 @@ export default function ResultDetails({
                 <th scope="col">Submission</th>
                 <th scope="col">Submitted</th>
                 <th scope="col">Result</th>
-                <th scope="col">Final score</th>
+                <th scope="col">Recorded score</th>
               </tr>
             </thead>
             <tbody>

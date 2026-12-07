@@ -40,7 +40,7 @@ beforeEach(() => {
       courseLessonId: 'cl1',
       status: 'COMPLETED',
       percentComplete: 100,
-      submissions: [{ finalPercent: 0 }],
+      submissions: [{ id: 'receipt', finalPercent: 0, snapshot: {}, gradingStatus: 'GRADED', penaltyPercent: 0 }],
     },
   ]);
 });
@@ -54,10 +54,16 @@ it('scopes results to course enrollment and assignments and preserves shared pro
   expect(mockProgress.mock.calls[0][0].where).toEqual({ studentId: { in: ['s1'] }, courseLessonId: { in: ['cl1'] } });
   expect(mockGrid.mock.calls[0][0]).toEqual(
     expect.objectContaining({
-      rows: [expect.objectContaining({ grades: { cl1: expect.objectContaining({ best: { finalPercent: 0 } }) } })],
+      rows: [
+        expect.objectContaining({
+          grades: {
+            cl1: expect.objectContaining({ best: expect.objectContaining({ finalPercent: 0 }), percentage: 0 }),
+          },
+        }),
+      ],
     })
   );
-  expect(screen.getByText(/Best final grades/)).toBeInTheDocument();
+  expect(screen.getByText(/Grades follow the course default/)).toBeInTheDocument();
 });
 it('rejects non-instructors and inaccessible courses', async () => {
   mockGetAppUser.mockResolvedValue(appUser({ clerkUserId: 's1', appRole: 'STUDENT' }));
