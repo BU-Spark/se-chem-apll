@@ -1,0 +1,41 @@
+/* A pill standing on the left edge; on phones it lies along the bottom instead. */
+.bar {
+  position: fixed;
+  left: 1.75rem;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  flex-direction: column;
+  gap: 1.75rem;
+  padding: 2.25rem 0.6rem;
+  background: var(--apll-sand);
+  border-radius: 9999px;
+}
+
+@media (max-width: 640px) {
+  .bar {
+    top: auto;
+    bottom: 1.75rem;
+    left: 50%;
+    transform: translateX(-50%);
+    flex-direction: row;
+    padding: 0.6rem 2.25rem;
+  }
+}
+
+.item {
+  display: grid;
+  place-items: center;
+  color: var(--apll-icon);
+  border-radius: 9999px;
+  padding: 0.25rem;
+}
+
+a.item:hover {
+  color: var(--apll-text);
+}
+
+.active {
+  color: var(--apll-teal-strong);
+  background: var(--apll-cream);
+}
