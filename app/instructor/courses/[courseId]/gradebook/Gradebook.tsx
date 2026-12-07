@@ -86,7 +86,7 @@ export default function Gradebook({
   );
   return (
     <>
-      <div className={shared.filters}>
+      <div className={`${shared.filters} ${styles.tableToolbar}`}>
         <p className={shared.resultCount} role="status">
           {count} of {rows.length} students · {lessons.length} lessons
         </p>

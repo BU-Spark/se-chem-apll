@@ -23,14 +23,22 @@ export default async function GradebookPage({ params }: { params: Promise<{ cour
         </p>
       </header>
       <CourseTabs courseId={courseId} active="gradebook" />
-      <h2 className={styles.heading}>Gradebook</h2>
-      <p className={styles.note}>Grades follow the course default and lesson overrides. Nodes are weighted equally.</p>
-      <Link
-        className={styles.exportButton}
-        href={`/api/instructor/courses/${encodeURIComponent(courseId)}/gradebook/export`}
-      >
-        Export CSV
-      </Link>
+      <section className={styles.sectionIntro} aria-labelledby="gradebook-heading">
+        <div>
+          <h2 id="gradebook-heading" className={styles.heading}>
+            Gradebook
+          </h2>
+          <p className={styles.description}>
+            Grades follow the course default and lesson overrides. Nodes are weighted equally.
+          </p>
+        </div>
+        <Link
+          className={styles.exportButton}
+          href={`/api/instructor/courses/${encodeURIComponent(courseId)}/gradebook/export`}
+        >
+          Export CSV
+        </Link>
+      </section>
       <Gradebook courseId={courseId} lessons={lessons} rows={rows} />
     </div>
   );

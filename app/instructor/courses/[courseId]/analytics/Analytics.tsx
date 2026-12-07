@@ -3,6 +3,8 @@ import { useState } from 'react';
 import { AgGridReact } from 'ag-grid-react';
 import { AllCommunityModule, ModuleRegistry, type ColDef, type ICellRendererParams } from 'ag-grid-community';
 import { instructorGridTheme } from '@/app/components/InstructorGrid/theme';
+import styles from '../gradebook/page.module.css';
+import selectStyles from '@/app/components/Select/Select.module.css';
 import shared from '@/app/components/InstructorGrid/grid.module.css';
 import type { MetricRow } from '@/lib/courseAnalytics';
 ModuleRegistry.registerModules([AllCommunityModule]);
@@ -20,7 +22,12 @@ export default function Analytics({ data }: { data: { lesson: MetricRow; nodes: 
       flex: 1,
       cellRenderer: ({ data: row }: ICellRendererParams<MetricRow>) =>
         row && !current ? (
-          <button type="button" onClick={() => setSelected(row.id)}>
+          <button
+            className={styles.gradeButton}
+            type="button"
+            onClick={() => setSelected(row.id)}
+            aria-label={`View node analytics for ${row.title}`}
+          >
             {row.title}
           </button>
         ) : (
@@ -53,18 +60,24 @@ export default function Analytics({ data }: { data: { lesson: MetricRow; nodes: 
   ];
   return (
     <>
-      <label>
-        View{' '}
-        <select value={selected} onChange={(e) => setSelected(e.target.value)}>
-          <option value="">All lessons</option>
-          {data.map((d) => (
-            <option key={d.lesson.id} value={d.lesson.id}>
-              {d.lesson.title}
-            </option>
-          ))}
-        </select>
-      </label>
-      <h3>{current ? `${current.lesson.title} · Nodes` : 'Lesson performance'}</h3>
+      <div className={styles.analyticsToolbar}>
+        <h3 className={styles.tableHeading}>{current ? `${current.lesson.title} · Nodes` : 'Lesson performance'}</h3>
+        <label className={styles.lessonFilter}>
+          Lesson
+          <select
+            className={`${selectStyles.control} ${selectStyles.compact}`}
+            value={selected}
+            onChange={(e) => setSelected(e.target.value)}
+          >
+            <option value="">All lessons</option>
+            {data.map((d) => (
+              <option key={d.lesson.id} value={d.lesson.id}>
+                {d.lesson.title}
+              </option>
+            ))}
+          </select>
+        </label>
+      </div>
       {!rows.length ? (
         <p>{current ? 'This lesson has no nodes.' : 'No lessons assigned. Add lessons from the Details tab.'}</p>
       ) : (

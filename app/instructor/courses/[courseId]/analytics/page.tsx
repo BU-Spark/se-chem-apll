@@ -48,18 +48,26 @@ export default async function AnalyticsPage({ params }: { params: Promise<{ cour
         </p>
       </header>
       <CourseTabs courseId={courseId} active="analytics" />
-      <h2 className={styles.heading}>Analytics</h2>
-      <p className={styles.notice}>
-        Current content results. Completion uses all enrolled students; lesson completion requires a submission. Node
-        completion is independent. Scores use each student’s best completed Knowledge Check, excluding students without
-        completed checks. Pass/fail rates exclude unresolved work. Attempts include quizzes, checkpoints and reviews.
-        Overdue counts overlap unattempted and in-progress counts.
-      </p>
-      <p>
-        <Link href={`/instructor/courses/${courseId}/gradebook`}>
-          View final scores and historical submissions in Gradebook
+      <section className={styles.sectionIntro} aria-labelledby="analytics-heading">
+        <div>
+          <h2 id="analytics-heading" className={styles.heading}>
+            Analytics
+          </h2>
+          <p className={styles.description}>Current student performance by lesson and node.</p>
+        </div>
+        <Link className={styles.secondaryLink} href={`/instructor/courses/${courseId}/gradebook`}>
+          View gradebook
         </Link>
-      </p>
+      </section>
+      <details className={styles.metricHelp}>
+        <summary>About these metrics</summary>
+        <p>
+          Completion uses all enrolled students; lesson completion requires a submission. Node completion is
+          independent. Scores use each student’s best completed Knowledge Check, excluding students without completed
+          checks. Pass/fail rates exclude unresolved work. Attempts include quizzes, checkpoints and reviews. Overdue
+          counts overlap unattempted and in-progress counts.
+        </p>
+      </details>
       {!studentIds.length && <p>No students enrolled. Add students from the Students tab.</p>}
       <Analytics data={data} />
     </div>
