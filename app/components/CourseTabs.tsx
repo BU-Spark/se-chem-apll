@@ -6,7 +6,7 @@ export default function CourseTabs({
   active,
 }: {
   courseId: string;
-  active: 'edit' | 'students' | 'gradebook';
+  active: 'edit' | 'students' | 'gradebook' | 'analytics';
 }) {
   return (
     <nav className={styles.tabs} aria-label="Course navigation">
@@ -15,6 +15,7 @@ export default function CourseTabs({
           ['edit', 'Details'],
           ['students', 'Students'],
           ['gradebook', 'Gradebook'],
+          ['analytics', 'Analytics'],
         ] as const
       ).map(([path, label]) => (
         <Link
