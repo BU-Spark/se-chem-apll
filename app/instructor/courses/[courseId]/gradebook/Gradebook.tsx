@@ -42,8 +42,8 @@ export default function Gradebook({
         width: 205,
         valueGetter: ({ data }) => gradeLabel(data?.grades[lesson.id]),
         comparator: (a, b, left, right) => {
-          const x = left.data?.grades[lesson.id]?.best?.finalPercent;
-          const y = right.data?.grades[lesson.id]?.best?.finalPercent;
+          const x = left.data?.grades[lesson.id]?.best?.finalPercent ?? left.data?.grades[lesson.id]?.fallback;
+          const y = right.data?.grades[lesson.id]?.best?.finalPercent ?? right.data?.grades[lesson.id]?.fallback;
           if (x != null && y != null) return x - y;
           if (x != null) return -1;
           if (y != null) return 1;

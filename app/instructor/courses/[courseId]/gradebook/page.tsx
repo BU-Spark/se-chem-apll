@@ -3,6 +3,8 @@ import { notFound } from 'next/navigation';
 import { prisma } from '@/lib/prisma';
 import CourseTabs from '@/app/components/CourseTabs';
 import Gradebook from './Gradebook';
+import { deadlineScore } from '@/lib/courseAnalytics';
+import { workNodeInclude } from '@/lib/submissions/content';
 import type { GradeRow } from './types';
 import styles from './page.module.css';
 
@@ -24,7 +26,12 @@ export default async function GradebookPage({ params }: { params: Promise<{ cour
       },
       courseLessons: {
         orderBy: [{ sortOrder: 'asc' }, { id: 'asc' }],
-        select: { id: true, lesson: { select: { title: true } } },
+        select: {
+          id: true,
+          dueDate: true,
+          lateDeadline: true,
+          lesson: { select: { title: true, lessonNodes: { include: workNodeInclude } } },
+        },
       },
     },
   });
@@ -42,6 +49,7 @@ export default async function GradebookPage({ params }: { params: Promise<{ cour
             courseLessonId: true,
             status: true,
             percentComplete: true,
+            attempts: true,
             submissions: {
               orderBy: [{ finalPercent: { sort: 'desc', nulls: 'last' } }, { submittedAt: 'asc' }, { number: 'asc' }],
               take: 1,
@@ -57,6 +65,24 @@ export default async function GradebookPage({ params }: { params: Promise<{ cour
       percentComplete: item.percentComplete,
       best: JSON.parse(JSON.stringify(item.submissions[0] ?? null)),
     };
+  }
+  const now = new Date();
+  for (const { student } of course.enrollments) {
+    if (!byStudent.has(student.id)) byStudent.set(student.id, {});
+    for (const assignment of course.courseLessons) {
+      const grades = byStudent.get(student.id)!;
+      if (grades[assignment.id]?.best) continue;
+      const record = progress.find((p) => p.studentId === student.id && p.courseLessonId === assignment.id);
+      const fallback = deadlineScore(assignment, record?.attempts ?? [], now);
+      const overdue = !!assignment.dueDate && now > assignment.dueDate;
+      grades[assignment.id] = {
+        status: record?.status ?? 'NOT_STARTED',
+        percentComplete: record?.percentComplete ?? 0,
+        best: null,
+        fallback,
+        overdue,
+      };
+    }
   }
   const rows = course.enrollments.map(({ student }) => ({
     id: student.id,
@@ -77,7 +103,9 @@ export default async function GradebookPage({ params }: { params: Promise<{ cour
       <h2 className={styles.heading}>Gradebook</h2>
       <p className={styles.notice}>
         Best final grades for this course assignment. Node quizzes are weighted equally. Each submission retains its
-        original deadlines and late-penalty calculation; retries cannot lower the best grade.
+        original deadlines and late-penalty calculation; retries cannot lower the best grade. After the final deadline,
+        unsubmitted work receives a fallback score using best completed current-content checks, with unanswered checks
+        counted as zero. Fallback scores do not create a submission.
       </p>
       <Gradebook courseId={courseId} lessons={lessons} rows={rows} />
     </div>
