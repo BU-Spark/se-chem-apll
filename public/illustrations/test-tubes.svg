@@ -1,0 +1,22 @@
+<svg width="178" height="113" viewBox="0 0 178 113" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path d="M6.5 3.5H174.5" stroke-width="7" stroke-linecap="round" stroke="#59473D"/>
+<path d="M3.5 107.5H171.5" stroke-width="7" stroke-linecap="round" stroke="#59473D"/>
+<rect x="3.5" y="7.5" width="50" height="11" rx="5.5" fill="#F5E9D7"/>
+<rect x="62.5" y="7.5" width="50" height="11" rx="5.5" fill="#F5E9D7"/>
+<rect x="127.5" y="7.5" width="50" height="11" rx="5.5" fill="#F5E9D7"/>
+<rect x="13.5" y="7.5" width="30" height="105" rx="15" fill="#F5E9D7"/>
+<rect x="17.5" y="34.5" width="21" height="73" rx="10.5" fill="#F3AE35"/>
+<rect x="72.5" y="7.5" width="30" height="105" rx="15" fill="#F5E9D7"/>
+<rect x="137.5" y="7.5" width="30" height="105" rx="15" fill="#F5E9D7"/>
+<rect x="76.5" y="34.5" width="21" height="73" rx="10.5" fill="#5E8A49"/>
+<rect x="141.5" y="34.5" width="21" height="73" rx="10.5" fill="#E87B9B"/>
+<line x1="23" y1="70" x2="31" y2="70" stroke-width="3" stroke-linecap="round" stroke="#F5E9D7"/>
+<line x1="81" y1="70" x2="89" y2="70" stroke-width="3" stroke-linecap="round" stroke="#F5E9D7"/>
+<line x1="145" y1="70" x2="153" y2="70" stroke-width="3" stroke-linecap="round" stroke="#F5E9D7"/>
+<line x1="23" y1="76" x2="31" y2="76" stroke-width="3" stroke-linecap="round" stroke="#F5E9D7"/>
+<line x1="81" y1="76" x2="89" y2="76" stroke-width="3" stroke-linecap="round" stroke="#F5E9D7"/>
+<line x1="145" y1="76" x2="153" y2="76" stroke-width="3" stroke-linecap="round" stroke="#F5E9D7"/>
+<line x1="23" y1="83" x2="31" y2="83" stroke-width="3" stroke-linecap="round" stroke="#F5E9D7"/>
+<line x1="81" y1="83" x2="89" y2="83" stroke-width="3" stroke-linecap="round" stroke="#F5E9D7"/>
+<line x1="145" y1="83" x2="153" y2="83" stroke-width="3" stroke-linecap="round" stroke="#F5E9D7"/>
+</svg>

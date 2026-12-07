@@ -5,12 +5,12 @@
 .pageTitle {
   font-size: 1.75rem;
   font-weight: 700;
-  color: #111827;
+  color: var(--apll-text);
 }
 
 .pageSubtitle {
   margin-top: 0.3rem;
-  color: #6b7280;
+  color: var(--apll-icon);
   font-size: 0.9rem;
 }
 
@@ -19,7 +19,7 @@
   display: flex;
   flex-wrap: wrap;
   gap: 0;
-  border-bottom: 2px solid #e5e7eb;
+  border-bottom: 2px solid var(--apll-line);
   margin-bottom: 1.5rem;
 }
 
@@ -34,20 +34,20 @@
   border: none;
   background: none;
   cursor: pointer;
-  color: #6b7280;
+  color: var(--apll-icon);
   border-bottom: 2px solid transparent;
   margin-bottom: -2px;
   transition: color 0.15s ease;
 }
 
 .tabActive {
-  color: #1f5fab;
-  border-bottom-color: #1f5fab;
+  color: var(--apll-teal-ink);
+  border-bottom-color: var(--apll-teal-ring);
   font-weight: 600;
 }
 
 .tab:hover:not(:disabled) {
-  color: #374151;
+  color: var(--apll-text);
 }
 
 .tab:disabled {
@@ -64,13 +64,13 @@
   border-radius: 999px;
   font-size: 0.75rem;
   font-weight: 700;
-  background: #e5e7eb;
-  color: #4b5563;
+  background: var(--apll-sand-hover);
+  color: var(--apll-icon);
 }
 
 .tabActive .tabNumber {
-  background: #1f5fab;
-  color: #fff;
+  background: var(--apll-teal);
+  color: var(--apll-text);
 }
 
 /* ── Form ── */
@@ -81,8 +81,8 @@
 }
 
 .section {
-  background: #fff;
-  border: 1px solid #e5e7eb;
+  background: var(--apll-sand);
+  border: 1px solid var(--apll-line);
   border-radius: 0.875rem;
   padding: 1.5rem 1.75rem;
   display: flex;
@@ -93,13 +93,13 @@
 .sectionTitle {
   font-size: 1rem;
   font-weight: 600;
-  color: #111827;
+  color: var(--apll-text);
   margin: 0;
 }
 
 .sectionNote {
   font-size: 0.85rem;
-  color: #6b7280;
+  color: var(--apll-icon);
   margin: -0.5rem 0 0;
 }
 
@@ -125,7 +125,7 @@
   align-items: center;
   gap: 0.5rem;
   font-size: 0.875rem;
-  color: #374151;
+  color: var(--apll-text);
   cursor: pointer;
 }
 
@@ -151,13 +151,13 @@
   align-self: center;
   font-size: 0.875rem;
   font-weight: 500;
-  color: #374151;
+  color: var(--apll-text);
 }
 
 .timestampHelp {
   grid-column: 1 / -1;
   font-size: 0.8rem;
-  color: #6b7280;
+  color: var(--apll-icon);
 }
 
 @media (max-width: 600px) {
@@ -180,7 +180,7 @@
   gap: 0.35rem;
   font-size: 0.875rem;
   font-weight: 500;
-  color: #374151;
+  color: var(--apll-text);
 }
 
 .fieldLabel {
@@ -192,19 +192,19 @@
 .field input,
 .field textarea {
   padding: 0.5rem 0.7rem;
-  border: 1px solid #d1d5db;
+  border: 1px solid var(--apll-line);
   border-radius: 0.5rem;
   font-size: 0.9rem;
   font-family: inherit;
-  color: #111827;
-  background-color: #fff;
+  color: var(--apll-text);
+  background-color: var(--apll-cream);
   transition: border-color 0.15s ease;
 }
 
 .field input:focus,
 .field textarea:focus {
   outline: none;
-  border-color: #1f5fab;
+  border-color: var(--apll-teal-ring);
 }
 
 .required {
@@ -234,17 +234,17 @@
   align-items: center;
   gap: 0.4rem;
   padding: 0.45rem 0.75rem;
-  border: 1px solid #d1d5db;
+  border: 1px solid var(--apll-line);
   border-radius: 0.5rem;
-  background: #fff;
-  color: #374151;
+  background: var(--apll-cream);
+  color: var(--apll-text);
   font: inherit;
   cursor: pointer;
 }
 
 .objectiveAddBtn:hover {
-  border-color: #1f5fab;
-  color: #1f5fab;
+  border-color: var(--apll-teal-ring);
+  color: var(--apll-teal-ink);
 }
 
 .objectiveRemoveBtn {
@@ -254,10 +254,10 @@
   width: 2.2rem;
   height: 2.2rem;
   flex-shrink: 0;
-  border: 1px solid #d1d5db;
+  border: 1px solid var(--apll-line);
   border-radius: 0.5rem;
-  background: #fff;
-  color: #6b7280;
+  background: var(--apll-cream);
+  color: var(--apll-icon);
   font-size: 1.1rem;
   cursor: pointer;
 }
@@ -280,12 +280,12 @@
 }
 
 .questionCard {
-  border: 1px solid #e5e7eb;
+  border: 1px solid var(--apll-line);
   border-radius: 0.65rem;
   padding: 0.55rem;
   display: flex;
   flex-direction: column;
-  background: #f9fafb;
+  background: var(--apll-cream);
   overflow: hidden;
 }
 
@@ -313,19 +313,19 @@
 }
 
 .questionToggle:hover {
-  background: #f1f5f9;
+  background: var(--apll-sand-hover);
 }
 
 .questionToggle:focus-visible {
-  outline: 2px solid #1f5fab;
+  outline: 2px solid var(--apll-teal-ring);
   outline-offset: 2px;
 }
 
 .questionIndex {
   font-size: 0.8rem;
   font-weight: 700;
-  color: #6b7280;
-  background: #e5e7eb;
+  color: var(--apll-icon);
+  background: var(--apll-sand-hover);
   border-radius: 0.35rem;
   padding: 0.25rem 0.55rem;
   line-height: 1.2;
@@ -335,7 +335,7 @@
   flex: 1;
   min-width: 0;
   overflow: hidden;
-  color: #374151;
+  color: var(--apll-text);
   font-size: 0.85rem;
   font-weight: 550;
   text-overflow: ellipsis;
@@ -346,8 +346,8 @@
   flex: none;
   padding: 0.2rem 0.45rem;
   border-radius: 999px;
-  background: #eef2f7;
-  color: #64748b;
+  background: var(--apll-teal-pale);
+  color: var(--apll-icon);
   font-size: 0.7rem;
   font-weight: 600;
   white-space: nowrap;
@@ -356,7 +356,7 @@
 .questionChevron {
   flex: none;
   width: 1.25rem;
-  color: #64748b;
+  color: var(--apll-icon);
   font-size: 1.05rem;
   font-weight: 500;
   line-height: 1;
@@ -368,7 +368,7 @@
   flex-direction: column;
   gap: 0.85rem;
   padding: 0.75rem 0.55rem 0.55rem;
-  border-top: 1px solid #e5e7eb;
+  border-top: 1px solid var(--apll-line);
   margin-top: 0.45rem;
 }
 
@@ -386,9 +386,9 @@
   align-items: center;
   padding: 0.15rem;
   margin-left: auto;
-  border: 1px solid #d1d5db;
+  border: 1px solid var(--apll-line);
   border-radius: 0.45rem;
-  background: #f3f4f6;
+  background: var(--apll-cream);
 }
 
 .questionViewToggle button {
@@ -396,7 +396,7 @@
   border: 0;
   border-radius: 0.3rem;
   background: transparent;
-  color: #6b7280;
+  color: var(--apll-icon);
   font: inherit;
   font-size: 0.78rem;
   font-weight: 600;
@@ -404,13 +404,13 @@
 }
 
 .questionViewToggle button[aria-pressed='true'] {
-  background: #fff;
-  color: #1f5fab;
+  background: var(--apll-cream);
+  color: var(--apll-teal-ink);
   box-shadow: 0 1px 2px rgb(15 23 42 / 12%);
 }
 
 .questionViewToggle button:focus-visible {
-  outline: 2px solid #1f5fab;
+  outline: 2px solid var(--apll-teal-ring);
   outline-offset: 1px;
 }
 
@@ -422,7 +422,7 @@
   gap: 0.45rem;
   font-size: 0.8rem;
   font-weight: 500;
-  color: #374151;
+  color: var(--apll-text);
   margin: 0;
   align-self: flex-start;
 }
@@ -451,7 +451,7 @@
 
 .choiceLabel {
   font-size: 0.8rem;
-  color: #6b7280;
+  color: var(--apll-icon);
   margin: 0;
 }
 
@@ -466,7 +466,7 @@
   height: 1rem;
   margin: 2.1rem 0 0;
   flex-shrink: 0;
-  accent-color: #1f5fab;
+  accent-color: var(--apll-teal-ring);
 }
 
 .choiceMarkdownField {
@@ -478,7 +478,7 @@
   flex: 1;
   min-width: 0;
   padding: 0.4rem 0.6rem;
-  border: 1px solid #d1d5db;
+  border: 1px solid var(--apll-line);
   border-radius: 0.45rem;
   font-size: 0.875rem;
   font-family: inherit;
@@ -487,13 +487,13 @@
 
 .choiceInput:focus {
   outline: none;
-  border-color: #1f5fab;
+  border-color: var(--apll-teal-ring);
 }
 
 .removeChoiceBtn {
   background: none;
   border: none;
-  color: #6b7280;
+  color: var(--apll-icon);
   cursor: pointer;
   font-size: 1rem;
   line-height: 1;
@@ -513,11 +513,11 @@
 .addQuestionBtn {
   align-self: flex-start;
   background: none;
-  border: 1px dashed #d1d5db;
+  border: 1px dashed var(--apll-line);
   border-radius: 0.5rem;
   padding: 0.4rem 0.85rem;
   font-size: 0.85rem;
-  color: #374151;
+  color: var(--apll-text);
   cursor: pointer;
   transition:
     border-color 0.15s ease,
@@ -530,8 +530,8 @@
 
 .addChoiceBtn:hover,
 .addQuestionBtn:hover {
-  border-color: #1f5fab;
-  color: #1f5fab;
+  border-color: var(--apll-teal-ring);
+  color: var(--apll-teal-ink);
 }
 
 /* ── Footer ── */
@@ -560,7 +560,7 @@
 }
 
 .cancelLink {
-  color: #6b7280;
+  color: var(--apll-icon);
   text-decoration: none;
   font-size: 0.9rem;
 }
@@ -571,9 +571,9 @@
 
 .secondaryBtn {
   padding: 0.6rem 1.2rem;
-  background: #fff;
-  color: #374151;
-  border: 1px solid #d1d5db;
+  background: var(--apll-cream);
+  color: var(--apll-text);
+  border: 1px solid var(--apll-line);
   border-radius: 0.6rem;
   font-size: 0.9rem;
   font-weight: 600;
@@ -584,8 +584,8 @@
 }
 
 .secondaryBtn:hover {
-  background: #f9fafb;
-  border-color: #9ca3af;
+  background: var(--apll-sand-hover);
+  border-color: var(--apll-icon);
 }
 
 .draftBtn {
@@ -610,8 +610,8 @@
 
 .submitBtn {
   padding: 0.6rem 1.4rem;
-  background: #1f5fab;
-  color: #fff;
+  background: var(--apll-teal);
+  color: var(--apll-text);
   border: none;
   border-radius: 0.6rem;
   font-size: 0.9rem;
@@ -640,24 +640,24 @@
   flex: 1;
   min-width: 0;
   padding: 0.5rem 0.7rem;
-  border: 1px solid #d1d5db;
+  border: 1px solid var(--apll-line);
   border-radius: 0.5rem;
   font-size: 0.9rem;
   font-family: inherit;
-  color: #111827;
-  background-color: #fff;
+  color: var(--apll-text);
+  background-color: var(--apll-cream);
 }
 
 .tagInputRow input:focus {
   outline: none;
-  border-color: #1f5fab;
+  border-color: var(--apll-teal-ring);
 }
 
 .tagAddBtn {
   padding: 0.5rem 0.9rem;
-  background: #eff6ff;
-  color: #1f5fab;
-  border: 1px solid #bfdbfe;
+  background: var(--apll-teal-pale);
+  color: var(--apll-teal-ink);
+  border: 1px solid var(--apll-teal-soft);
   border-radius: 0.5rem;
   font-size: 0.85rem;
   font-weight: 600;
@@ -666,7 +666,7 @@
 }
 
 .tagAddBtn:hover {
-  background: #dbeafe;
+  background: var(--apll-teal-pale);
 }
 
 .tagList {
@@ -683,12 +683,12 @@
   align-items: center;
   gap: 0.35rem;
   padding: 0.3rem 0.55rem 0.3rem 0.7rem;
-  background: #f3f4f6;
-  border: 1px solid #e5e7eb;
+  background: var(--apll-cream);
+  border: 1px solid var(--apll-line);
   border-radius: 999px;
   font-size: 0.8rem;
   font-weight: 500;
-  color: #374151;
+  color: var(--apll-text);
 }
 
 .tagRemove {
@@ -701,7 +701,7 @@
   border: none;
   border-radius: 999px;
   background: transparent;
-  color: #6b7280;
+  color: var(--apll-icon);
   cursor: pointer;
   font-size: 0.95rem;
   line-height: 1;
@@ -718,8 +718,8 @@
   flex-direction: column;
   gap: 0.65rem;
   padding: 1rem 1.1rem;
-  background: #f9fafb;
-  border: 1px solid #e5e7eb;
+  background: var(--apll-cream);
+  border: 1px solid var(--apll-line);
   border-radius: 0.75rem;
 }
 
@@ -727,7 +727,7 @@
   margin: 0;
   font-size: 0.9rem;
   font-weight: 650;
-  color: #111827;
+  color: var(--apll-text);
 }
 
 .previewDl {
@@ -747,13 +747,13 @@
   margin: 0;
   font-size: 0.8rem;
   font-weight: 600;
-  color: #6b7280;
+  color: var(--apll-icon);
 }
 
 .previewDl dd {
   margin: 0;
   font-size: 0.9rem;
-  color: #111827;
+  color: var(--apll-text);
   word-break: break-word;
 }
 
@@ -769,19 +769,19 @@
   flex-direction: column;
   gap: 0.55rem;
   font-size: 0.875rem;
-  color: #111827;
+  color: var(--apll-text);
 }
 
 .previewMeta {
   margin-left: 0.45rem;
-  color: #6b7280;
+  color: var(--apll-icon);
   font-weight: 400;
 }
 
 .previewSublist {
   margin: 0.3rem 0 0;
   padding-left: 1.1rem;
-  color: #4b5563;
+  color: var(--apll-icon);
   display: flex;
   flex-direction: column;
   gap: 0.15rem;
@@ -814,7 +814,7 @@
 
 .previewAnswer {
   margin: 0.3rem 0 0 1.55rem;
-  color: #4b5563;
+  color: var(--apll-icon);
 }
 
 .qevItemPreview {
@@ -823,10 +823,10 @@
   gap: 0.8rem;
   min-width: 0;
   padding: 0.85rem;
-  border: 1px solid #e2e8f0;
+  border: 1px solid var(--apll-line);
   border-radius: 0.55rem;
-  background: #fff;
-  color: #111827;
+  background: var(--apll-cream);
+  color: var(--apll-text);
 }
 
 .qevPreviewPrompt {
@@ -839,7 +839,7 @@
 .qevPreviewLabel {
   display: block;
   margin-bottom: 0.3rem;
-  color: #64748b;
+  color: var(--apll-icon);
   font-size: 0.72rem;
   font-weight: 700;
   letter-spacing: 0.025em;
@@ -847,7 +847,7 @@
 }
 
 .qevPreviewEmpty {
-  color: #6b7280;
+  color: var(--apll-icon);
   font-style: italic;
 }
 
@@ -864,7 +864,7 @@
 }
 
 .qevPreviewChoice::marker {
-  color: #64748b;
+  color: var(--apll-icon);
   font-weight: 600;
 }
 
@@ -882,7 +882,7 @@
 
 .qevPreviewAnswer {
   margin: 0;
-  color: #4b5563;
+  color: var(--apll-icon);
 }
 
 @media (max-width: 600px) {
@@ -923,7 +923,7 @@
   position: relative;
   width: 100%;
   aspect-ratio: 16 / 9;
-  background: #111827;
+  background: var(--apll-text);
   border-radius: 0.75rem;
   overflow: hidden;
 }
@@ -947,7 +947,7 @@
 .videoHelp {
   flex: 1;
   min-width: 14rem;
-  color: #6b7280;
+  color: var(--apll-icon);
   font-size: 0.8rem;
   line-height: 1.4;
 }
@@ -970,13 +970,13 @@
 
 .checkpointPaneHeader h3 {
   margin: 0;
-  color: #1f2937;
+  color: var(--apll-text);
   font-size: 0.9rem;
   font-weight: 650;
 }
 
 .checkpointPaneHeader span {
-  color: #6b7280;
+  color: var(--apll-icon);
   font-size: 0.78rem;
 }
 
@@ -989,7 +989,7 @@
 }
 
 .checkpointPane .questionList:focus-visible {
-  outline: 2px solid #1f5fab;
+  outline: 2px solid var(--apll-teal-ring);
   outline-offset: 3px;
   border-radius: 0.5rem;
 }
@@ -1001,13 +1001,13 @@
 }
 
 .checkpointCard {
-  border: 1px solid #dbe3ef;
+  border: 1px solid var(--apll-line);
   border-radius: 0.75rem;
   padding: 0.75rem 0.85rem;
   display: flex;
   flex-direction: column;
   gap: 0.85rem;
-  background: #f8fafc;
+  background: var(--apll-cream);
 }
 
 .checkpointHeader {
@@ -1035,16 +1035,16 @@
 }
 
 .checkpointToggle:hover {
-  background: #eef2f7;
+  background: var(--apll-teal-pale);
 }
 
 .checkpointToggle:focus-visible {
-  outline: 2px solid #1f5fab;
+  outline: 2px solid var(--apll-teal-ring);
   outline-offset: 2px;
 }
 
 .checkpointQuestionCount {
-  color: #64748b;
+  color: var(--apll-icon);
   font-size: 0.75rem;
   white-space: nowrap;
 }
@@ -1057,9 +1057,9 @@
 
 .seekBtn {
   font-size: 0.8rem;
-  color: #1f5fab;
+  color: var(--apll-teal-ink);
   background: none;
-  border: 1px solid #bfdbfe;
+  border: 1px solid var(--apll-teal-soft);
   border-radius: 0.45rem;
   padding: 0.4rem 0.65rem;
   cursor: pointer;
@@ -1068,15 +1068,15 @@
 }
 
 .seekBtn:hover {
-  background: #eff6ff;
+  background: var(--apll-teal-pale);
 }
 
 .videoHint {
   font-size: 0.85rem;
-  color: #6b7280;
+  color: var(--apll-icon);
   margin: 0;
   padding: 0.75rem 1rem;
-  background: #f3f4f6;
+  background: var(--apll-cream);
   border-radius: 0.6rem;
 }
 
@@ -1137,7 +1137,7 @@
 }
 
 .checkpointTime {
-  color: #475569;
+  color: var(--apll-icon);
   font-size: 0.8rem;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
@@ -1146,7 +1146,7 @@
 .checkpointChevron {
   width: 1.25rem;
   text-align: center;
-  color: #64748b;
+  color: var(--apll-icon);
 }
 
 .checkpointActions {
@@ -1164,8 +1164,8 @@
   flex-wrap: wrap;
   gap: 0.75rem;
   padding: 0.75rem 1rem;
-  border: 1px solid #e2e8f0;
+  border: 1px solid var(--apll-line);
   border-radius: 0.75rem;
-  color: #64748b;
+  color: var(--apll-icon);
   font-size: 0.85rem;
 }

@@ -22,19 +22,19 @@
   flex-direction: column;
   gap: 0.35rem;
   font-size: 0.875rem;
-  color: #374151;
+  color: var(--apll-text);
 }
 .field input {
   min-width: 0;
   padding: 0.5rem;
-  border: 1px solid #d1d5db;
+  border: 1px solid var(--apll-line);
   border-radius: 0.5rem;
   font: inherit;
-  background: #fff;
-  color: #111827;
+  background: var(--apll-cream);
+  color: var(--apll-text);
 }
 .field input:focus-visible {
-  outline: 2px solid #2563eb;
+  outline: 2px solid var(--apll-teal-ring);
   outline-offset: 2px;
 }
 .checkbox {
@@ -46,6 +46,6 @@
 .note {
   margin: 0;
   font-size: 0.8rem;
-  color: #4b5563;
+  color: var(--apll-icon);
   line-height: 1.5;
 }

@@ -14,12 +14,12 @@
 }
 .header p {
   margin: 0;
-  color: #64748b;
+  color: var(--apll-icon);
   font-size: 0.9rem;
 }
 .directory {
-  background: #fff;
-  border: 1px solid #e2e8f0;
+  background: var(--apll-sand);
+  border: 1px solid var(--apll-line);
   border-radius: 12px;
   overflow: hidden;
 }
@@ -44,10 +44,10 @@
 .roles select {
   height: 36px;
   padding: 0 0.65rem;
-  border: 1px solid #cbd5e1;
+  border: 1px solid var(--apll-line);
   border-radius: 6px;
-  color: #334155;
-  background: #fff;
+  color: var(--apll-text);
+  background: var(--apll-cream);
   font: inherit;
   font-size: 0.8125rem;
 }
@@ -55,10 +55,10 @@
 .roles button {
   height: 36px;
   padding: 0 0.8rem;
-  border: 1px solid #cbd5e1;
+  border: 1px solid var(--apll-line);
   border-radius: 6px;
-  background: #fff;
-  color: #334155;
+  background: var(--apll-cream);
+  color: var(--apll-text);
   cursor: pointer;
   font: inherit;
   font-size: 0.8125rem;
@@ -66,18 +66,18 @@
 }
 .search button:hover,
 .roles button:not(:disabled):hover {
-  background: #f1f5f9;
+  background: var(--apll-sand-hover);
 }
 .count {
   white-space: nowrap;
   font-size: 0.8125rem;
-  color: #64748b;
+  color: var(--apll-icon);
   font-variant-numeric: tabular-nums;
 }
 .clearSearch,
 .pagination a {
   font-size: 0.8125rem;
-  color: #1f5fab;
+  color: var(--apll-teal-ink);
   text-decoration: none;
 }
 .clearSearch:hover,
@@ -98,23 +98,23 @@
 }
 .table th {
   padding: 0.7rem 1.25rem;
-  background: #f8fafc;
-  border-top: 1px solid #e2e8f0;
-  border-bottom: 1px solid #e2e8f0;
-  color: #64748b;
+  background: var(--apll-cream);
+  border-top: 1px solid var(--apll-line);
+  border-bottom: 1px solid var(--apll-line);
+  color: var(--apll-icon);
   font-size: 0.75rem;
   font-weight: 600;
 }
 .table td {
   padding: 0.8rem 1.25rem;
-  border-bottom: 1px solid #edf0f4;
+  border-bottom: 1px solid var(--apll-line);
   vertical-align: middle;
 }
 .table tbody tr:last-child td {
   border-bottom: 0;
 }
 .table tbody tr:hover {
-  background: #fafbfd;
+  background: var(--apll-sand-hover);
 }
 .userColumn {
   width: 45%;
@@ -130,7 +130,7 @@
   font-weight: 600;
 }
 .email {
-  color: #64748b;
+  color: var(--apll-icon);
   margin-top: 0.2rem;
   overflow-wrap: anywhere;
 }
@@ -139,8 +139,8 @@
   line-height: 1.6;
   padding: 0.05rem 0.4rem;
   border-radius: 4px;
-  background: #f1f5f9;
-  color: #64748b;
+  background: var(--apll-cream);
+  color: var(--apll-icon);
   white-space: nowrap;
   font-weight: 500;
 }
@@ -158,15 +158,15 @@
   width: 100%;
 }
 .roles button:disabled {
-  color: #94a3b8;
-  border-color: #e2e8f0;
-  background: #f8fafc;
+  color: var(--apll-icon);
+  border-color: var(--apll-line);
+  background: var(--apll-cream);
   cursor: default;
 }
 .roles .saveActive {
-  color: #fff;
-  background: #1f5fab;
-  border-color: #1f5fab;
+  color: var(--apll-text);
+  background: var(--apll-teal);
+  border-color: var(--apll-teal-ring);
 }
 .roles .saveActive:not(:disabled):hover {
   background: #174b89;
@@ -174,7 +174,7 @@
 .roles [role='status'] {
   grid-column: 1 / -1;
   font-size: 0.75rem;
-  color: #475569;
+  color: var(--apll-icon);
 }
 .directoryFooter {
   display: flex;
@@ -182,32 +182,32 @@
   align-items: center;
   flex-wrap: wrap;
   gap: 0.75rem;
-  border-top: 1px solid #e2e8f0;
+  border-top: 1px solid var(--apll-line);
   padding: 0.9rem 1.25rem;
-  background: #fafbfd;
+  background: var(--apll-cream);
 }
 .directoryFooter p {
   margin: 0;
   font-size: 0.75rem;
-  color: #64748b;
+  color: var(--apll-icon);
 }
 .pagination {
   display: flex;
   align-items: center;
   gap: 0.8rem;
-  color: #64748b;
+  color: var(--apll-icon);
   font-size: 0.75rem;
 }
 .table .empty {
   padding: 2.5rem 1.25rem;
   text-align: center;
-  color: #64748b;
+  color: var(--apll-icon);
 }
 .audit {
   margin-top: 1.5rem;
-  border: 1px solid #e2e8f0;
+  border: 1px solid var(--apll-line);
   border-radius: 10px;
-  background: #fff;
+  background: var(--apll-sand);
   overflow: hidden;
 }
 .audit summary {
@@ -220,14 +220,14 @@
   margin-left: 0.6rem;
   font-size: 0.75rem;
   font-weight: 400;
-  color: #64748b;
+  color: var(--apll-icon);
 }
 .audit .table td {
   overflow-wrap: anywhere;
   max-width: 330px;
 }
 .page :is(input, select, button, a, summary):focus-visible {
-  outline: 2px solid #1f5fab;
+  outline: 2px solid var(--apll-teal-ring);
   outline-offset: 3px;
 }
 .srOnly {

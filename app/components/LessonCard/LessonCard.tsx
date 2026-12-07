@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import type { LessonStatus } from '@prisma/client';
-import { AVAILABILITY_LABELS, PROGRESS_LABELS, type LessonAvailability } from '@/app/utils/progressStatus';
+import { PROGRESS_LABELS, type LessonAvailability } from '@/app/utils/progressStatus';
 import LessonSubmissionSummary from '@/app/components/LessonSubmissionSummary/LessonSubmissionSummary';
 import type { StudentLessonSubmission } from '@/lib/studentLessonSubmission';
 import styles from './LessonCard.module.css';
@@ -9,7 +9,7 @@ interface LessonCardProps {
   number: number;
   title: string;
   status: LessonStatus;
-  // Not open yet or closed adds that to the status, e.g. "Not started · Closed".
+  // Updated-work reminders only matter while the lesson is open.
   availability?: LessonAvailability;
   isCurrent: boolean;
   href: string;
@@ -29,10 +29,6 @@ export default function LessonCard({
   needsAttention,
 }: LessonCardProps) {
   const name = `Lesson ${number}: ${title}`;
-  const statusLabel =
-    availability === 'OPEN'
-      ? PROGRESS_LABELS[status]
-      : `${PROGRESS_LABELS[status]} · ${AVAILABILITY_LABELS[availability]}`;
 
   return (
     <Link
@@ -43,7 +39,7 @@ export default function LessonCard({
       <span className={styles.title}>{name}</span>
       <span className={styles.progress}>
         {status === 'COMPLETED' && <span aria-hidden="true">✓ </span>}
-        {needsAttention && availability === 'OPEN' ? 'Updated or unfinished work' : statusLabel}
+        {needsAttention && availability === 'OPEN' ? 'Updated or unfinished work' : PROGRESS_LABELS[status]}
       </span>
       <LessonSubmissionSummary submission={submission} />
     </Link>

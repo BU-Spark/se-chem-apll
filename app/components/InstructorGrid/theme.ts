@@ -1,4 +1,5 @@
 import { createPart, themeQuartz } from 'ag-grid-community';
+// Colors match the app's design tokens in app/globals.css (cream, sand, teal).
 export const instructorGridTheme = themeQuartz
   .withPart(
     createPart({
@@ -13,7 +14,7 @@ export const instructorGridTheme = themeQuartz
       flex: 0 0 16px;
     }
     .ag-picker-field-wrapper:focus-visible {
-      outline: 2px solid #1f5fab;
+      outline: 2px solid #5ab0c8;
       outline-offset: 2px;
     }
   `,
@@ -22,33 +23,33 @@ export const instructorGridTheme = themeQuartz
   .withParams({
     fontFamily: 'inherit',
     fontSize: 14,
-    backgroundColor: '#ffffff',
-    foregroundColor: '#334155',
-    oddRowBackgroundColor: '#f9fbfd',
-    rowHoverColor: '#e7f0fc',
-    selectedRowBackgroundColor: '#dbeafe',
-    headerBackgroundColor: '#edf2f8',
-    headerTextColor: '#1e293b',
+    backgroundColor: '#fffcf6',
+    foregroundColor: '#000000',
+    oddRowBackgroundColor: '#faf5ec',
+    rowHoverColor: '#e4f3f7',
+    selectedRowBackgroundColor: '#d3ecf2',
+    headerBackgroundColor: '#f1e8da',
+    headerTextColor: '#000000',
     headerFontWeight: 600,
-    headerRowBorder: { color: '#d5deea', width: 1 },
-    borderColor: '#d5deea',
+    headerRowBorder: { color: '#e3d6c1', width: 1 },
+    borderColor: '#e3d6c1',
     wrapperBorderRadius: 12,
-    rowBorder: { color: '#e5eaf1', width: 1 },
+    rowBorder: { color: '#efe5d6', width: 1 },
     columnBorder: false,
     inputHeight: 34,
     inputPaddingStart: 12,
-    inputFocusBorder: { color: '#1f5fab', width: 1 },
-    inputFocusShadow: '0 0 0 2px #1f5fab',
-    inputDisabledBackgroundColor: '#f9fafb',
-    inputDisabledTextColor: '#6b7280',
+    inputFocusBorder: { color: '#5ab0c8', width: 1 },
+    inputFocusShadow: '0 0 0 2px #5ab0c8',
+    inputDisabledBackgroundColor: '#f1e8da',
+    inputDisabledTextColor: '#6b625a',
     inputInvalidBorder: { color: '#dc2626', width: 1 },
-    pickerButtonBorder: { color: '#d1d5db', width: 1 },
+    pickerButtonBorder: { color: '#e3d6c1', width: 1 },
     pickerButtonBorderRadius: 8,
-    pickerButtonFocusBorder: { color: '#1f5fab', width: 1 },
-    pickerButtonBackgroundColor: '#ffffff',
+    pickerButtonFocusBorder: { color: '#5ab0c8', width: 1 },
+    pickerButtonBackgroundColor: '#fffcf6',
     iconSize: 16,
     inputBorderRadius: 8,
-    inputBorder: { color: '#d1d5db', width: 1 },
-    inputBackgroundColor: '#ffffff',
-    accentColor: '#1f5fab',
+    inputBorder: { color: '#e3d6c1', width: 1 },
+    inputBackgroundColor: '#fffcf6',
+    accentColor: '#3f93ab',
   });

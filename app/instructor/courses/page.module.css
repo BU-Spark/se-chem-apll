@@ -8,13 +8,13 @@
 .title {
   font-size: 1.75rem;
   font-weight: 700;
-  color: #111827;
+  color: var(--apll-text);
 }
 
 .createButton {
   padding: 0.55rem 1.2rem;
-  background: #1f5fab;
-  color: #fff;
+  background: var(--apll-teal);
+  color: var(--apll-text);
   border-radius: 0.6rem;
   text-decoration: none;
   font-size: 0.9rem;
@@ -27,7 +27,7 @@
 }
 
 .empty {
-  color: #6b7280;
+  color: var(--apll-icon);
   font-size: 0.95rem;
 }
 
@@ -44,8 +44,8 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  background: #fff;
-  border: 1px solid #e5e7eb;
+  background: var(--apll-sand);
+  border: 1px solid var(--apll-line);
   border-radius: 0.75rem;
   padding: 1rem 1.25rem;
   gap: 1rem;
@@ -61,18 +61,18 @@
 .cardTitle {
   font-size: 1rem;
   font-weight: 600;
-  color: #111827;
+  color: var(--apll-text);
 }
 
 .cardDescription {
   font-size: 0.875rem;
-  color: #4b5563;
+  color: var(--apll-icon);
   margin-top: 0.1rem;
 }
 
 .cardMeta {
   font-size: 0.8rem;
-  color: #6b7280;
+  color: var(--apll-icon);
 }
 
 .cardActions {
@@ -85,7 +85,7 @@
 .studentsLink {
   font-size: 0.875rem;
   font-weight: 500;
-  color: #6b7280;
+  color: var(--apll-icon);
   text-decoration: none;
 }
 
@@ -97,7 +97,7 @@
   flex-shrink: 0;
   font-size: 0.875rem;
   font-weight: 500;
-  color: #1f5fab;
+  color: var(--apll-teal-ink);
   text-decoration: none;
 }
 

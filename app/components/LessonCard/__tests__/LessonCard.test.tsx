@@ -4,7 +4,6 @@ import LessonCard from '../LessonCard';
 const submission = {
   dueDate: null,
   lateDeadline: null,
-  penalty: 'No late penalty.',
   window: 'NOT_OPEN' as const,
   best: null,
 };
@@ -25,11 +24,11 @@ describe('LessonCard', () => {
     const card = screen.getByRole('link', { name: /Lesson 2: Acids In progress/ });
     expect(card).toHaveAttribute('href', '/lesson');
     expect(card).not.toHaveAttribute('aria-current');
-    expect(screen.getByText('Not yet open')).toBeVisible();
+    expect(screen.getByText('Not open yet')).toBeVisible();
   });
 
-  it('adds "Closed" or "Not open yet" to the status', () => {
-    const { rerender } = render(
+  it('shows "Closed" once, as a chip, not in the progress line too', () => {
+    render(
       <LessonCard
         number={1}
         title="Atoms"
@@ -37,23 +36,11 @@ describe('LessonCard', () => {
         availability="CLOSED"
         isCurrent={false}
         href="/l"
-        submission={submission}
+        submission={{ ...submission, window: 'CLOSED' }}
       />
     );
-    expect(screen.getByRole('link', { name: /Lesson 1: Atoms Not started · Closed/ })).toBeInTheDocument();
-
-    rerender(
-      <LessonCard
-        number={1}
-        title="Atoms"
-        status="NOT_STARTED"
-        availability="NOT_OPEN"
-        isCurrent={false}
-        href="/l"
-        submission={submission}
-      />
-    );
-    expect(screen.getByRole('link', { name: /Lesson 1: Atoms Not started · Not open yet/ })).toBeInTheDocument();
+    expect(screen.getByText('Not started')).toBeVisible();
+    expect(screen.getAllByText(/Closed/)).toHaveLength(1);
   });
 
   it('marks the current lesson', () => {

@@ -218,7 +218,7 @@ describe('getStudentCourse', () => {
           nodeCount: 0,
           finishedNodeCount: 0,
           needsAttention: false,
-          submission: { dueDate, lateDeadline, window: 'LATE', penalty: 'No late penalty.', best: { finalPercent: 0 } },
+          submission: { dueDate, lateDeadline, window: 'LATE', best: { finalPercent: 0 } },
         },
         {
           id: 'b',
@@ -230,7 +230,7 @@ describe('getStudentCourse', () => {
           nodeCount: 0,
           finishedNodeCount: 0,
           needsAttention: false,
-          submission: { dueDate: null, lateDeadline: null, window: 'ON_TIME', penalty: 'No late penalty.', best: null },
+          submission: { dueDate: null, lateDeadline: null, window: 'ON_TIME', best: null },
         },
       ],
     });

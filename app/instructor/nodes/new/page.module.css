@@ -9,12 +9,12 @@
 .pageTitle {
   font-size: 1.75rem;
   font-weight: 700;
-  color: #111827;
+  color: var(--apll-text);
 }
 
 .pageSubtitle {
   margin-top: 0.3rem;
-  color: #6b7280;
+  color: var(--apll-icon);
   font-size: 0.9rem;
 }
 
@@ -26,8 +26,8 @@
 }
 
 .section {
-  background: #fff;
-  border: 1px solid #e5e7eb;
+  background: var(--apll-sand);
+  border: 1px solid var(--apll-line);
   border-radius: 0.875rem;
   padding: 1.5rem 1.75rem;
   display: flex;
@@ -38,13 +38,13 @@
 .sectionTitle {
   font-size: 1rem;
   font-weight: 600;
-  color: #111827;
+  color: var(--apll-text);
   margin: 0;
 }
 
 .sectionNote {
   font-size: 0.85rem;
-  color: #6b7280;
+  color: var(--apll-icon);
   margin: -0.5rem 0 0;
 }
 
@@ -60,7 +60,7 @@
   align-items: center;
   gap: 0.5rem;
   font-size: 0.875rem;
-  color: #374151;
+  color: var(--apll-text);
   cursor: pointer;
 }
 
@@ -86,13 +86,13 @@
   align-self: center;
   font-size: 0.875rem;
   font-weight: 500;
-  color: #374151;
+  color: var(--apll-text);
 }
 
 .timestampHelp {
   grid-column: 1 / -1;
   font-size: 0.8rem;
-  color: #6b7280;
+  color: var(--apll-icon);
 }
 
 @media (max-width: 600px) {
@@ -115,7 +115,7 @@
   gap: 0.35rem;
   font-size: 0.875rem;
   font-weight: 500;
-  color: #374151;
+  color: var(--apll-text);
 }
 
 .fieldLabel {
@@ -128,12 +128,12 @@
 .field textarea,
 .field select {
   padding: 0.5rem 0.7rem;
-  border: 1px solid #d1d5db;
+  border: 1px solid var(--apll-line);
   border-radius: 0.5rem;
   font-size: 0.9rem;
   font-family: inherit;
-  color: #111827;
-  background: #fff;
+  color: var(--apll-text);
+  background: var(--apll-cream);
   transition: border-color 0.15s ease;
 }
 
@@ -141,7 +141,7 @@
 .field textarea:focus,
 .field select:focus {
   outline: none;
-  border-color: #1f5fab;
+  border-color: var(--apll-teal-ring);
 }
 
 .required {
@@ -156,13 +156,13 @@
 }
 
 .questionCard {
-  border: 1px solid #e5e7eb;
+  border: 1px solid var(--apll-line);
   border-radius: 0.75rem;
   padding: 1.25rem;
   display: flex;
   flex-direction: column;
   gap: 0.85rem;
-  background: #f9fafb;
+  background: var(--apll-cream);
 }
 
 .questionHeader {
@@ -175,8 +175,8 @@
 .questionIndex {
   font-size: 0.8rem;
   font-weight: 700;
-  color: #6b7280;
-  background: #e5e7eb;
+  color: var(--apll-icon);
+  background: var(--apll-sand-hover);
   border-radius: 0.35rem;
   padding: 0.15rem 0.5rem;
 }
@@ -192,15 +192,15 @@
   align-items: center;
   gap: 0.4rem;
   font-size: 0.8rem;
-  color: #374151;
+  color: var(--apll-text);
 }
 
 .typeSelect select {
   padding: 0.3rem 0.5rem;
-  border: 1px solid #d1d5db;
+  border: 1px solid var(--apll-line);
   border-radius: 0.4rem;
   font-size: 0.8rem;
-  background: #fff;
+  background: var(--apll-cream);
 }
 
 .removeBtn {
@@ -225,7 +225,7 @@
 
 .choiceLabel {
   font-size: 0.8rem;
-  color: #6b7280;
+  color: var(--apll-icon);
   margin: 0;
 }
 
@@ -238,7 +238,7 @@
 .choiceInput {
   flex: 1;
   padding: 0.4rem 0.6rem;
-  border: 1px solid #d1d5db;
+  border: 1px solid var(--apll-line);
   border-radius: 0.45rem;
   font-size: 0.875rem;
   font-family: inherit;
@@ -246,13 +246,13 @@
 
 .choiceInput:focus {
   outline: none;
-  border-color: #1f5fab;
+  border-color: var(--apll-teal-ring);
 }
 
 .removeChoiceBtn {
   background: none;
   border: none;
-  color: #9ca3af;
+  color: var(--apll-icon);
   cursor: pointer;
   font-size: 1rem;
   line-height: 1;
@@ -267,19 +267,21 @@
 .addQuestionBtn {
   align-self: flex-start;
   background: none;
-  border: 1px dashed #d1d5db;
+  border: 1px dashed var(--apll-line);
   border-radius: 0.5rem;
   padding: 0.4rem 0.85rem;
   font-size: 0.85rem;
-  color: #374151;
+  color: var(--apll-text);
   cursor: pointer;
-  transition: border-color 0.15s ease, color 0.15s ease;
+  transition:
+    border-color 0.15s ease,
+    color 0.15s ease;
 }
 
 .addChoiceBtn:hover,
 .addQuestionBtn:hover {
-  border-color: #1f5fab;
-  color: #1f5fab;
+  border-color: var(--apll-teal-ring);
+  color: var(--apll-teal-ink);
 }
 
 /* ── Footer ── */
@@ -300,7 +302,7 @@
 }
 
 .cancelLink {
-  color: #6b7280;
+  color: var(--apll-icon);
   text-decoration: none;
   font-size: 0.9rem;
 }
@@ -311,8 +313,8 @@
 
 .submitBtn {
   padding: 0.6rem 1.4rem;
-  background: #1f5fab;
-  color: #fff;
+  background: var(--apll-teal);
+  color: var(--apll-text);
   border: none;
   border-radius: 0.6rem;
   font-size: 0.9rem;

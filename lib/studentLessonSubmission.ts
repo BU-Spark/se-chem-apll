@@ -1,4 +1,4 @@
-import { describeLatePenalty, submissionStatus, type LessonPolicy } from '@/app/utils/lessonSubmissionPolicy';
+import { submissionStatus, type LessonPolicy } from '@/app/utils/lessonSubmissionPolicy';
 import { bestSubmissionOrder } from '@/lib/submissions/bestSubmission';
 
 export const lessonPolicySelect = {
@@ -19,7 +19,6 @@ export const bestSubmissionSelect = {
 export interface StudentLessonSubmission {
   dueDate: Date | null;
   lateDeadline: Date | null;
-  penalty: string;
   window: ReturnType<typeof submissionStatus>;
   best: { finalPercent: number | null } | null;
 }
@@ -32,7 +31,6 @@ export function studentLessonSubmission(
   return {
     dueDate: policy.dueDate,
     lateDeadline: policy.lateDeadline,
-    penalty: describeLatePenalty(policy),
     window: submissionStatus(policy, now),
     best,
   };

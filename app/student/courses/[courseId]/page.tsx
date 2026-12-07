@@ -1,10 +1,8 @@
-import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { requireStudent } from '@/lib/auth/server';
 import { findCurrentLesson, getStudentCourse } from '@/lib/studentCourses';
 import { ROUTES } from '@/app/routes';
 import LessonCard from '@/app/components/LessonCard/LessonCard';
-import buttons from '@/app/styles/buttons.module.css';
 import styles from './page.module.css';
 
 export const dynamic = 'force-dynamic';
@@ -28,11 +26,6 @@ export default async function StudentCoursePage({ params }: PageProps) {
       <header className={styles.header}>
         <h1 className={styles.title}>{course.title}</h1>
         {course.description && <p className={styles.description}>{course.description}</p>}
-        {currentLesson && (
-          <Link href={ROUTES.studentLesson(course.id, currentLesson.id)} className={buttons.primary}>
-            Take me to current lesson
-          </Link>
-        )}
       </header>
 
       {course.lessons.length === 0 ? (

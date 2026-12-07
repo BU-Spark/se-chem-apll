@@ -8,19 +8,19 @@
 .title {
   font-size: 1.75rem;
   font-weight: 700;
-  color: #111827;
+  color: var(--apll-text);
 }
 
 .subtitle {
   margin-top: 0.25rem;
-  color: #6b7280;
+  color: var(--apll-icon);
   font-size: 0.9rem;
 }
 
 /* ── Empty state ──────────────────────────── */
 .emptyState {
-  background: #fff;
-  border: 1px solid #e5e7eb;
+  background: var(--apll-sand);
+  border: 1px solid var(--apll-line);
   border-radius: 0.875rem;
   padding: 3rem 2rem;
   text-align: center;
@@ -33,16 +33,16 @@
 .emptyTitle {
   font-size: 1rem;
   font-weight: 600;
-  color: #111827;
+  color: var(--apll-text);
 }
 
 .emptyDesc {
   font-size: 0.875rem;
-  color: #6b7280;
+  color: var(--apll-icon);
 }
 
 .emptyLink {
-  color: #1f5fab;
+  color: var(--apll-teal-ink);
   text-decoration: underline;
 }
 
@@ -60,8 +60,8 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  background: #fff;
-  border: 1px solid #e5e7eb;
+  background: var(--apll-sand);
+  border: 1px solid var(--apll-line);
   border-radius: 0.75rem;
   padding: 1rem 1.25rem;
   gap: 1rem;
@@ -77,12 +77,12 @@
 .cardTitle {
   font-size: 1rem;
   font-weight: 600;
-  color: #111827;
+  color: var(--apll-text);
 }
 
 .cardMeta {
   font-size: 0.8rem;
-  color: #6b7280;
+  color: var(--apll-icon);
 }
 
 .studentChips {
@@ -95,9 +95,9 @@
 .chip {
   font-size: 0.75rem;
   font-weight: 500;
-  color: #374151;
-  background: #f3f4f6;
-  border: 1px solid #e5e7eb;
+  color: var(--apll-text);
+  background: var(--apll-cream);
+  border: 1px solid var(--apll-line);
   padding: 0.15rem 0.55rem;
   border-radius: 9999px;
   white-space: nowrap;
@@ -109,7 +109,7 @@
 .chipMore {
   font-size: 0.75rem;
   font-weight: 500;
-  color: #6b7280;
+  color: var(--apll-icon);
   padding: 0.15rem 0.55rem;
 }
 
@@ -117,7 +117,7 @@
   flex-shrink: 0;
   font-size: 0.875rem;
   font-weight: 500;
-  color: #1f5fab;
+  color: var(--apll-teal-ink);
   text-decoration: none;
   white-space: nowrap;
 }

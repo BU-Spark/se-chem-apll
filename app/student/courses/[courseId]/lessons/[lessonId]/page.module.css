@@ -1,5 +1,7 @@
 .page {
   position: relative;
+  /* Keeps the decor pictures behind this page's content but in front of its background. */
+  isolation: isolate;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -11,10 +13,26 @@
   position: absolute;
   top: 0;
   left: 0;
-  font-size: 2.5rem;
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding-bottom: 0.2rem;
+  border-radius: 50%;
+  background: var(--apll-sand);
+  font-size: 1.75rem;
   line-height: 1;
   color: var(--apll-text);
   text-decoration: none;
+}
+
+.back:hover {
+  background: var(--apll-sand-hover);
+}
+
+.back:focus-visible {
+  outline: 2px solid var(--apll-teal-strong);
+  outline-offset: 3px;
 }
 
 .header {
@@ -28,22 +46,65 @@
 
 .course {
   margin-top: 0.5rem;
+  font-size: 1.05rem;
 }
 
-.submission {
-  max-width: 34rem;
-  margin: 1rem auto 0;
+/* A small notification pill with an "i" badge. */
+.notice {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 1rem;
+  padding: 0.4rem 1rem 0.4rem 0.45rem;
+  border: 1px solid var(--apll-line);
+  border-radius: 999px;
+  background: var(--apll-cream);
+  box-shadow: 0 2px 8px rgb(0 0 0 / 0.06);
+  font-size: 0.85rem;
+}
+
+.notice::before {
+  content: 'i';
+  display: grid;
+  place-items: center;
+  width: 1.4rem;
+  height: 1.4rem;
+  border-radius: 50%;
+  background: var(--apll-teal);
+  font-size: 0.8rem;
+  font-weight: 700;
+  font-style: italic;
+}
+
+.updated {
+  display: grid;
+  gap: 0.5rem;
+  width: min(100%, 34rem);
+  padding: 1rem 1.25rem;
+  border: 1px solid var(--apll-teal-ring);
+  border-radius: 0.75rem;
+  background: var(--apll-teal-pale);
+}
+
+.updatedTitle {
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.updatedList {
+  display: grid;
+  gap: 0.35rem;
+  margin: 0;
+  padding-left: 1.25rem;
+}
+
+.updatedList a {
+  color: var(--apll-text);
+  font-weight: 600;
 }
 
 /* Wide maps scroll sideways instead of overflowing the page. A scrolling area clips what
    sticks out of it, so the padding leaves room for tooltips on the first/last nodes and below. */
-.notice {
-  padding: 0.75rem 1.25rem;
-  border-radius: 0.75rem;
-  background: var(--apll-sand);
-  font-weight: 600;
-}
-
 .scroller {
   max-width: 100%;
   overflow-x: auto;

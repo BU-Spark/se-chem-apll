@@ -159,7 +159,7 @@ function toXYEdges(
   selectedEdgeId: string | null
 ): XYEdge[] {
   return edges.map((e) => {
-    const color = e.edgeId === selectedEdgeId ? '#2563eb' : '#475569';
+    const color = e.edgeId === selectedEdgeId ? '#3f93ab' : '#6b625a';
     return {
       id: e.edgeId,
       source: e.sourceInstanceId,
@@ -446,7 +446,7 @@ function LessonRoadmapBuilderInner({ availableNodes, lessonNodes, edges, onEdges
       </div>
       {connectError && <p className={styles.error}>{connectError}</p>}
       <p className={styles.hint}>
-        Use Tidy to arrange nodes from top to bottom. Drag between blue dots to connect. Click a connection and use the{' '}
+        Use Tidy to arrange nodes from top to bottom. Drag between teal dots to connect. Click a connection and use the{' '}
         <span className={styles.edgeDeleteHintIcon}>×</span> button (or press <kbd>Backspace</kbd>) to delete it.
       </p>
     </>

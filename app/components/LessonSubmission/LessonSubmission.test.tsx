@@ -63,7 +63,6 @@ it('shows persisted latest and best receipts after reload, even after closing', 
       }}
     />
   );
-  expect(screen.getByText(/Submissions are closed/)).toBeInTheDocument();
   expect(screen.getByRole('heading', { name: 'Best result retained' })).toBeInTheDocument();
   expect(screen.getByText('60%')).toBeInTheDocument();
   expect(screen.getByText('72%')).toBeInTheDocument();
@@ -87,6 +86,13 @@ it('labels completion-only work without displaying a numeric zero grade', () => 
 it.each(['CLOSED', 'NOT_OPEN'] as const)('does not allow recovery in the %s window', (window) => {
   render(<LessonSubmission assignmentId="cl1" view={{ ...view, window }} />);
   expect(screen.queryByRole('button')).not.toBeInTheDocument();
+});
+
+it('keeps the late deadline and penalty in the submission details', () => {
+  render(<LessonSubmission assignmentId="cl1" view={view} />);
+  expect(screen.getByText('Submission details')).toBeInTheDocument();
+  expect(screen.getByText('Nov 1, 2026, 7:00 PM EST')).toBeInTheDocument();
+  expect(screen.getByText(/10%/)).toBeInTheDocument();
 });
 
 it('shows the reason work is blocked instead of a submit button', () => {

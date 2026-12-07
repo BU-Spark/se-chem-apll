@@ -1,5 +1,4 @@
 import { render, screen, within } from '@testing-library/react';
-import { studentLessonSubmission } from '@/lib/studentLessonSubmission';
 import StudentLessonPage from './page';
 
 jest.mock('@/lib/submissions/service', () => ({ lessonSubmissionView: jest.fn().mockResolvedValue({}) }));
@@ -26,19 +25,6 @@ jest.mock('next/navigation', () => ({
 }));
 
 const params = Promise.resolve({ courseId: 'course-1', lessonId: 'cl-1' });
-const submission = studentLessonSubmission(
-  {
-    openDate: null,
-    dueDate: new Date('2026-10-12T14:30:00Z'),
-    lateDeadline: new Date('2026-10-14T14:30:00Z'),
-    hideAfterDue: false,
-    latePenaltyType: 'HOURLY',
-    latePenaltyPercent: 2,
-  },
-  { finalPercent: null },
-  new Date('2026-10-13T14:30:00Z')
-);
-
 describe('StudentLessonPage', () => {
   beforeEach(() => {
     jest.clearAllMocks();
@@ -46,7 +32,6 @@ describe('StudentLessonPage', () => {
     mockGetStudentLessonRoadmap.mockResolvedValue({
       courseTitle: 'Course #3',
       lessonTitle: 'Lesson 2',
-      submission,
       nodes: [{ id: 'a' }, { id: 'b' }],
       edges: [],
       availability: 'OPEN',
@@ -54,16 +39,12 @@ describe('StudentLessonPage', () => {
     });
   });
 
-  it('shows the late policy and submission details in the roadmap header', async () => {
+  it('leaves the due date and grade to the lesson card and shows the submission details', async () => {
     render(await StudentLessonPage({ params }));
 
     const header = within(screen.getByRole('banner'));
-    expect(header.getByText('Oct 12, 2026, 2:30 PM UTC')).toBeVisible();
-    expect(header.getByText('Oct 14, 2026, 2:30 PM UTC')).toBeVisible();
-    expect(header.getByText('Open for late submissions')).toBeVisible();
-    expect(header.getByText(/2% of the earned score deducted per hour/)).toBeVisible();
-    expect(header.getByText('Submitted')).toBeVisible();
-    expect(header.getByText('Completion only')).toBeVisible();
+    expect(header.queryByText('Oct 12, 2026, 10:30 AM EDT')).not.toBeInTheDocument();
+    expect(header.getByText('Lesson submission receipt')).toBeVisible();
   });
 
   it('shows the lesson title, the course, a back link, and the roadmap', async () => {
@@ -90,7 +71,6 @@ describe('StudentLessonPage', () => {
       lessonTitle: 'L',
       nodes: [{ id: 'a' }],
       edges: [],
-      submission: { ...submission, window: 'CLOSED' },
       availability: 'CLOSED',
       // 11:59 PM in Boston on Nov 7 is already Nov 8 in UTC.
       availabilityDate: new Date('2026-11-08T04:59:00Z'),
@@ -104,7 +84,6 @@ describe('StudentLessonPage', () => {
       lessonTitle: 'L',
       nodes: [{ id: 'a' }],
       edges: [],
-      submission: { ...submission, window: 'NOT_OPEN' },
       availability: 'NOT_OPEN',
       availabilityDate: new Date('2026-11-10T14:00:00Z'),
     });
@@ -116,7 +95,6 @@ describe('StudentLessonPage', () => {
     mockGetStudentLessonRoadmap.mockResolvedValue({
       courseTitle: 'C',
       lessonTitle: 'L',
-      submission,
       nodes: [],
       edges: [],
     });

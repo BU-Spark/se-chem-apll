@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import NodeScreenFrame from '@/app/components/NodeScreenFrame/NodeScreenFrame';
 import NodeProgressSummary from '@/app/components/NodeProgressSummary/NodeProgressSummary';
+import Illustration from '@/app/components/Illustration/Illustration';
 import buttons from '@/app/styles/buttons.module.css';
 import screen from '@/app/components/NodeScreenFrame/nodeScreen.module.css';
 
@@ -27,6 +28,7 @@ export default function NodeComplete({
       <h1 className={screen.title}>Node Complete</h1>
       <NodeProgressSummary correct={correct} total={total} coursePercent={coursePercent} />
       <p className={screen.lead}>You did it!</p>
+      <Illustration name="books" className={screen.illustration} />
       <p className={screen.text}>
         You&rsquo;ve completed this node. Take a moment to celebrate your progress, then keep moving forward.
       </p>
