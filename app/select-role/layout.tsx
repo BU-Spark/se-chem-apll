@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
-  title: 'Select Role - Spark 26',
+  title: 'Select Role',
   description: 'Choose your role to get started',
 };
 

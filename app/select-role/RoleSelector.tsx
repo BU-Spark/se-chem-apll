@@ -2,6 +2,7 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
+import { APP_NAME } from '@/app/brand';
 import styles from './page.module.css';
 
 type Role = 'STUDENT' | 'INSTRUCTOR' | null;
@@ -41,7 +42,7 @@ export default function RoleSelector({
   return (
     <div className={styles.container}>
       <div className={styles.card}>
-        <h1 className={styles.title}>{debug ? 'Switch role' : 'Welcome to Spark 26'}</h1>
+        <h1 className={styles.title}>{debug ? 'Switch role' : `Welcome to ${APP_NAME}`}</h1>
         <p className={styles.subtitle}>Choose the student or instructor experience.</p>
         {currentRole && (
           <p className={styles.info}>Current role: {currentRole === 'STUDENT' ? 'Student' : 'Instructor'}</p>
