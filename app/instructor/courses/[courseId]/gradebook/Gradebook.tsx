@@ -122,29 +122,35 @@ export default function Gradebook({
         aria-labelledby="grade-detail-title"
         onClose={() => setSelected(null)}
       >
-        <button
-          type="button"
-          className={styles.close}
-          onClick={() => {
-            dialog.current?.close();
-            setSelected(null);
-          }}
-        >
-          Close
-        </button>
+        <div className={styles.dialogHeader}>
+          <button
+            type="button"
+            className={styles.close}
+            onClick={() => {
+              dialog.current?.close();
+              setSelected(null);
+            }}
+          >
+            Close
+          </button>
+          {selected && (
+            <>
+              <h2 id="grade-detail-title">
+                {selected.student.name} · {selected.lesson.title}
+              </h2>
+              <p>{selected.student.email}</p>
+            </>
+          )}
+        </div>
         {selected && (
-          <>
-            <h2 id="grade-detail-title">
-              {selected.student.name} · {selected.lesson.title}
-            </h2>
-            <p>{selected.student.email}</p>
+          <div className={styles.dialogBody}>
             <ResultDetails
               key={`${selected.student.id}:${selected.lesson.id}`}
               courseId={courseId}
               studentId={selected.student.id}
               lessonId={selected.lesson.id}
             />
-          </>
+          </div>
         )}
       </dialog>
     </>

@@ -58,7 +58,11 @@ it('shows the stored breakdown and loads historical answers on expansion', async
     }),
   });
   const { container } = render(<ResultDetails courseId="c1" studentId="s1" lessonId="cl1" />);
-  expect(await screen.findByText('Submission #1 · Best result')).toBeInTheDocument();
+  const submissionButton = await screen.findByRole('button', { name: /Submission #1/ });
+  expect(submissionButton).toHaveAttribute('aria-expanded', 'false');
+  expect(screen.queryByText('Raw score')).not.toBeInTheDocument();
+  fireEvent.click(submissionButton);
+  expect(submissionButton).toHaveAttribute('aria-expanded', 'true');
   expect(screen.getByText('78.4%')).toBeInTheDocument();
   expect(mockFetch.mock.calls[0][0]).toContain('assignmentId=cl1');
   expect(mockFetch).toHaveBeenCalledTimes(1);
