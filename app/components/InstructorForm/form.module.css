@@ -5,12 +5,12 @@
 .pageTitle {
   font-size: 1.75rem;
   font-weight: 700;
-  color: #111827;
+  color: var(--apll-text);
 }
 
 .pageSubtitle {
   margin-top: 0.3rem;
-  color: #6b7280;
+  color: var(--apll-icon);
   font-size: 0.9rem;
 }
 
@@ -21,8 +21,8 @@
 }
 
 .section {
-  background: #fff;
-  border: 1px solid #e5e7eb;
+  background: var(--apll-sand);
+  border: 1px solid var(--apll-line);
   border-radius: 0.875rem;
   padding: 1.5rem 1.75rem;
   display: flex;
@@ -33,7 +33,7 @@
 .sectionTitle {
   font-size: 1rem;
   font-weight: 600;
-  color: #111827;
+  color: var(--apll-text);
   margin: 0;
 }
 
@@ -55,26 +55,26 @@
   gap: 0.35rem;
   font-size: 0.875rem;
   font-weight: 500;
-  color: #374151;
+  color: var(--apll-text);
 }
 
 .field input,
 .field textarea,
 .field select {
   padding: 0.5rem 0.7rem;
-  border: 1px solid #d1d5db;
+  border: 1px solid var(--apll-line);
   border-radius: 0.5rem;
   font-size: 0.9rem;
   font-family: inherit;
-  color: #111827;
-  background: #fff;
+  color: var(--apll-text);
+  background: var(--apll-cream);
   transition: border-color 0.15s ease;
 }
 
 .field input:focus,
 .field textarea:focus {
   outline: none;
-  border-color: #1f5fab;
+  border-color: var(--apll-teal-ring);
 }
 
 .required {
@@ -98,7 +98,7 @@
 }
 
 .cancelLink {
-  color: #6b7280;
+  color: var(--apll-icon);
   text-decoration: none;
   font-size: 0.9rem;
 }
@@ -109,8 +109,8 @@
 
 .submitBtn {
   padding: 0.6rem 1.4rem;
-  background: #1f5fab;
-  color: #fff;
+  background: var(--apll-teal);
+  color: var(--apll-text);
   border: none;
   border-radius: 0.6rem;
   font-size: 0.9rem;
@@ -131,16 +131,16 @@
 .sectionNote {
   margin: 0;
   font-size: 0.85rem;
-  color: #6b7280;
+  color: var(--apll-icon);
 }
 
 .secondaryButton,
 .dangerButton {
   padding: 0.6rem 1.4rem;
-  border: 1px solid #d1d5db;
+  border: 1px solid var(--apll-line);
   border-radius: 0.6rem;
-  background: #fff;
-  color: #374151;
+  background: var(--apll-cream);
+  color: var(--apll-text);
   font: inherit;
   font-size: 0.9rem;
   font-weight: 600;
@@ -165,7 +165,7 @@
 .secondaryButton:focus-visible,
 .dangerButton:focus-visible,
 .cancelLink:focus-visible {
-  outline: 2px solid #1f5fab;
+  outline: 2px solid var(--apll-teal-ring);
   outline-offset: 3px;
 }
 @media (max-width: 480px) {

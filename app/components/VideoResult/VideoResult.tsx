@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import NodeScreenFrame from '@/app/components/NodeScreenFrame/NodeScreenFrame';
 import NodeProgressSummary from '@/app/components/NodeProgressSummary/NodeProgressSummary';
+import Illustration from '@/app/components/Illustration/Illustration';
 import buttons from '@/app/styles/buttons.module.css';
 import screen from '@/app/components/NodeScreenFrame/nodeScreen.module.css';
 
@@ -33,10 +34,15 @@ export default function VideoResult({
       <h1 className={screen.title}>{passed ? 'Great Job!' : 'Refresh Your Knowledge'}</h1>
       <NodeProgressSummary correct={correct} total={total} coursePercent={coursePercent} />
       {passed ? (
-        <p className={screen.lead}>You can continue onto the assessment.</p>
+        <>
+          <p className={screen.lead}>Ready for the next step?</p>
+          <Illustration name="laptop" className={screen.illustration} />
+          <p className={screen.text}>You can continue onto the assessment.</p>
+        </>
       ) : (
         <>
           <p className={screen.lead}>Every step forward starts with understanding.</p>
+          <Illustration name="pencil" className={screen.illustration} />
           <p className={screen.text}>We recommend revisiting the video lesson before moving on to the assessment.</p>
         </>
       )}

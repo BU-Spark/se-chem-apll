@@ -5,7 +5,7 @@ import { evaluateWork } from '@/lib/submissions/workState';
 import { isLessonHidden } from '@/app/utils/lessonSubmissionPolicy';
 import { asStudent, lessonAvailability } from '@/lib/studentCourses';
 import { toOutcomeNode } from '@/lib/nodeOutcomes';
-import { bestSubmissionSelect, lessonPolicySelect, studentLessonSubmission } from '@/lib/studentLessonSubmission';
+import { bestSubmissionSelect, lessonPolicySelect } from '@/lib/studentLessonSubmission';
 
 export interface RoadmapNode {
   id: string;
@@ -141,7 +141,6 @@ export async function getStudentLessonRoadmap(
   return {
     courseTitle: courseLesson.course.title,
     lessonTitle: courseLesson.lesson.title,
-    submission: studentLessonSubmission(courseLesson, courseLesson.progress[0]?.submissions[0] ?? null, now),
     nodes,
     edges,
     availability,

@@ -3,6 +3,7 @@ import { Outfit } from 'next/font/google';
 import { ClerkProvider } from '@clerk/nextjs';
 import './globals.css';
 import { ErrorBoundary } from './components/ErrorBoundary';
+import { APP_NAME } from '@/app/brand';
 
 const outfit = Outfit({
   subsets: ['latin'],
@@ -10,9 +11,9 @@ const outfit = Outfit({
 });
 
 export const metadata: Metadata = {
-  title: 'Spark! Next.js Template',
-  description: 'Spark! Next.js Template',
-  keywords: ['Next.js', 'React', 'TypeScript', 'Template'],
+  // A page with its own title shows as "Select Role - Skipstone".
+  title: { default: APP_NAME, template: `%s - ${APP_NAME}` },
+  description: APP_NAME,
 };
 
 export default function RootLayout({

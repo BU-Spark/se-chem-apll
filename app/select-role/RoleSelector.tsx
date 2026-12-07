@@ -2,17 +2,16 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
+import { APP_NAME } from '@/app/brand';
 import styles from './page.module.css';
 
 type Role = 'STUDENT' | 'INSTRUCTOR' | null;
 export default function RoleSelector({
   currentRole,
-  clerkUserId,
   admin,
   debug = false,
 }: {
   currentRole: Role;
-  clerkUserId?: string;
   admin: boolean;
   debug?: boolean;
 }) {
@@ -43,17 +42,16 @@ export default function RoleSelector({
   return (
     <div className={styles.container}>
       <div className={styles.card}>
-        <h1 className={styles.title}>{debug ? 'Switch role' : 'Welcome to Spark 26'}</h1>
+        <h1 className={styles.title}>{debug ? 'Switch role' : `Welcome to ${APP_NAME}`}</h1>
         <p className={styles.subtitle}>Choose the student or instructor experience.</p>
-        {debug && clerkUserId && (
-          <p>
-            Clerk user ID: <code>{clerkUserId}</code>
-          </p>
+        {currentRole && (
+          <p className={styles.info}>Current role: {currentRole === 'STUDENT' ? 'Student' : 'Instructor'}</p>
         )}
-        {currentRole && <p>Current role: {currentRole === 'STUDENT' ? 'Student' : 'Instructor'}</p>}
-        {admin && <p>Your administrator access remains available in either role.</p>}
-        <p>
-          <Link href="/workspaces">Open workspaces</Link>
+        {admin && <p className={styles.info}>Your administrator access remains available in either role.</p>}
+        <p className={styles.info}>
+          <Link href="/workspaces" className={styles.link}>
+            Open workspaces
+          </Link>
         </p>
         <div className={styles.roleButtons}>
           <button disabled={saving} className={styles.roleButton} onClick={() => select('STUDENT')}>
@@ -66,21 +64,31 @@ export default function RoleSelector({
           </button>
         </div>
         {debug && (
-          <p>
-            <button disabled={saving || currentRole === null} onClick={() => select(null)}>
+          <p className={styles.info}>
+            <button
+              disabled={saving || currentRole === null}
+              className={styles.clearButton}
+              onClick={() => select(null)}
+            >
               Clear role &amp; go to selection
             </button>
           </p>
         )}
-        {saving && <p role="status">Saving role…</p>}
+        {saving && (
+          <p role="status" className={styles.saving}>
+            Saving role…
+          </p>
+        )}
         {error && (
           <p role="alert" className={styles.error}>
             {error}
           </p>
         )}
         {admin && (
-          <p>
-            <Link href="/admin">Administration</Link>
+          <p className={styles.info}>
+            <Link href="/admin" className={styles.link}>
+              Administration
+            </Link>
           </p>
         )}
       </div>

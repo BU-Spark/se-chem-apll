@@ -1,14 +1,14 @@
 .backLink {
   display: inline-block;
   margin-bottom: 1rem;
-  color: #1f5fab;
+  color: var(--apll-teal-ink);
   font-size: 0.9rem;
   text-decoration: underline;
   text-underline-offset: 2px;
 }
 .muted {
   margin-top: 0.25rem;
-  color: #6b7280;
+  color: var(--apll-icon);
   font-size: 0.85rem;
 }
 .settingsPage {
@@ -36,7 +36,7 @@
 }
 .tableHeading {
   margin-bottom: 1rem;
-  color: #111827;
+  color: var(--apll-text);
   font-size: 1rem;
   font-weight: 600;
 }
@@ -58,13 +58,13 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 0.75rem;
-  color: #374151;
+  color: var(--apll-text);
   font-size: 0.875rem;
 }
 .roleBadge {
   padding: 2px 8px;
   border-radius: 999px;
-  background: #edf2f8;
+  background: var(--apll-teal-pale);
   color: #52647a;
   font-size: 0.75rem;
   font-weight: 600;
@@ -74,13 +74,13 @@
   justify-content: space-between;
 }
 .workspaceLinks a {
-  color: #1f5fab;
+  color: var(--apll-teal-ink);
   font-size: 0.9rem;
   text-decoration: underline;
   text-underline-offset: 2px;
 }
 .subtitle {
-  color: #6b7280;
+  color: var(--apll-icon);
   font-size: 0.9rem;
 }
 .library {
@@ -90,7 +90,7 @@
   display: flex;
   gap: 1.5rem;
   margin-bottom: 1.75rem;
-  border-bottom: 1px solid #e5e7eb;
+  border-bottom: 1px solid var(--apll-line);
 }
 .libraryTab {
   display: flex;
@@ -101,26 +101,26 @@
   border: 0;
   border-bottom: 2px solid transparent;
   background: transparent;
-  color: #6b7280;
+  color: var(--apll-icon);
   font: inherit;
   font-size: 0.95rem;
   font-weight: 500;
   cursor: pointer;
 }
 .selectedLibraryTab {
-  border-bottom-color: #1f5fab;
-  color: #1f5fab;
+  border-bottom-color: var(--apll-teal-ring);
+  color: var(--apll-teal-ink);
 }
 .libraryTab:focus-visible,
 .backLink:focus-visible {
-  outline: 2px solid #2563eb;
+  outline: 2px solid var(--apll-teal-ring);
   outline-offset: 4px;
 }
 .tabCount {
   padding: 1px 7px;
   border-radius: 5px;
-  background: #edf2f8;
-  color: #6b7280;
+  background: var(--apll-teal-pale);
+  color: var(--apll-icon);
   font-size: 0.75rem;
 }
 @media (max-width: 480px) {

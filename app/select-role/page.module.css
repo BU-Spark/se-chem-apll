@@ -3,39 +3,49 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
   padding: 2rem;
+  color: var(--apll-text);
 }
 
 .card {
-  background: white;
+  background: var(--apll-sand);
   border-radius: 1.5rem;
   padding: 3rem;
   max-width: 600px;
   width: 100%;
-  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
 }
 
 .title {
   font-size: 2rem;
   font-weight: 700;
-  color: #111827;
   text-align: center;
   margin: 0 0 0.5rem;
 }
 
 .subtitle {
   font-size: 1rem;
-  color: #6b7280;
   text-align: center;
-  margin: 0 0 2.5rem;
+  margin: 0 0 2rem;
+}
+
+/* Current role, admin note, and the workspaces / administration links. */
+.info {
+  font-size: 0.95rem;
+  text-align: center;
+  margin: 0 0 1rem;
+}
+
+.link {
+  color: var(--apll-teal-ink);
+  font-weight: 600;
+  text-decoration: underline;
 }
 
 .roleButtons {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 1.5rem;
-  margin-bottom: 1.5rem;
+  margin: 1.5rem 0;
 }
 
 @media (max-width: 640px) {
@@ -50,41 +60,51 @@
   align-items: center;
   gap: 0.75rem;
   padding: 2rem 1.5rem;
-  background: white;
-  border: 2px solid #e5e7eb;
+  background: var(--apll-cream);
+  border: 2px solid var(--apll-line);
   border-radius: 1rem;
+  color: var(--apll-text);
+  font: inherit;
   cursor: pointer;
   transition: all 0.2s ease;
   text-align: center;
 }
 
 .roleButton:hover:not(:disabled) {
-  border-color: #667eea;
-  background: #f9fafb;
+  border-color: var(--apll-teal-ring);
+  background: var(--apll-teal-pale);
   transform: translateY(-2px);
-  box-shadow: 0 10px 20px rgba(102, 126, 234, 0.1);
 }
 
-.roleButton:disabled {
+.roleButton:disabled,
+.clearButton:disabled {
   opacity: 0.5;
   cursor: not-allowed;
-}
-
-.roleIcon {
-  font-size: 3rem;
-  line-height: 1;
 }
 
 .roleTitle {
   font-size: 1.25rem;
   font-weight: 600;
-  color: #111827;
 }
 
 .roleDescription {
   font-size: 0.875rem;
-  color: #6b7280;
   line-height: 1.4;
+}
+
+.clearButton {
+  padding: 0.5rem 1.25rem;
+  background: var(--apll-cream);
+  border: 1px solid var(--apll-line);
+  border-radius: 0.5rem;
+  color: var(--apll-text);
+  font: inherit;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+.clearButton:hover:not(:disabled) {
+  background: var(--apll-sand-hover);
 }
 
 .error {
@@ -99,9 +119,9 @@
 }
 
 .saving {
-  color: #667eea;
+  color: var(--apll-teal-ink);
   font-size: 0.875rem;
   text-align: center;
-  margin: 0;
+  margin: 0 0 1rem;
   font-weight: 500;
 }

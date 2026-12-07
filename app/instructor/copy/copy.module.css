@@ -1,7 +1,7 @@
 .page {
   max-width: 960px;
   margin: 0 auto;
-  color: #111827;
+  color: var(--apll-text);
 }
 .page h1 {
   font-size: 1.75rem;
@@ -10,7 +10,7 @@
   font-size: 1.1rem;
 }
 .page p {
-  color: #4b5563;
+  color: var(--apll-icon);
 }
 .form {
   display: grid;
@@ -21,8 +21,8 @@
   display: grid;
   gap: 1rem;
   padding: 1.5rem;
-  background: white;
-  border: 1px solid #d1d5db;
+  background: var(--apll-sand);
+  border: 1px solid var(--apll-line);
   border-radius: 0.875rem;
   min-width: 0;
 }
@@ -37,18 +37,18 @@
 .field input,
 .field select,
 .field textarea {
-  border: 1px solid #d1d5db;
+  border: 1px solid var(--apll-line);
   border-radius: 0.5rem;
   padding: 0.6rem;
   font: inherit;
-  background: white;
-  color: #111827;
+  background: var(--apll-cream);
+  color: var(--apll-text);
   width: 100%;
 }
 .choices {
   max-height: 320px;
   overflow-y: auto;
-  border: 1px solid #e5e7eb;
+  border: 1px solid var(--apll-line);
   border-radius: 0.5rem;
   padding: 0.75rem;
 }
@@ -66,8 +66,8 @@
 }
 .actions button {
   padding: 0.65rem 1rem;
-  background: #1f5fab;
-  color: white;
+  background: var(--apll-teal);
+  color: var(--apll-text);
   border: 0;
   border-radius: 0.5rem;
   cursor: pointer;

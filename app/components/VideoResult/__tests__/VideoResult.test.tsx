@@ -7,6 +7,7 @@ describe('VideoResult', () => {
   it('says Great Job at or above the pass mark, with Rewatch and Continue only', () => {
     render(<VideoResult passed isFoundational {...props} />);
     expect(screen.getByRole('heading', { name: 'Great Job!' })).toBeInTheDocument();
+    expect(screen.getByText('Ready for the next step?')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Rewatch' })).toHaveAttribute('href', '/video');
     expect(screen.getByRole('link', { name: 'Continue' })).toHaveAttribute('href', '/quiz');
   });

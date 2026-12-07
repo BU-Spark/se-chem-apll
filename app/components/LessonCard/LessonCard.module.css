@@ -1,9 +1,10 @@
 .card {
   display: flex;
   flex-direction: column;
-  gap: 0.5rem;
-  padding: 1rem;
-  border-radius: 0.75rem;
+  gap: 0.6rem;
+  padding: 1.25rem 1.5rem;
+  border: 1px solid var(--apll-line);
+  border-radius: 1rem;
   background: var(--apll-sand);
   color: var(--apll-text);
   text-decoration: none;
@@ -20,6 +21,7 @@
 }
 
 .current {
+  border-color: var(--apll-teal-ring);
   background: var(--apll-teal);
 }
 
@@ -28,6 +30,7 @@
 }
 
 .title {
+  font-size: 1.15rem;
   font-weight: 700;
 }
 
