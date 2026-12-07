@@ -37,13 +37,21 @@ export default function Gradebook({
       { field: 'email', headerName: 'Email', pinned: 'left', width: 240, minWidth: 160 },
       ...lessons.map<ColDef<GradeRow>>((lesson) => ({
         colId: lesson.id,
-        headerName: lesson.title,
-        headerTooltip: lesson.title,
+        headerName: `${lesson.title}${lesson.gradingMode ? ` · ${lesson.gradingMode === 'COMPLETION' ? 'Completion' : 'Correctness'}` : ''}`,
+        wrapHeaderText: true,
+        autoHeaderHeight: true,
+        headerTooltip: `${lesson.title} · ${lesson.gradingMode === 'COMPLETION' ? 'Completion' : 'Correctness'} grading`,
         width: 205,
         valueGetter: ({ data }) => gradeLabel(data?.grades[lesson.id]),
         comparator: (a, b, left, right) => {
-          const x = left.data?.grades[lesson.id]?.best?.finalPercent;
-          const y = right.data?.grades[lesson.id]?.best?.finalPercent;
+          const x =
+            left.data?.grades[lesson.id]?.percentage ??
+            left.data?.grades[lesson.id]?.best?.finalPercent ??
+            left.data?.grades[lesson.id]?.fallback;
+          const y =
+            right.data?.grades[lesson.id]?.percentage ??
+            right.data?.grades[lesson.id]?.best?.finalPercent ??
+            right.data?.grades[lesson.id]?.fallback;
           if (x != null && y != null) return x - y;
           if (x != null) return -1;
           if (y != null) return 1;
@@ -78,7 +86,7 @@ export default function Gradebook({
   );
   return (
     <>
-      <div className={shared.filters}>
+      <div className={`${shared.filters} ${styles.tableToolbar}`}>
         <p className={shared.resultCount} role="status">
           {count} of {rows.length} students · {lessons.length} lessons
         </p>
@@ -122,29 +130,40 @@ export default function Gradebook({
         aria-labelledby="grade-detail-title"
         onClose={() => setSelected(null)}
       >
-        <button
-          type="button"
-          className={styles.close}
-          onClick={() => {
-            dialog.current?.close();
-            setSelected(null);
-          }}
-        >
-          Close
-        </button>
+        <div className={styles.dialogHeader}>
+          <button
+            type="button"
+            className={styles.close}
+            onClick={() => {
+              dialog.current?.close();
+              setSelected(null);
+            }}
+          >
+            Close
+          </button>
+          {selected && (
+            <>
+              <h2 id="grade-detail-title">
+                {selected.student.name} · {selected.lesson.title}
+              </h2>
+              <p>{selected.student.email}</p>
+            </>
+          )}
+        </div>
         {selected && (
-          <>
-            <h2 id="grade-detail-title">
-              {selected.student.name} · {selected.lesson.title}
-            </h2>
-            <p>{selected.student.email}</p>
+          <div className={styles.dialogBody}>
+            <p className={styles.note}>
+              Gradebook grade: {gradeLabel(selected.student.grades[selected.lesson.id])} ·{' '}
+              {selected.lesson.gradingMode === 'COMPLETION' ? 'Completion' : 'Correctness'} grading. Receipts below show
+              original recorded grades.
+            </p>
             <ResultDetails
               key={`${selected.student.id}:${selected.lesson.id}`}
               courseId={courseId}
               studentId={selected.student.id}
               lessonId={selected.lesson.id}
             />
-          </>
+          </div>
         )}
       </dialog>
     </>

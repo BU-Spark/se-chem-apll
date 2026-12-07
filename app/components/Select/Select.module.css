@@ -7,14 +7,14 @@
   max-width: 100%;
   min-height: 2.5rem;
   padding: 0.5rem 2.5rem 0.5rem 0.75rem;
-  border: 1px solid #d1d5db;
+  border: 1px solid var(--apll-line);
   border-radius: 0.5rem;
-  background-color: #fff;
+  background-color: var(--apll-cream);
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
   background-repeat: no-repeat;
   background-position: right 0.75rem center;
   background-size: 1rem;
-  color: #334155;
+  color: var(--apll-text);
   color-scheme: light;
   font-family: inherit;
   font-size: 0.875rem;
@@ -36,13 +36,13 @@
 }
 
 .control:hover:not(:disabled) {
-  border-color: #94a3b8;
+  border-color: var(--apll-icon);
 }
 
 .control:focus-visible {
-  outline: 2px solid #1f5fab;
+  outline: 2px solid var(--apll-teal-ring);
   outline-offset: 2px;
-  border-color: #1f5fab;
+  border-color: var(--apll-teal-ring);
 }
 
 .control[aria-invalid='true'] {
@@ -50,8 +50,8 @@
 }
 
 .control:disabled {
-  background-color: #f9fafb;
-  color: #6b7280;
+  background-color: var(--apll-cream);
+  color: var(--apll-icon);
   cursor: not-allowed;
   opacity: 1;
 }

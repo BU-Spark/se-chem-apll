@@ -26,3 +26,9 @@
   color: #b91c1c;
   font-size: 0.9rem;
 }
+
+.illustration {
+  width: auto;
+  max-width: 100%;
+  height: 9rem;
+}

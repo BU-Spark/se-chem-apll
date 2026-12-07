@@ -13,32 +13,32 @@
 .backLink {
   display: inline-block;
   font-size: 0.85rem;
-  color: #6b7280;
+  color: var(--apll-icon);
   text-decoration: none;
   margin-bottom: 0.5rem;
   transition: color 0.15s ease;
 }
 
 .backLink:hover {
-  color: #1f5fab;
+  color: var(--apll-teal-ink);
 }
 
 .title {
   font-size: 1.75rem;
   font-weight: 700;
-  color: #111827;
+  color: var(--apll-text);
 }
 
 .meta {
   margin-top: 0.25rem;
   font-size: 0.875rem;
-  color: #6b7280;
+  color: var(--apll-icon);
 }
 
 /* ── Sections ─────────────────────────────── */
 .section {
-  background: #fff;
-  border: 1px solid #e5e7eb;
+  background: var(--apll-sand);
+  border: 1px solid var(--apll-line);
   border-radius: 0.875rem;
   padding: 1.5rem;
   display: flex;
@@ -49,12 +49,12 @@
 .sectionTitle {
   font-size: 1rem;
   font-weight: 700;
-  color: #111827;
+  color: var(--apll-text);
 }
 
 .sectionDesc {
   font-size: 0.875rem;
-  color: #6b7280;
+  color: var(--apll-icon);
   margin-top: -0.5rem;
 }
 
@@ -73,8 +73,8 @@
   align-items: center;
   justify-content: space-between;
   padding: 0.65rem 0.75rem;
-  background: #f9fafb;
-  border: 1px solid #e5e7eb;
+  background: var(--apll-cream);
+  border: 1px solid var(--apll-line);
   border-radius: 0.5rem;
   gap: 1rem;
 }
@@ -82,13 +82,13 @@
 .lessonTitle {
   font-size: 0.9rem;
   font-weight: 600;
-  color: #111827;
+  color: var(--apll-text);
   margin: 0;
 }
 
 .lessonMeta {
   font-size: 0.78rem;
-  color: #6b7280;
+  color: var(--apll-icon);
   margin: 0;
   margin-top: 0.1rem;
 }
@@ -97,7 +97,7 @@
   flex-shrink: 0;
   font-size: 0.8rem;
   font-weight: 500;
-  color: #1f5fab;
+  color: var(--apll-teal-ink);
   text-decoration: none;
 }
 
@@ -126,7 +126,7 @@
 .emailInput {
   flex: 1;
   padding: 0.6rem 0.9rem;
-  border: 1px solid #d1d5db;
+  border: 1px solid var(--apll-line);
   border-radius: 0.5rem;
   font-size: 0.9rem;
   outline: none;
@@ -134,14 +134,14 @@
 }
 
 .emailInput:focus {
-  border-color: #1f5fab;
-  box-shadow: 0 0 0 3px rgba(31, 95, 171, 0.1);
+  border-color: var(--apll-teal-ring);
+  box-shadow: 0 0 0 3px rgb(90 176 200 / 0.1);
 }
 
 .enrollBtn {
   padding: 0.6rem 1.25rem;
-  background: #1f5fab;
-  color: #fff;
+  background: var(--apll-teal);
+  color: var(--apll-text);
   border: none;
   border-radius: 0.5rem;
   font-size: 0.9rem;
@@ -174,12 +174,12 @@
 
 .csvInput {
   font-size: 0.875rem;
-  color: #374151;
+  color: var(--apll-text);
 }
 
 .csvStatus {
   font-size: 0.875rem;
-  color: #6b7280;
+  color: var(--apll-icon);
 }
 
 .csvResult {
@@ -200,7 +200,7 @@
 }
 
 .csvStatNeutral {
-  color: #6b7280;
+  color: var(--apll-icon);
 }
 
 .csvErrors {
@@ -220,7 +220,7 @@
   display: flex;
   flex-direction: column;
   gap: 0.15rem;
-  color: #374151;
+  color: var(--apll-text);
 }
 
 .csvErrorEmail {
@@ -230,7 +230,7 @@
 /* ── Student list ─────────────────────────── */
 .empty {
   font-size: 0.875rem;
-  color: #9ca3af;
+  color: var(--apll-icon);
 }
 
 .studentList {
@@ -247,7 +247,7 @@
   align-items: center;
   justify-content: space-between;
   padding: 0.75rem;
-  border: 1px solid #e5e7eb;
+  border: 1px solid var(--apll-line);
   border-radius: 0.6rem;
   gap: 1rem;
 }
@@ -263,8 +263,8 @@
   width: 2.2rem;
   height: 2.2rem;
   border-radius: 50%;
-  background: #dbeafe;
-  color: #1e40af;
+  background: var(--apll-teal-pale);
+  color: var(--apll-teal-ink);
   font-size: 0.95rem;
   font-weight: 700;
   display: flex;
@@ -276,7 +276,7 @@
 .studentName {
   font-size: 0.9rem;
   font-weight: 600;
-  color: #111827;
+  color: var(--apll-text);
   margin: 0;
   white-space: nowrap;
   overflow: hidden;
@@ -285,7 +285,7 @@
 
 .studentEmail {
   font-size: 0.78rem;
-  color: #6b7280;
+  color: var(--apll-icon);
   margin: 0;
   white-space: nowrap;
   overflow: hidden;
@@ -302,7 +302,9 @@
   border-radius: 0.4rem;
   padding: 0.3rem 0.75rem;
   cursor: pointer;
-  transition: background 0.15s ease, color 0.15s ease;
+  transition:
+    background 0.15s ease,
+    color 0.15s ease;
   white-space: nowrap;
 }
 

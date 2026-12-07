@@ -88,38 +88,81 @@ function AttemptAnswers({ id, url, label }: { id: string; url: string; label: st
   );
 }
 function SubmissionView({ submission: s, best, url }: { submission: Submission; best: boolean; url: string }) {
+  const [open, setOpen] = useState(false);
   return (
-    <section className={styles.answer}>
-      {s.snapshot.fictional && <p className={styles.note}>Fictional demo result</p>}
-      <h3>
-        Submission #{s.number}
-        {best ? ' · Best result' : ''}
-      </h3>
-      <p>
-        {date(s.submittedAt)} · {s.passed ? 'Passed' : 'Not passed'}
-      </p>
-      <p>
-        Raw: {pct(s.rawPercent)} · Penalty: {Number(s.penaltyPercent.toFixed(2))}% of earned score · Final:{' '}
-        <strong>{pct(s.finalPercent)}</strong>
-      </p>
-      <p>
-        Due: {date(s.snapshot.policy.dueDate)} · Late deadline: {date(s.snapshot.policy.lateDeadline)}
-      </p>
-      <p>
-        {Number(s.snapshot.hoursLate.toFixed(3))} hours late · {describeLatePenalty(s.snapshot.policy)}
-      </p>
-      <p className={styles.note}>Policy and work captured when submitted. Quiz percentages are averaged equally.</p>
-      <ul>
-        {s.snapshot.nodes.map((n) => (
-          <li key={n.attemptId}>
-            {n.title}: {pct(n.score)} · Passing threshold {n.passingPercent}%
-          </li>
-        ))}
-      </ul>
-      {s.snapshot.attemptIds.map((id, index) => (
-        <AttemptAnswers key={id} id={id} url={url} label={`Submitted attempt ${index + 1} — view recorded answers`} />
-      ))}
-    </section>
+    <>
+      <tr>
+        <td>
+          <button
+            type="button"
+            className={styles.submissionToggle}
+            aria-expanded={open}
+            aria-controls={`submission-${s.id}`}
+            onClick={() => setOpen(!open)}
+          >
+            {open ? '▾' : '▸'} Submission #{s.number}
+          </button>
+          {best && <span className={styles.badge}>Original best</span>}
+        </td>
+        <td>{date(s.submittedAt)}</td>
+        <td>{s.passed ? 'Passed' : 'Not passed'}</td>
+        <td className={styles.score}>{pct(s.finalPercent)}</td>
+      </tr>
+      {open && (
+        <tr>
+          <td colSpan={4} className={styles.expandedCell}>
+            <div id={`submission-${s.id}`} className={styles.submissionDetails}>
+              {s.snapshot.fictional && <p className={styles.note}>Fictional demo result</p>}
+              <dl className={styles.facts}>
+                <dt>Raw score</dt>
+                <dd>{pct(s.rawPercent)}</dd>
+                <dt>Late penalty</dt>
+                <dd>
+                  {Number(s.penaltyPercent.toFixed(2))}% of earned score · {Number(s.snapshot.hoursLate.toFixed(3))}{' '}
+                  hours late
+                </dd>
+                <dt>Due date</dt>
+                <dd>{date(s.snapshot.policy.dueDate)}</dd>
+                <dt>Late deadline</dt>
+                <dd>{date(s.snapshot.policy.lateDeadline)}</dd>
+                <dt>Policy</dt>
+                <dd>{describeLatePenalty(s.snapshot.policy)}</dd>
+              </dl>
+              {!!s.snapshot.nodes.length && (
+                <table className={styles.nodeTable}>
+                  <caption>Knowledge Checks</caption>
+                  <thead>
+                    <tr>
+                      <th scope="col">Node</th>
+                      <th scope="col">Score</th>
+                      <th scope="col">Pass threshold</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {s.snapshot.nodes.map((n) => (
+                      <tr key={n.attemptId}>
+                        <td>{n.title}</td>
+                        <td>{pct(n.score)}</td>
+                        <td>{n.passingPercent}%</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              )}
+              <p className={styles.note}>Recorded at submission. Node scores are weighted equally.</p>
+              {s.snapshot.attemptIds.map((id, index) => (
+                <AttemptAnswers
+                  key={id}
+                  id={id}
+                  url={url}
+                  label={`Submitted attempt ${index + 1} — view recorded answers`}
+                />
+              ))}
+            </div>
+          </td>
+        </tr>
+      )}
+    </>
   );
 }
 export default function ResultDetails({
@@ -138,32 +181,58 @@ export default function ResultDetails({
   if (!data) return <p role="status">Loading results…</p>;
   return (
     <>
-      <h3>Assignment progress</h3>
-      <p>
-        {data.progress?.percentComplete ?? 0}% complete · Started {date(data.progress?.startedAt)}
-      </p>
+      <dl className={styles.progressSummary}>
+        <div>
+          <dt>Progress</dt>
+          <dd>{data.progress?.percentComplete ?? 0}%</dd>
+        </div>
+        <div>
+          <dt>Started</dt>
+          <dd>{date(data.progress?.startedAt)}</dd>
+        </div>
+      </dl>
       <h3>Submission history</h3>
       {!data.submissions.length && <p>No submissions yet.</p>}
-      {data.submissions.map((s) => (
-        <SubmissionView key={s.id} submission={s} best={s.id === data.bestId} url={base} />
-      ))}
+      {!!data.submissions.length && (
+        <div className={styles.tableScroll}>
+          <table className={styles.submissionTable} aria-label="Submission history">
+            <thead>
+              <tr>
+                <th scope="col">Submission</th>
+                <th scope="col">Submitted</th>
+                <th scope="col">Result</th>
+                <th scope="col">Recorded score</th>
+              </tr>
+            </thead>
+            <tbody>
+              {data.submissions.map((s) => (
+                <SubmissionView key={s.id} submission={s} best={s.id === data.bestId} url={base} />
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
       <div className={styles.paging}>
         {cursor && <button onClick={() => setCursor(null)}>Newest submissions</button>}
         {data.nextCursor && <button onClick={() => setCursor(data.nextCursor)}>Older submissions</button>}
       </div>
-      <h3>Recent attempts</h3>
-      <p className={styles.note}>
-        Up to 25 recent attempts. Submitted attempts are always accessible from submission history above.
-      </p>
-      {data.attempts.map((a) => (
-        <AttemptAnswers
-          key={a.id}
-          id={a.id}
-          url={base}
-          label={`${a.snapshot.nodeTitle} · ${a.kind} · ${a.score === null ? (a.completedAt ? 'Completed' : 'In progress') : pct(a.score)} · ${date(a.startedAt)}`}
-        />
-      ))}
-      {!data.attempts.length && <p>No recorded attempts.</p>}
+      <details className={styles.recentAttempts}>
+        <summary>
+          Recent attempts <span className={styles.note}>({data.attempts.length})</span>
+        </summary>
+        <p className={styles.note}>
+          Up to 25 recent attempts. Submitted attempts are always accessible from submission history above.
+        </p>
+        {data.attempts.map((a) => (
+          <AttemptAnswers
+            key={a.id}
+            id={a.id}
+            url={base}
+            label={`${a.snapshot.nodeTitle} · ${a.kind} · ${a.score === null ? (a.completedAt ? 'Completed' : 'In progress') : pct(a.score)} · ${date(a.startedAt)}`}
+          />
+        ))}
+        {!data.attempts.length && <p>No recorded attempts.</p>}
+      </details>
     </>
   );
 }

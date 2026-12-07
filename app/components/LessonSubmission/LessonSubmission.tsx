@@ -4,24 +4,18 @@ import { useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import type { LessonSubmissionView } from '@/lib/submissions/service';
 import { describeLatePenalty } from '@/app/utils/lessonSubmissionPolicy';
+import DeadlineTime from '@/app/components/LessonSubmissionSummary/DeadlineTime';
 import buttons from '@/app/styles/buttons.module.css';
 import styles from './LessonSubmission.module.css';
 
 const percent = (n: number | null) => (n === null ? 'Completion only' : `${Number(n.toFixed(2))}%`);
-// Explicit timezone keeps server rendering and browser hydration consistent.
-const formatTime = (value: string) =>
-  new Intl.DateTimeFormat('en-US', {
-    dateStyle: 'medium',
-    timeStyle: 'short',
-    timeZone: 'UTC',
-  }).format(new Date(value)) + ' UTC';
 type Receipt = NonNullable<LessonSubmissionView['best']>;
 
 function ReceiptView({ receipt }: { receipt: Receipt }) {
   return (
-    <div>
-      <p>
-        Submission #{receipt.number} · <time dateTime={receipt.submittedAt}>{formatTime(receipt.submittedAt)}</time>
+    <div className={styles.receipt}>
+      <p className={styles.receiptTitle}>
+        Submission #{receipt.number} · <DeadlineTime isoDate={receipt.submittedAt} />
       </p>
       <dl className={styles.grades}>
         <div>
@@ -30,7 +24,9 @@ function ReceiptView({ receipt }: { receipt: Receipt }) {
         </div>
         <div>
           <dt>Late penalty</dt>
-          <dd>{percent(receipt.penaltyPercent)} of earned score</dd>
+          <dd>
+            {percent(receipt.penaltyPercent)} <span className={styles.unit}>of earned score</span>
+          </dd>
         </div>
         <div>
           <dt>Final grade</dt>
@@ -76,21 +72,8 @@ export default function LessonSubmission({ assignmentId, view }: { assignmentId:
 
   return (
     <section className={styles.panel} aria-label="Lesson submission">
-      <h2>Lesson submission</h2>
-      <p>Your lesson is submitted automatically when every node is finished. Your highest final grade is retained.</p>
-      {view.dueDate && <p>Due: {formatTime(view.dueDate)}</p>}
-      {view.lateDeadline && <p>Late deadline: {formatTime(view.lateDeadline)}</p>}
-      <p>{describeLatePenalty(view)}</p>
-      {!open && (
-        <p role="status">
-          {view.window === 'CLOSED'
-            ? 'Submissions are closed. Your saved work and previous submissions are retained.'
-            : 'Submissions are not yet open.'}
-        </p>
-      )}
-      {open && view.blockedReason && <p>{view.blockedReason}</p>}
       {open && view.pendingKey && saved?.idempotencyKey !== view.pendingKey && (
-        <div>
+        <div className={styles.pending}>
           <p role="status">
             {view.latest
               ? 'New work is ready to submit.'
@@ -101,19 +84,39 @@ export default function LessonSubmission({ assignmentId, view }: { assignmentId:
           </button>
         </div>
       )}
-      {error && <p role="alert">{error}</p>}
-      {latest && (
-        <div role="status">
-          <h3>Submission receipt</h3>
-          <ReceiptView receipt={latest} />
-        </div>
+      {error && (
+        <p role="alert" className={styles.error}>
+          {error}
+        </p>
       )}
-      {best && best.id !== latest?.id && (
-        <div>
-          <h3>Best result retained</h3>
-          <ReceiptView receipt={best} />
+      {/* Opens after a submit from this page, so the new receipt is visible right away. */}
+      <details className={styles.details} open={saved !== null}>
+        <summary>Submission details</summary>
+        <div className={styles.content}>
+          {open && view.blockedReason && <p>{view.blockedReason}</p>}
+          <p>
+            Your lesson is submitted automatically when every node is finished. Your highest final grade is retained.
+          </p>
+          {view.lateDeadline && (
+            <p>
+              Late deadline: <DeadlineTime isoDate={view.lateDeadline} />
+            </p>
+          )}
+          <p>{describeLatePenalty(view)}</p>
+          {latest && (
+            <div role="status">
+              <h3 className={styles.heading}>Submission receipt</h3>
+              <ReceiptView receipt={latest} />
+            </div>
+          )}
+          {best && best.id !== latest?.id && (
+            <div>
+              <h3 className={styles.heading}>Best result retained</h3>
+              <ReceiptView receipt={best} />
+            </div>
+          )}
         </div>
-      )}
+      </details>
     </section>
   );
 }

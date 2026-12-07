@@ -6,6 +6,8 @@ import { serializeQuestionOptions } from '@/app/components/NodeForm/types';
 import { csvToCheckpoints, sampleCheckpointCsv } from '@/app/utils/checkpointCsv';
 import { serializeCheckpointQuestionCreate } from '@/app/utils/nodeContent';
 import { prisma } from '@/lib/prisma';
+import { loadGradebook, gradebookCsv } from '@/lib/gradebook';
+import { type Principal } from '@/lib/auth/policy';
 import { getStudentCourse } from '@/lib/studentCourses';
 import { getStudentLessonRoadmap } from '@/lib/studentLessonRoadmap';
 import {
@@ -581,6 +583,34 @@ suite('course submissions in PostgreSQL', () => {
         finalPercent: 45,
         passed: false,
       });
+      // Mode changes re-project the same real receipt; neither hand-in nor penalty history is rewritten.
+      const assignment = await prisma.courseLesson.findUniqueOrThrow({ where: { id: first } });
+      const instructor: Principal = {
+        id: 'test-instructor',
+        clerkUserId: 'test-instructor',
+        email: 'instructor@example.com',
+        name: null,
+        appRole: 'INSTRUCTOR',
+        platformRole: 'ADMIN',
+      };
+      const original = await prisma.lessonSubmission.findMany({
+        where: { progress: { studentId, courseLessonId: first } },
+      });
+      const correctness = await loadGradebook(instructor, assignment.courseId);
+      expect(correctness!.rows.find((r) => r.id === studentId)!.grades[first].percentage).toBe(45);
+      await prisma.course.update({ where: { id: assignment.courseId }, data: { gradingMode: 'COMPLETION' } });
+      const completion = await loadGradebook(instructor, assignment.courseId);
+      expect(completion!.rows.find((r) => r.id === studentId)!.grades[first].percentage).toBe(90);
+      const csv = Papa.parse<string[]>(gradebookCsv(completion!.lessons, completion!.rows).replace(/^\uFEFF/, ''), {
+        skipEmptyLines: true,
+      }).data;
+      expect(csv.find((row) => row[0] === studentId)![3]).toBe('90');
+      await prisma.courseLesson.update({ where: { id: first }, data: { gradingMode: 'CORRECTNESS' } });
+      const overridden = await loadGradebook(instructor, assignment.courseId);
+      expect(overridden!.rows.find((r) => r.id === studentId)!.grades[first].percentage).toBe(45);
+      expect(
+        await prisma.lessonSubmission.findMany({ where: { progress: { studentId, courseLessonId: first } } })
+      ).toEqual(original);
       await task(nodes[1].id, 'QUIZ', true, true, 'IMPROVEMENT');
       const improved = await lessonSubmissionView(studentId, first);
       expect(improved.latest).toMatchObject({ number: 2, finalPercent: 90 });

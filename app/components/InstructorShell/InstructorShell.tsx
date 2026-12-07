@@ -1,5 +1,6 @@
 import { UserButton } from '@clerk/nextjs';
 import { canTeach, homeFor, isAdmin, type Principal } from '@/lib/auth/policy';
+import { APP_NAME } from '@/app/brand';
 import SidebarNavigation from './SidebarNavigation';
 import styles from './shell.module.css';
 
@@ -28,7 +29,7 @@ export default function InstructorShell({
     <div className={styles.shell}>
       <aside className={styles.sidebar}>
         <div className={styles.brand}>
-          <span className={styles.brandMark}>Spark 26</span>
+          <span className={styles.brandMark}>{APP_NAME}</span>
           <span className={styles.brandSub}>{teaching ? 'Instructor' : 'Workspaces'}</span>
           <UserButton />
         </div>

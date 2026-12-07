@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import NodeScreenFrame from '@/app/components/NodeScreenFrame/NodeScreenFrame';
 import NodeProgressSummary from '@/app/components/NodeProgressSummary/NodeProgressSummary';
+import Illustration from '@/app/components/Illustration/Illustration';
 import { ROUTES } from '@/app/routes';
 import buttons from '@/app/styles/buttons.module.css';
 import screen from '@/app/components/NodeScreenFrame/nodeScreen.module.css';
@@ -21,6 +22,7 @@ export default function NodeClosed({ correct, total, coursePercent, lessonHref, 
       <h1 className={screen.title}>Node Closed</h1>
       <NodeProgressSummary correct={correct} total={total} coursePercent={coursePercent} />
       <p className={screen.lead}>This lesson is past due.</p>
+      <Illustration name="flask" className={screen.illustration} />
       <p className={screen.text}>The quiz is closed, but you can still review what you&rsquo;ve learned.</p>
       <div className={screen.actions}>
         {videoUrl ? (

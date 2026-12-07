@@ -1,69 +1,18 @@
-import { requireInstructor, contentScope } from '@/lib/auth/server';
+import Link from 'next/link';
+import { requireInstructor } from '@/lib/auth/server';
 import { notFound } from 'next/navigation';
-import { prisma } from '@/lib/prisma';
+import { loadGradebook } from '@/lib/gradebook';
 import CourseTabs from '@/app/components/CourseTabs';
 import Gradebook from './Gradebook';
-import type { GradeRow } from './types';
 import styles from './page.module.css';
 
 export const dynamic = 'force-dynamic';
 export default async function GradebookPage({ params }: { params: Promise<{ courseId: string }> }) {
   const user = await requireInstructor();
   const { courseId } = await params;
-  const course = await prisma.course.findFirst({
-    where: { id: courseId, ...contentScope(user) },
-    select: {
-      id: true,
-      title: true,
-      code: true,
-      section: true,
-      enrollments: {
-        where: { role: 'STUDENT' },
-        select: { student: { select: { id: true, name: true, email: true } } },
-        orderBy: { studentId: 'asc' },
-      },
-      courseLessons: {
-        orderBy: [{ sortOrder: 'asc' }, { id: 'asc' }],
-        select: { id: true, lesson: { select: { title: true } } },
-      },
-    },
-  });
-  if (!course) notFound();
-  const lessons = course.courseLessons.map(({ id, lesson }) => ({ id, title: lesson.title || 'Untitled lesson' }));
-  const progress =
-    course.enrollments.length && lessons.length
-      ? await prisma.courseLessonProgress.findMany({
-          where: {
-            studentId: { in: course.enrollments.map(({ student }) => student.id) },
-            courseLessonId: { in: lessons.map((lesson) => lesson.id) },
-          },
-          select: {
-            studentId: true,
-            courseLessonId: true,
-            status: true,
-            percentComplete: true,
-            submissions: {
-              orderBy: [{ finalPercent: { sort: 'desc', nulls: 'last' } }, { submittedAt: 'asc' }, { number: 'asc' }],
-              take: 1,
-            },
-          },
-        })
-      : [];
-  const byStudent = new Map<string, GradeRow['grades']>();
-  for (const item of progress) {
-    if (!byStudent.has(item.studentId)) byStudent.set(item.studentId, {});
-    byStudent.get(item.studentId)![item.courseLessonId] = {
-      status: item.status,
-      percentComplete: item.percentComplete,
-      best: JSON.parse(JSON.stringify(item.submissions[0] ?? null)),
-    };
-  }
-  const rows = course.enrollments.map(({ student }) => ({
-    id: student.id,
-    name: student.name?.trim() || student.email,
-    email: student.email,
-    grades: byStudent.get(student.id) ?? {},
-  }));
+  const result = await loadGradebook(user, courseId);
+  if (!result) notFound();
+  const { course, lessons, rows } = result;
   return (
     <div>
       <header className={styles.header}>
@@ -74,11 +23,22 @@ export default async function GradebookPage({ params }: { params: Promise<{ cour
         </p>
       </header>
       <CourseTabs courseId={courseId} active="gradebook" />
-      <h2 className={styles.heading}>Gradebook</h2>
-      <p className={styles.notice}>
-        Best final grades for this course assignment. Node quizzes are weighted equally. Each submission retains its
-        original deadlines and late-penalty calculation; retries cannot lower the best grade.
-      </p>
+      <section className={styles.sectionIntro} aria-labelledby="gradebook-heading">
+        <div>
+          <h2 id="gradebook-heading" className={styles.heading}>
+            Gradebook
+          </h2>
+          <p className={styles.description}>
+            Grades follow the course default and lesson overrides. Nodes are weighted equally.
+          </p>
+        </div>
+        <Link
+          className={styles.exportButton}
+          href={`/api/instructor/courses/${encodeURIComponent(courseId)}/gradebook/export`}
+        >
+          Export CSV
+        </Link>
+      </section>
       <Gradebook courseId={courseId} lessons={lessons} rows={rows} />
     </div>
   );

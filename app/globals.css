@@ -1,22 +1,8 @@
-:root {
-  /* Global Theme Variables (Light Mode is default) */
-  --page-bg: #f0f4f8;
-  --page-bg-gradient-start: #e6f4ff;
-  --page-bg-gradient-end: #89b2fa;
-  --text-color: #2c3e50;
-  --primary-accent: #0060c7;
-  --secondary-accent: #28a745;
-  --card-bg: #bdd5ff;
-  --card-border: #78a0c8;
-  --link-color: var(--primary-accent);
-  --code-bg: #e9ecef;
-}
-
 html {
   color-scheme: light;
 }
 
-/* APLL design tokens (student and sign-in pages). Text is pure black for accessibility. */
+/* APLL design tokens, used across the whole app. Text is pure black for accessibility. */
 :root {
   --apll-cream: #fffcf6;
   --apll-sand: #f1e8da;
@@ -28,42 +14,21 @@ html {
   --apll-teal-strong: #3f93ab;
   --apll-icon: #6b625a;
   --apll-text: #000000;
-}
-
-html.dark {
-  color-scheme: dark;
-  /* Dark Mode Theme Overrides */
-  --page-bg: #1a202c;
-  --page-bg-gradient-start: #191425;
-  --page-bg-gradient-end: #0D1117;
-  --text-color: #e2e8f0;
-  --primary-accent: #a246f8;
-  --secondary-accent: #f595c6;
-  --card-bg: #191425;
-  --card-border: #2c3034;
-  --link-color: var(--primary-accent);
-  --code-bg: #2c3034;
+  /* Links in a teal dark enough to read, pale teal highlights, and lines. */
+  --apll-teal-ink: #2a6f82;
+  --apll-teal-pale: #e4f3f7;
+  --apll-line: #e3d6c1;
 }
 
 body {
-  background-image: linear-gradient(to bottom, var(--page-bg-gradient-start), var(--page-bg-gradient-end));
-  background-repeat: no-repeat;
-  background-attachment: fixed;
-  color: var(--text-color);
+  background: var(--apll-cream);
+  color: var(--apll-text);
   font-family: var(--font-outfit), Arial, Helvetica, sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   min-height: 100vh;
   display: flex;
   flex-direction: column;
-  transition:
-    background-color 0.2s ease,
-    color 0.2s ease;
-}
-
-/* Apply dark mode variables to body when html.dark is present */
-html.dark body {
-  color: var(--text-color);
 }
 
 .main-content-container {
@@ -112,42 +77,25 @@ a {
   flex-grow: 1; /* Ensure it can take up space if it's the main content */
   padding: 2rem;
   text-align: center;
-  background-color: var(--card-bg);
-  color: var(--text-color);
-  border: 1px solid var(--card-border);
-  border-radius: 8px;
+  background-color: var(--apll-sand);
+  color: var(--apll-text);
+  border-radius: 1rem;
   margin: 2rem; /* Add some margin if it's inside another container */
-}
-
-html.dark .error-boundary {
-  background-color: var(--card-bg);
-  color: var(--text-color);
-  border-color: var(--card-border);
 }
 
 .error-boundary h2 {
   font-size: 1.75rem;
   margin-bottom: 1rem;
-  color: var(--secondary-accent);
-}
-
-html.dark .error-boundary h2 {
-  color: var(--secondary-accent);
 }
 
 .error-boundary details {
   margin-top: 1rem;
   padding: 0.75rem;
-  background-color: var(--code-bg);
-  border: 1px solid var(--card-border);
-  border-radius: 4px;
+  background-color: var(--apll-cream);
+  border: 1px solid var(--apll-line);
+  border-radius: 0.5rem;
   max-width: 600px;
   overflow-x: auto; /* For long error messages */
-}
-
-html.dark .error-boundary details {
-  background-color: var(--code-bg);
-  border-color: var(--card-border);
 }
 
 .error-boundary summary {

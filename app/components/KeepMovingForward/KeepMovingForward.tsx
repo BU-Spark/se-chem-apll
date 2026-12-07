@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import NodeScreenFrame from '@/app/components/NodeScreenFrame/NodeScreenFrame';
 import NodeProgressSummary from '@/app/components/NodeProgressSummary/NodeProgressSummary';
+import Illustration from '@/app/components/Illustration/Illustration';
 import buttons from '@/app/styles/buttons.module.css';
 import screen from '@/app/components/NodeScreenFrame/nodeScreen.module.css';
 
@@ -26,6 +27,7 @@ export default function KeepMovingForward({
       <h1 className={screen.title}>Keep Moving Forward</h1>
       <NodeProgressSummary correct={correct} total={total} coursePercent={coursePercent} />
       <p className={screen.lead}>Try Again, You&rsquo;ve Got This!</p>
+      <Illustration name="plant" className={screen.illustration} />
       <p className={screen.text}>Give the Video Lesson another try. Review what you learned and take another shot.</p>
       <div className={screen.actions}>
         <Link href={lessonHref} className={buttons.secondary}>

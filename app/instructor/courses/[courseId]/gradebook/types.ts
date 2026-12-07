@@ -25,14 +25,29 @@ export type Progress = {
   status: 'NOT_STARTED' | 'IN_PROGRESS' | 'COMPLETED';
   percentComplete: number;
   best: Submission | null;
+  percentage?: number | null;
+  source?: 'SUBMISSION' | 'PENDING' | 'FALLBACK';
+  fallback?: number | null;
+  overdue?: boolean;
   startedAt?: string | null;
   completedAt?: string | null;
 };
 export type GradeRow = { id: string; name: string; email: string; grades: Record<string, Progress> };
-export type GradeLesson = { id: string; title: string };
+export type GradeLesson = { id: string; title: string; gradingMode?: 'COMPLETION' | 'CORRECTNESS' };
 export function gradeLabel(progress?: Progress) {
+  if (progress && 'percentage' in progress) {
+    if (progress.percentage != null)
+      return `${Number(progress.percentage.toFixed(2))}%${progress.source === 'FALLBACK' ? ' · unsubmitted' : ''}`;
+    if (progress.best) return 'No assessment data';
+    if (progress.overdue) return 'Overdue · unsubmitted';
+    return progress.status === 'IN_PROGRESS' || progress.status === 'COMPLETED'
+      ? 'In progress · unsubmitted'
+      : 'Not started';
+  }
   if (progress?.best?.finalPercent != null) return `${Number(progress.best.finalPercent.toFixed(2))}%`;
   if (progress?.best?.gradingStatus === 'COMPLETION_ONLY') return 'Completed · no quizzes';
+  if (progress?.fallback != null) return `${Number(progress.fallback.toFixed(2))}% · unsubmitted`;
+  if (progress?.overdue) return 'Overdue · unsubmitted';
   if (progress?.status === 'COMPLETED') return 'Completed · ungraded';
   if (progress?.status === 'IN_PROGRESS') return 'In progress';
   return 'Not started';

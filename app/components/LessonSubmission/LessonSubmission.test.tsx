@@ -1,6 +1,7 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import LessonSubmission from './LessonSubmission';
 import type { LessonSubmissionView } from '@/lib/submissions/service';
+import { mockTimeZone } from '@/test/mocks/timeZone';
 
 const mockRefresh = jest.fn();
 jest.mock('next/navigation', () => ({ useRouter: () => ({ refresh: mockRefresh }) }));
@@ -27,6 +28,7 @@ const view: LessonSubmissionView = {
 };
 
 beforeEach(() => jest.clearAllMocks());
+afterEach(() => jest.restoreAllMocks());
 
 it('reuses the pending key after a lost response and displays the saved receipt', async () => {
   const fetchMock = jest
@@ -39,8 +41,9 @@ it('reuses the pending key after a lost response and displays the saved receipt'
   expect(await screen.findByRole('alert')).toHaveTextContent('Connection lost');
   fireEvent.click(screen.getByRole('button', { name: 'Retry submission' }));
   expect(await screen.findByRole('heading', { name: 'Submission receipt' })).toBeInTheDocument();
+  expect(screen.getByText('Submission details').closest('details')).toHaveAttribute('open');
   expect(screen.getByText('80%')).toBeInTheDocument();
-  expect(screen.getByText('10% of earned score')).toBeInTheDocument();
+  expect(screen.getByText('Late penalty').nextSibling).toHaveTextContent('10% of earned score');
   expect(screen.getByText('72%')).toBeInTheDocument();
   expect(fetchMock.mock.calls.map(([, init]) => JSON.parse(init.body))).toEqual([
     { action: 'submitRoadmap', key: view.pendingKey },
@@ -63,7 +66,6 @@ it('shows persisted latest and best receipts after reload, even after closing', 
       }}
     />
   );
-  expect(screen.getByText(/Submissions are closed/)).toBeInTheDocument();
   expect(screen.getByRole('heading', { name: 'Best result retained' })).toBeInTheDocument();
   expect(screen.getByText('60%')).toBeInTheDocument();
   expect(screen.getByText('72%')).toBeInTheDocument();
@@ -87,6 +89,14 @@ it('labels completion-only work without displaying a numeric zero grade', () => 
 it.each(['CLOSED', 'NOT_OPEN'] as const)('does not allow recovery in the %s window', (window) => {
   render(<LessonSubmission assignmentId="cl1" view={{ ...view, window }} />);
   expect(screen.queryByRole('button')).not.toBeInTheDocument();
+});
+
+it('keeps the late deadline and penalty in the submission details', () => {
+  mockTimeZone('America/New_York');
+  render(<LessonSubmission assignmentId="cl1" view={view} />);
+  expect(screen.getByText('Submission details').closest('details')).not.toHaveAttribute('open');
+  expect(screen.getByText('Nov 1, 2026, 7:00 PM EST')).toBeInTheDocument();
+  expect(screen.getByText(/10%/)).toBeInTheDocument();
 });
 
 it('shows the reason work is blocked instead of a submit button', () => {

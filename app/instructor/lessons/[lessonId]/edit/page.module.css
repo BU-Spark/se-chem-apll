@@ -5,12 +5,12 @@
 .pageTitle {
   font-size: 1.75rem;
   font-weight: 700;
-  color: #111827;
+  color: var(--apll-text);
 }
 
 .pageSubtitle {
   margin-top: 0.3rem;
-  color: #6b7280;
+  color: var(--apll-icon);
   font-size: 0.9rem;
 }
 
@@ -21,8 +21,8 @@
 }
 
 .section {
-  background: #fff;
-  border: 1px solid #e5e7eb;
+  background: var(--apll-sand);
+  border: 1px solid var(--apll-line);
   border-radius: 0.875rem;
   padding: 1.5rem 1.75rem;
   display: flex;
@@ -33,13 +33,13 @@
 .sectionTitle {
   font-size: 1rem;
   font-weight: 600;
-  color: #111827;
+  color: var(--apll-text);
   margin: 0;
 }
 
 .sectionNote {
   font-size: 0.85rem;
-  color: #6b7280;
+  color: var(--apll-icon);
   margin: -0.5rem 0 0;
 }
 
@@ -68,19 +68,19 @@
   gap: 0.35rem;
   font-size: 0.875rem;
   font-weight: 500;
-  color: #374151;
+  color: var(--apll-text);
 }
 
 .field input,
 .field textarea,
 .field select {
   padding: 0.5rem 0.7rem;
-  border: 1px solid #d1d5db;
+  border: 1px solid var(--apll-line);
   border-radius: 0.5rem;
   font-size: 0.9rem;
   font-family: inherit;
-  color: #111827;
-  background: #fff;
+  color: var(--apll-text);
+  background: var(--apll-cream);
   transition: border-color 0.15s ease;
 }
 
@@ -88,7 +88,7 @@
 .field textarea:focus,
 .field select:focus {
   outline: none;
-  border-color: #1f5fab;
+  border-color: var(--apll-teal-ring);
 }
 
 .required {
@@ -118,7 +118,7 @@
 }
 
 .cancelLink {
-  color: #6b7280;
+  color: var(--apll-icon);
   text-decoration: none;
   font-size: 0.9rem;
 }
@@ -129,8 +129,8 @@
 
 .submitBtn {
   padding: 0.6rem 1.4rem;
-  background: #1f5fab;
-  color: #fff;
+  background: var(--apll-teal);
+  color: var(--apll-text);
   border: none;
   border-radius: 0.6rem;
   font-size: 0.9rem;
@@ -192,7 +192,7 @@
 .tabs {
   display: flex;
   gap: 0;
-  border-bottom: 2px solid #e5e7eb;
+  border-bottom: 2px solid var(--apll-line);
   margin-bottom: -1rem;
 }
 
@@ -204,18 +204,20 @@
   border: none;
   background: none;
   cursor: pointer;
-  color: #6b7280;
+  color: var(--apll-icon);
   border-bottom: 2px solid transparent;
   margin-bottom: -2px;
-  transition: color 0.15s ease, border-color 0.15s ease;
+  transition:
+    color 0.15s ease,
+    border-color 0.15s ease;
 }
 
 .tabActive {
-  color: #1f5fab;
-  border-bottom-color: #1f5fab;
+  color: var(--apll-teal-ink);
+  border-bottom-color: var(--apll-teal-ring);
   font-weight: 600;
 }
 
 .tab:hover {
-  color: #374151;
+  color: var(--apll-text);
 }

@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { UserButton } from '@clerk/nextjs';
 import { requireAdmin } from '@/lib/auth/server';
+import { APP_NAME } from '@/app/brand';
 import styles from '../components/InstructorShell/shell.module.css';
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
   await requireAdmin();
@@ -8,7 +9,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
     <div className={styles.shell}>
       <nav className={styles.sidebar}>
         <div className={styles.brand}>
-          <span className={styles.brandMark}>Spark 26</span>
+          <span className={styles.brandMark}>{APP_NAME}</span>
           <span className={styles.brandSub}>Administration</span>
           <UserButton />
         </div>

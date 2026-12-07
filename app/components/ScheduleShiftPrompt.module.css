@@ -1,9 +1,9 @@
 .prompt {
-  background: #eff6ff;
-  border: 1px solid #93c5fd;
+  background: var(--apll-teal-pale);
+  border: 1px solid var(--apll-teal-ring);
   border-radius: 0.75rem;
   padding: 1rem;
-  color: #111827;
+  color: var(--apll-text);
 }
 .prompt h3 {
   margin-top: 0;
@@ -24,7 +24,7 @@
 .preview th,
 .preview td {
   padding: 0.5rem;
-  border-bottom: 1px solid #bfdbfe;
+  border-bottom: 1px solid var(--apll-teal-soft);
   text-align: left;
   white-space: nowrap;
 }
@@ -35,16 +35,16 @@
   margin-top: 1rem;
 }
 .actions button {
-  border: 1px solid #1f5fab;
+  border: 1px solid var(--apll-teal-ring);
   border-radius: 0.5rem;
   padding: 0.5rem 0.8rem;
-  background: white;
-  color: #1f5fab;
+  background: var(--apll-cream);
+  color: var(--apll-teal-ink);
   cursor: pointer;
 }
 .actions button:last-child {
-  background: #1f5fab;
-  color: white;
+  background: var(--apll-teal);
+  color: var(--apll-text);
 }
 .actions button:disabled {
   opacity: 0.5;

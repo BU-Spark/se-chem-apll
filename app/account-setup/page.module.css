@@ -1,0 +1,32 @@
+.page {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem;
+  color: var(--apll-text);
+}
+
+.card {
+  max-width: 32rem;
+  width: 100%;
+  padding: 2.5rem;
+  border-radius: 1.5rem;
+  background: var(--apll-sand);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+  text-align: center;
+}
+
+.title {
+  font-size: 1.75rem;
+  font-weight: 700;
+}
+
+.link {
+  color: var(--apll-teal-ink);
+  font-weight: 600;
+  text-decoration: underline;
+}

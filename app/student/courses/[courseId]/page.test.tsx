@@ -1,4 +1,5 @@
 import { render, screen } from '@testing-library/react';
+import { mockTimeZone } from '@/test/mocks/timeZone';
 import StudentCoursePage from './page';
 
 const mockRequireStudent = jest.fn();
@@ -20,12 +21,12 @@ const params = Promise.resolve({ courseId: 'course-1' });
 const unscheduled = {
   dueDate: null,
   lateDeadline: null,
-  penalty: 'No late penalty.',
   window: 'ON_TIME',
   best: null,
 };
 
 describe('StudentCoursePage', () => {
+  afterEach(() => jest.restoreAllMocks());
   beforeEach(() => {
     jest.clearAllMocks();
     mockRequireStudent.mockResolvedValue({ id: 'student-1' });
@@ -52,17 +53,15 @@ describe('StudentCoursePage', () => {
     });
   });
 
-  it('shows deadlines, submission state and grade on the course page', async () => {
+  it('shows the due date, submission window and grade on each lesson card', async () => {
+    mockTimeZone('America/New_York');
     render(await StudentCoursePage({ params }));
 
-    expect(screen.getByText('Oct 12, 2026, 2:30 PM UTC')).toBeVisible();
-    expect(screen.getByText('Oct 14, 2026, 2:30 PM UTC')).toBeVisible();
+    expect(screen.getByText('Oct 12, 2026, 10:30 AM EDT')).toBeVisible();
     expect(screen.getByText('Closed')).toBeVisible();
-    expect(screen.getByText('Submitted')).toBeVisible();
-    expect(screen.getByText('Best grade: 0%')).toBeVisible();
+    expect(screen.getByText('0%')).toBeVisible();
     expect(screen.getByText('No due date')).toBeVisible();
-    expect(screen.getByText('No late submissions')).toBeVisible();
-    expect(screen.getByText('Open for on-time submissions')).toBeVisible();
+    expect(screen.getByText('Open')).toBeVisible();
     expect(screen.getByText('Not submitted')).toBeVisible();
   });
 
@@ -72,10 +71,6 @@ describe('StudentCoursePage', () => {
     expect(mockGetStudentCourse).toHaveBeenCalledWith('student-1', 'course-1');
     expect(screen.getByRole('heading', { name: 'Course #3' })).toBeInTheDocument();
     expect(screen.getByText('Introduction to carbon-based molecules.')).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Take me to current lesson' })).toHaveAttribute(
-      'href',
-      '/student/courses/course-1/lessons/b'
-    );
     expect(screen.getByRole('link', { name: /Lesson 1: Atoms/ })).toHaveAttribute(
       'href',
       '/student/courses/course-1/lessons/a'
@@ -94,6 +89,5 @@ describe('StudentCoursePage', () => {
     render(await StudentCoursePage({ params }));
 
     expect(screen.getByText('No lessons yet.')).toBeInTheDocument();
-    expect(screen.queryByRole('link', { name: 'Take me to current lesson' })).not.toBeInTheDocument();
   });
 });

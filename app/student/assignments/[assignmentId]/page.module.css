@@ -2,7 +2,7 @@
   max-width: 1000px;
   margin: auto;
   padding: 1.5rem;
-  color: #1e293b;
+  color: var(--apll-text);
 }
 .page h1 {
   font-size: 1.75rem;
@@ -13,8 +13,8 @@
 }
 .page section {
   padding: 1.25rem;
-  background: white;
-  border: 1px solid #d5deea;
+  background: var(--apll-sand);
+  border: 1px solid var(--apll-line);
   border-radius: 0.75rem;
   margin: 1rem 0;
 }
@@ -22,15 +22,15 @@
   margin: 0.5rem 0;
 }
 .page a {
-  color: #1f5fab;
+  color: var(--apll-teal-ink);
   text-decoration: underline;
 }
 .page button {
   padding: 0.5rem 0.8rem;
-  background: #eff6ff;
-  border: 1px solid #bfdbfe;
+  background: var(--apll-teal-pale);
+  border: 1px solid var(--apll-teal-soft);
   border-radius: 0.4rem;
-  color: #1f5fab;
+  color: var(--apll-teal-ink);
   cursor: pointer;
 }
 .page button:disabled {
@@ -38,12 +38,12 @@
   cursor: default;
 }
 .page button:focus-visible {
-  outline: 2px solid #1f5fab;
+  outline: 2px solid var(--apll-teal-ring);
 }
 .page fieldset {
   padding: 1rem;
   margin: 1rem 0;
-  border: 1px solid #d5deea;
+  border: 1px solid var(--apll-line);
 }
 .page label {
   display: flex;
@@ -52,7 +52,7 @@
   margin: 0.5rem 0;
 }
 .page input[type='text'] {
-  border: 1px solid #cbd5e1;
+  border: 1px solid var(--apll-line);
   padding: 0.4rem;
 }
 .actions {

@@ -1,15 +1,15 @@
 .shell {
   display: flex;
   min-height: 100vh;
-  background: #f9fafb;
+  background: var(--apll-cream);
 }
 
 /* ── Sidebar ─────────────────────────────── */
 .sidebar {
   width: 220px;
   flex: 0 0 220px;
-  background: #1f5fab;
-  color: #f8fbff;
+  background: var(--apll-sand);
+  color: var(--apll-text);
   padding: 2rem 1.25rem;
   display: flex;
   flex-direction: column;
@@ -59,17 +59,17 @@
 }
 
 .navItem:focus-visible {
-  outline: 2px solid white;
+  outline: 2px solid var(--apll-teal-ring);
   outline-offset: 2px;
 }
 
 .activeNavItem {
-  background: rgba(255, 255, 255, 0.15);
+  background: var(--apll-teal);
   font-weight: 600;
 }
 
-.navItem:hover {
-  background: rgba(255, 255, 255, 0.15);
+.navItem:hover:not(.activeNavItem) {
+  background: var(--apll-sand-hover);
 }
 
 /* ── Main ────────────────────────────────── */
