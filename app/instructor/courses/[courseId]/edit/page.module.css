@@ -91,7 +91,8 @@
 }
 
 .field input,
-.field textarea {
+.field textarea,
+.field select {
   padding: 0.5rem 0.7rem;
   border: 1px solid #d1d5db;
   border-radius: 0.5rem;
@@ -300,4 +301,10 @@
 .checkboxField input {
   width: 1rem;
   height: 1rem;
+}
+
+.field select {
+  max-width: 360px;
+  min-height: 40px;
+  background: white;
 }

@@ -313,3 +313,42 @@ describe('PATCH /api/instructor/courses/[courseId]', () => {
     expect(mockCourseUpdate).not.toHaveBeenCalled();
   });
 });
+
+it('validates and saves grading defaults and lesson overrides', async () => {
+  (referencedContentAllowed as jest.Mock).mockResolvedValue(true);
+  (prisma.courseLesson.count as jest.Mock).mockResolvedValue(0);
+  mockLessonFindFirst.mockResolvedValue(null);
+  mockGetAppUser.mockResolvedValue(appUser({ clerkUserId: 'instructor-1' }));
+  mockCourseFindFirst.mockResolvedValue({ id: 'course-1' });
+  mockCourseUpdate.mockResolvedValue({ id: 'course-1' });
+  const response = await PATCH(
+    patchRequest({
+      gradingMode: 'COMPLETION',
+      lessons: [{ lessonId: 'l1', sortOrder: 0, gradingMode: 'CORRECTNESS' }],
+    }) as never,
+    context
+  );
+  expect(response.status).toBe(200);
+  expect(mockCourseUpdate).toHaveBeenLastCalledWith(
+    expect.objectContaining({
+      data: expect.objectContaining({
+        gradingMode: 'COMPLETION',
+        courseLessons: expect.objectContaining({
+          upsert: [
+            expect.objectContaining({
+              create: expect.objectContaining({ gradingMode: 'CORRECTNESS' }),
+              update: expect.objectContaining({ gradingMode: 'CORRECTNESS' }),
+            }),
+          ],
+        }),
+      }),
+    })
+  );
+  expect((await PATCH(patchRequest({ gradingMode: 'bad' }) as never, context)).status).toBe(422);
+  expect(
+    (await PATCH(patchRequest({ lessons: [{ lessonId: 'l1', gradingMode: 'bad' }] }) as never, context)).status
+  ).toBe(422);
+  expect(
+    (await PATCH(patchRequest({ lessons: [{ lessonId: 'l1', gradingMode: null }] }) as never, context)).status
+  ).toBe(200);
+});

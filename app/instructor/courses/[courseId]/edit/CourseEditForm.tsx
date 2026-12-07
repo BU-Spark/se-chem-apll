@@ -25,6 +25,7 @@ import {
 type AvailableLesson = { id: string; title: string; slug: string };
 
 type ImportedLesson = LessonScheduleValue & {
+  gradingMode?: 'CORRECTNESS' | 'COMPLETION' | null;
   lessonId: string;
   title: string;
 };
@@ -44,6 +45,7 @@ export default function CourseEditForm({ course, availableLessons }: Props) {
   const [deleting, setDeleting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  const [gradingMode, setGradingMode] = useState(course.gradingMode ?? 'CORRECTNESS');
   const [code, setCode] = useState(course.code);
   const [section, setSection] = useState(course.section || '');
   const [title, setTitle] = useState(course.title);
@@ -70,6 +72,7 @@ export default function CourseEditForm({ course, availableLessons }: Props) {
 
   const [importedLessons, setImportedLessons] = useState<ImportedLesson[]>(() =>
     course.courseLessons.map((cl) => ({
+      gradingMode: cl.gradingMode ?? null,
       lessonId: cl.lessonId,
       title: cl.lesson.title,
       openDate: toDateTimeInput(cl.openDate),
@@ -134,12 +137,14 @@ export default function CourseEditForm({ course, availableLessons }: Props) {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
+          gradingMode,
           code,
           section: section || null,
           title,
           description: description || null,
           instructorContacts: parsed.contacts,
           lessons: importedLessons.map((row, idx) => ({
+            gradingMode: row.gradingMode ?? null,
             lessonId: row.lessonId,
             ...schedulePayload(row),
             sortOrder: idx,
@@ -256,6 +261,26 @@ export default function CourseEditForm({ course, availableLessons }: Props) {
           </label>
         </section>
 
+        <section className={styles.section} aria-labelledby="grading-title">
+          <h2 id="grading-title" className={styles.sectionTitle}>
+            Grading
+          </h2>
+          <label className={styles.field}>
+            Course default
+            <select
+              value={gradingMode}
+              onChange={(e) => setGradingMode(e.target.value as typeof gradingMode)}
+              disabled={saving || deleting}
+            >
+              <option value="CORRECTNESS">Correctness</option>
+              <option value="COMPLETION">Completion</option>
+            </select>
+          </label>
+          <p className={styles.sectionNote}>
+            Applies to lessons without an override. Completion gives credit for finished work, including failed checks.
+            Changing this setting updates gradebook percentages; original submission receipts stay unchanged.
+          </p>
+        </section>
         <section className={styles.section} aria-labelledby="instructor-contacts-title">
           <h2 id="instructor-contacts-title" className={styles.sectionTitle}>
             Instructor contacts
@@ -374,6 +399,29 @@ export default function CourseEditForm({ course, availableLessons }: Props) {
               {importedLessons.map((row) => (
                 <li key={row.lessonId} className={styles.importItem}>
                   <p className={styles.importTitle}>{row.title}</p>
+                  <label className={styles.field}>
+                    Grading for {row.title}
+                    <select
+                      value={row.gradingMode ?? ''}
+                      disabled={saving || deleting || scheduleShift.pending}
+                      onChange={(e) => {
+                        scheduleShift.clearUndo();
+                        setImportedLessons((previous) =>
+                          previous.map((item) =>
+                            item.lessonId === row.lessonId
+                              ? { ...item, gradingMode: (e.target.value || null) as ImportedLesson['gradingMode'] }
+                              : item
+                          )
+                        );
+                      }}
+                    >
+                      <option value="">
+                        Use course default ({gradingMode === 'COMPLETION' ? 'Completion' : 'Correctness'})
+                      </option>
+                      <option value="CORRECTNESS">Correctness</option>
+                      <option value="COMPLETION">Completion</option>
+                    </select>
+                  </label>
                   <LessonScheduleFields
                     value={row}
                     onChange={(patch) => updateImported(row.lessonId, patch)}
