@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import { requireInstructor } from '@/lib/auth/server';
 import { notFound } from 'next/navigation';
 import { loadGradebook } from '@/lib/gradebook';
@@ -24,6 +25,12 @@ export default async function GradebookPage({ params }: { params: Promise<{ cour
       <CourseTabs courseId={courseId} active="gradebook" />
       <h2 className={styles.heading}>Gradebook</h2>
       <p className={styles.note}>Grades follow the course default and lesson overrides. Nodes are weighted equally.</p>
+      <Link
+        className={styles.exportButton}
+        href={`/api/instructor/courses/${encodeURIComponent(courseId)}/gradebook/export`}
+      >
+        Export CSV
+      </Link>
       <Gradebook courseId={courseId} lessons={lessons} rows={rows} />
     </div>
   );

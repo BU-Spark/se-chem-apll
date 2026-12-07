@@ -254,3 +254,25 @@
     margin-bottom: 0.4rem;
   }
 }
+
+.exportButton {
+  display: inline-flex;
+  align-items: center;
+  box-sizing: border-box;
+  justify-content: center;
+  min-height: 36px;
+  padding: 0.4rem 0.8rem;
+  line-height: 1.2;
+  white-space: nowrap;
+  flex-shrink: 0;
+  border: 1px solid #1f5fab;
+  border-radius: 0.45rem;
+  background: #1f5fab;
+  color: white;
+  font-size: 0.8rem;
+  font-weight: 500;
+  text-decoration: none;
+}
+.exportButton:hover {
+  background: #194e8d;
+}
