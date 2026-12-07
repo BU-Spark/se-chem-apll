@@ -5,7 +5,7 @@ import { usePathname } from 'next/navigation';
 import { ROUTES } from '@/app/routes';
 import { HomeIcon, LessonsIcon, ProfileIcon, SettingsIcon } from './icons';
 import a11y from '@/app/styles/a11y.module.css';
-import styles from './StudentBottomNav.module.css';
+import styles from './StudentNav.module.css';
 
 const NAV_ITEMS = [
   { label: 'Home', href: ROUTES.studentHome, icon: <HomeIcon /> },
@@ -14,7 +14,7 @@ const NAV_ITEMS = [
   { label: 'Settings', href: ROUTES.studentSettings, icon: <SettingsIcon /> },
 ];
 
-export default function StudentBottomNav() {
+export default function StudentNav() {
   const pathname = usePathname();
 
   return (
