@@ -39,6 +39,7 @@ it('reuses the pending key after a lost response and displays the saved receipt'
   expect(await screen.findByRole('alert')).toHaveTextContent('Connection lost');
   fireEvent.click(screen.getByRole('button', { name: 'Retry submission' }));
   expect(await screen.findByRole('heading', { name: 'Submission receipt' })).toBeInTheDocument();
+  expect(screen.getByText('Submission details').closest('details')).toHaveAttribute('open');
   expect(screen.getByText('80%')).toBeInTheDocument();
   expect(screen.getByText('10% of earned score')).toBeInTheDocument();
   expect(screen.getByText('72%')).toBeInTheDocument();
@@ -90,7 +91,7 @@ it.each(['CLOSED', 'NOT_OPEN'] as const)('does not allow recovery in the %s wind
 
 it('keeps the late deadline and penalty in the submission details', () => {
   render(<LessonSubmission assignmentId="cl1" view={view} />);
-  expect(screen.getByText('Submission details')).toBeInTheDocument();
+  expect(screen.getByText('Submission details').closest('details')).not.toHaveAttribute('open');
   expect(screen.getByText('Nov 1, 2026, 7:00 PM EST')).toBeInTheDocument();
   expect(screen.getByText(/10%/)).toBeInTheDocument();
 });

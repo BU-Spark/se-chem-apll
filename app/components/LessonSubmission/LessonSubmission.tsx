@@ -15,7 +15,7 @@ function ReceiptView({ receipt }: { receipt: Receipt }) {
   return (
     <div className={styles.receipt}>
       <p className={styles.receiptTitle}>
-        Submission #{receipt.number} · <DeadlineTime isoDate={receipt.submittedAt} showUtc={false} />
+        Submission #{receipt.number} · <DeadlineTime isoDate={receipt.submittedAt} />
       </p>
       <dl className={styles.grades}>
         <div>
@@ -87,7 +87,8 @@ export default function LessonSubmission({ assignmentId, view }: { assignmentId:
           {error}
         </p>
       )}
-      <details className={styles.details}>
+      {/* Opens after a submit from this page, so the new receipt is visible right away. */}
+      <details className={styles.details} open={saved !== null}>
         <summary>Submission details</summary>
         <div className={styles.content}>
           {open && view.blockedReason && <p>{view.blockedReason}</p>}
@@ -96,7 +97,7 @@ export default function LessonSubmission({ assignmentId, view }: { assignmentId:
           </p>
           {view.lateDeadline && (
             <p>
-              Late deadline: <DeadlineTime isoDate={view.lateDeadline} showUtc={false} />
+              Late deadline: <DeadlineTime isoDate={view.lateDeadline} />
             </p>
           )}
           <p>{describeLatePenalty(view)}</p>

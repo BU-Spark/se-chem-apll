@@ -114,3 +114,10 @@
 .empty {
   color: var(--apll-text);
 }
+
+/* On phones the title is as wide as the screen, so it starts below the back button. */
+@media (max-width: 640px) {
+  .header {
+    padding-top: 3.5rem;
+  }
+}

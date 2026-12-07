@@ -24,12 +24,12 @@ export default function LessonSubmissionSummary({
   return (
     <dl className={styles.summary}>
       <dt>Due</dt>
-      <dd>{dueDate ? <DeadlineTime isoDate={dueDate.toISOString()} showUtc={false} /> : 'No due date'}</dd>
+      <dd>{dueDate ? <DeadlineTime isoDate={dueDate.toISOString()} /> : 'No due date'}</dd>
       <dt>Late work</dt>
       <dd>
         {lateDeadline ? (
           <>
-            Until <DeadlineTime isoDate={lateDeadline.toISOString()} showUtc={false} />
+            Until <DeadlineTime isoDate={lateDeadline.toISOString()} />
           </>
         ) : (
           'Not accepted'

@@ -14,7 +14,8 @@ const pictures: IllustrationName[] = [
   'pencil',
 ];
 
-// Three different pictures, always the same ones for the same lesson.
+// Three different pictures, always the same ones for the same lesson: a small hash of the
+// id picks where to start, and the fixed offsets keep the three picks apart in the list.
 export function pickPictures(lessonId: string): IllustrationName[] {
   const start = [...lessonId].reduce((hash, char) => (hash * 37 + char.charCodeAt(0)) % 1_000_003, 0);
   return [0, 3, 7].map((offset) => pictures[(start + offset) % pictures.length]);
