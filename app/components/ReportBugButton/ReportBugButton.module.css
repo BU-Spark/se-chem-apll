@@ -1,0 +1,31 @@
+/* A pill pinned to the window's bottom-right corner on every student page. */
+.button {
+  position: fixed;
+  bottom: 1.75rem;
+  right: 2rem;
+  z-index: 5;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.6rem 1.15rem;
+  border: 2px solid var(--apll-sand);
+  border-radius: 9999px;
+  background: var(--apll-cream);
+  box-shadow: 0 4px 14px rgb(0 0 0 / 0.08);
+  color: var(--apll-text);
+  font-size: 0.9rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.button:hover {
+  background: var(--apll-sand);
+}
+
+/* On phones the navbar is at the bottom, so the button sits just above it. */
+@media (max-width: 640px) {
+  .button {
+    bottom: 6.5rem;
+    right: 1rem;
+  }
+}
