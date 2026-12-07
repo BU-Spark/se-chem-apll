@@ -1,4 +1,4 @@
-// Line icons for the student bottom navigation.
+// Line icons for the student navigation.
 const ICON_PROPS = {
   width: 30,
   height: 30,

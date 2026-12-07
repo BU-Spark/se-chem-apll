@@ -9,9 +9,16 @@
   width: 100%;
   max-width: 64rem;
   margin: 0 auto;
-  padding: 4rem 1.5rem 8rem;
+  /* Room on the left for the navbar; on phones it's at the bottom instead. */
+  padding: 4rem 1.5rem 4rem 7rem;
   display: flex;
   flex-direction: column;
   gap: 2rem;
   min-width: 0;
+}
+
+@media (max-width: 640px) {
+  .main {
+    padding: 4rem 1.5rem 8rem;
+  }
 }
