@@ -82,3 +82,38 @@ it('rejects blank names before saving and keeps edits visible on server failure'
   expect(name).toHaveValue('Edited Jane');
   expect(mockPush).not.toHaveBeenCalled();
 });
+
+it('shows inherited grading, saves lesson overrides, and resets them to the course default', async () => {
+  const assignment = {
+    lessonId: 'l1',
+    lesson: { title: 'Atoms' },
+    gradingMode: null,
+    openDate: null,
+    dueDate: null,
+    lateDeadline: null,
+    hideAfterDue: false,
+    latePenaltyType: 'NONE',
+    latePenaltyPercent: 0,
+  };
+  render(
+    <CourseEditForm
+      course={{ ...course, gradingMode: 'CORRECTNESS', courseLessons: [assignment] } as never}
+      availableLessons={[]}
+    />
+  );
+  expect(screen.getByLabelText('Course default')).toHaveValue('CORRECTNESS');
+  expect(screen.getByLabelText('Grading for Atoms')).toHaveValue('');
+  fireEvent.change(screen.getByLabelText('Course default'), { target: { value: 'COMPLETION' } });
+  expect(screen.getByRole('option', { name: 'Use course default (Completion)' })).toBeInTheDocument();
+  fireEvent.change(screen.getByLabelText('Grading for Atoms'), { target: { value: 'CORRECTNESS' } });
+  fireEvent.submit(screen.getByRole('button', { name: 'Save changes' }).closest('form')!);
+  await waitFor(() => expect(global.fetch).toHaveBeenCalledTimes(1));
+  const body = JSON.parse((global.fetch as jest.Mock).mock.calls[0][1].body);
+  expect(body.gradingMode).toBe('COMPLETION');
+  expect(body.lessons[0].gradingMode).toBe('CORRECTNESS');
+  await waitFor(() => expect(screen.getByRole('button', { name: 'Save changes' })).toBeEnabled());
+  fireEvent.change(screen.getByLabelText('Grading for Atoms'), { target: { value: '' } });
+  fireEvent.submit(screen.getByRole('button', { name: 'Save changes' }).closest('form')!);
+  await waitFor(() => expect(global.fetch).toHaveBeenCalledTimes(2));
+  expect(JSON.parse((global.fetch as jest.Mock).mock.calls[1][1].body).lessons[0].gradingMode).toBeNull();
+});

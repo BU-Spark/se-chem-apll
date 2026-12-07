@@ -97,7 +97,13 @@ enum AvatarAccessory {
 // Courses & Enrollment
 // ---------------------------------------------------------------------------
 
+enum GradingMode {
+  CORRECTNESS
+  COMPLETION
+}
+
 model Course {
+  gradingMode      GradingMode     @default(CORRECTNESS)
   id               String          @id @default(cuid())
   code             String
   section          String?
@@ -205,6 +211,7 @@ enum LatePenaltyType {
 }
 
 model CourseLesson {
+  gradingMode        GradingMode?
   id                 String          @id @default(cuid())
   courseId           String
   lessonId           String

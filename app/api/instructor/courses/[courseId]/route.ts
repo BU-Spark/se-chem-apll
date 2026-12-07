@@ -50,7 +50,8 @@ export async function PATCH(req: NextRequest, { params }: RouteContext) {
   if (!body || typeof body !== 'object' || Array.isArray(body)) {
     return NextResponse.json({ error: 'Invalid course payload' }, { status: 400 });
   }
-  const { code, section, title, description, lessons, instructorContacts } = body as {
+  const { code, section, title, description, lessons, instructorContacts, gradingMode } = body as {
+    gradingMode?: 'CORRECTNESS' | 'COMPLETION';
     instructorContacts?: unknown;
     code?: string;
     section?: string | null;
@@ -58,6 +59,7 @@ export async function PATCH(req: NextRequest, { params }: RouteContext) {
     description?: string | null;
     lessons?: Array<
       LessonPolicyInput & {
+        gradingMode?: 'CORRECTNESS' | 'COMPLETION' | null;
         lessonId: string;
         sortOrder: number;
       }
@@ -71,6 +73,9 @@ export async function PATCH(req: NextRequest, { params }: RouteContext) {
     },
   });
   if (!owned) return NextResponse.json({ error: 'Not found' }, { status: 404 });
+
+  if (gradingMode !== undefined && !['CORRECTNESS', 'COMPLETION'].includes(gradingMode))
+    return NextResponse.json({ error: 'Invalid grading preference.' }, { status: 422 });
 
   let contacts: InstructorContactInput[] | undefined;
   if (instructorContacts !== undefined) {
@@ -114,8 +119,17 @@ export async function PATCH(req: NextRequest, { params }: RouteContext) {
     }
   }
 
+  if (lessons !== undefined && (!Array.isArray(lessons) || lessons.some((row) => !row || typeof row !== 'object')))
+    return NextResponse.json({ error: 'Invalid lessons payload.' }, { status: 422 });
+
   if (lessons !== undefined) {
     for (const row of lessons) {
+      if (
+        row.gradingMode !== undefined &&
+        row.gradingMode !== null &&
+        !['CORRECTNESS', 'COMPLETION'].includes(row.gradingMode)
+      )
+        return NextResponse.json({ error: 'Invalid lesson grading preference.' }, { status: 422 });
       if (!row.lessonId) {
         return NextResponse.json({ error: 'Each imported lesson needs a lessonId' }, { status: 422 });
       }
@@ -175,6 +189,7 @@ export async function PATCH(req: NextRequest, { params }: RouteContext) {
               })),
           },
         }),
+        ...(gradingMode !== undefined && { gradingMode }),
         ...(code !== undefined && { code: code.trim().toUpperCase() }),
         ...(section !== undefined && { section: section?.trim() || null }),
         ...(title !== undefined && { title: title.trim() }),
@@ -184,8 +199,17 @@ export async function PATCH(req: NextRequest, { params }: RouteContext) {
             deleteMany: { lessonId: { notIn: lessons.map((row) => row.lessonId) } },
             upsert: lessons.map((row) => ({
               where: { courseId_lessonId: { courseId, lessonId: row.lessonId } },
-              create: { lessonId: row.lessonId, ...lessonPolicyData(row), sortOrder: row.sortOrder },
-              update: { ...lessonPolicyData(row), sortOrder: row.sortOrder },
+              create: {
+                lessonId: row.lessonId,
+                gradingMode: row.gradingMode ?? null,
+                ...lessonPolicyData(row),
+                sortOrder: row.sortOrder,
+              },
+              update: {
+                ...(row.gradingMode !== undefined && { gradingMode: row.gradingMode }),
+                ...lessonPolicyData(row),
+                sortOrder: row.sortOrder,
+              },
             })),
           },
         }),
