@@ -135,6 +135,22 @@ describe('NewNodePage', () => {
     jest.restoreAllMocks();
   });
 
+  it('keeps later steps locked until they are reached during creation', async () => {
+    const user = userEvent.setup();
+    render(<NewNodePage />);
+
+    expect(screen.getByRole('button', { name: /2.*Checkpoints/ })).toBeDisabled();
+    expect(screen.getByRole('button', { name: /3.*Quiz bank/ })).toBeDisabled();
+    expect(screen.getByRole('button', { name: /4.*Review/ })).toBeDisabled();
+    expect(screen.getByRole('button', { name: /5.*Done/ })).toBeDisabled();
+
+    await user.click(screen.getByRole('button', { name: 'Next' }));
+    expect(screen.getByRole('button', { name: /2.*Checkpoints/ })).toBeEnabled();
+    expect(screen.getByRole('button', { name: /3.*Quiz bank/ })).toBeDisabled();
+    expect(screen.getByRole('button', { name: /4.*Review/ })).toBeDisabled();
+    expect(screen.getByRole('button', { name: /5.*Done/ })).toBeDisabled();
+  });
+
   it('seeks to a timestamp imported through the checkpoint dialog', async () => {
     const user = userEvent.setup();
     render(<NewNodePage />);
