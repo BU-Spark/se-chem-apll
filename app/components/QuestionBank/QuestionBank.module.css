@@ -806,6 +806,52 @@
   border-color: var(--apll-teal-ring);
 }
 
+.blockTagField {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.3rem;
+  max-width: 28rem;
+  font-size: 0.82rem;
+  font-weight: 500;
+  color: var(--apll-text);
+}
+
+.blockTagField input {
+  width: 100%;
+  padding: 0.45rem 0.65rem;
+  border: 1px solid var(--apll-line);
+  border-radius: 0.5rem;
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 400;
+}
+
+.blockTagField input:focus {
+  outline: none;
+  border-color: var(--apll-teal-ring);
+}
+
+.blockTagHint {
+  color: var(--apll-icon);
+  font-size: 0.75rem;
+  font-weight: 400;
+}
+
+.blockTagBadge {
+  display: inline-block;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  padding: 0.15rem 0.45rem;
+  border: 1px solid var(--apll-teal-soft);
+  border-radius: 999px;
+  background: var(--apll-teal-pale);
+  color: var(--apll-teal-ink);
+  font-size: 0.75rem;
+}
+
 /* ── Validation ── */
 .fieldError {
   margin: 0;
