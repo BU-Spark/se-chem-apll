@@ -7,6 +7,7 @@ import { randomUUID } from 'node:crypto';
 import { apiAccess, contentScope } from '@/lib/auth/api';
 import { prisma } from '@/lib/prisma';
 import { buildContentCopy, copyLessonInclude } from '@/lib/contentCopy';
+import { selectableQuizQuestionCount } from '@/app/utils/quizQuestionCount';
 
 const fail = (error: string, status = 422) => NextResponse.json({ error }, { status });
 const ids = (value: unknown): value is string[] =>
@@ -212,7 +213,7 @@ export async function POST(req: NextRequest) {
                     nodeId: copy.nodeIds.get(node.id)!,
                     sortOrder: offset + index,
                     passingPercent: settings?.passingPercent ?? 80,
-                    quizQuestionCount: settings?.quizQuestionCount ?? node.quizQuestions.length,
+                    quizQuestionCount: settings?.quizQuestionCount ?? selectableQuizQuestionCount(node.quizQuestions),
                     isRequired: settings?.isRequired ?? true,
                   };
                 }),
