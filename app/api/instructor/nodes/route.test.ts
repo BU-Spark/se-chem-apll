@@ -172,6 +172,7 @@ describe('POST /api/instructor/nodes', () => {
           {
             sortOrder: 0,
             prompt: 'Quiz Q',
+            blockTag: '  Acids  ',
             options: { type: 'multipleChoice', choices: ['A', 'B'] },
             correctIndices: [1],
           },
@@ -193,8 +194,9 @@ describe('POST /api/instructor/nodes', () => {
         },
       }),
     ]);
+    expect(mockCreate.mock.calls[0][0].data.checkpoints.create[0].questions.create[0]).not.toHaveProperty('blockTag');
     expect(mockCreate.mock.calls[0][0].data.quizQuestions.create).toEqual([
-      expect.objectContaining({ prompt: 'Quiz Q', correctIndices: [1] }),
+      expect.objectContaining({ prompt: 'Quiz Q', correctIndices: [1], blockTag: 'Acids' }),
     ]);
   });
 

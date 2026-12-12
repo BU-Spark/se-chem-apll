@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto';
 import type { Prisma, AttemptKind } from '@prisma/client';
 import { quizVariantOptions, renderQuestionVariant } from '@/app/utils/questionVariants';
+import { normalizeBlockTag } from '@/app/utils/quizQuestionCount';
 
 export const nodeContentInclude = {
   quizQuestions: {
@@ -38,7 +39,12 @@ export function nodeKey(node: WorkNode) {
         quizQuestionCount: node.quizQuestionCount,
         title: node.node.title,
         quiz: node.node.quizQuestions.map((q) => {
-          const { variants, ...question } = q;
+          const { blockTag, ...questionWithVariants } = q;
+          const { variants, ...questionWithoutBlockTag } = questionWithVariants;
+          const normalizedBlockTag = normalizeBlockTag(blockTag);
+          const question = normalizedBlockTag
+            ? { ...questionWithoutBlockTag, blockTag: normalizedBlockTag }
+            : questionWithoutBlockTag;
           if (variants?.length && quizVariantOptions(q)?.type === 'variantShortAnswer') {
             return {
               ...question,
@@ -95,7 +101,10 @@ export function nodeKey(node: WorkNode) {
                 : original;
             }
           }
-          return variants?.length ? q : question;
+          // Omit empty tags while retaining the original field order and variants
+          // so existing attempt hashes survive the block-tag migration.
+          if (!normalizedBlockTag) return variants?.length ? questionWithVariants : question;
+          return variants?.length ? { ...q, blockTag: normalizedBlockTag } : question;
         }),
         checkpoints: node.node.checkpoints,
       })
