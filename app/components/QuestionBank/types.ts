@@ -21,6 +21,7 @@ export type MultipleChoiceQuestion = {
   id: string;
   type: 'multipleChoice';
   prompt: string;
+  blockTag?: string | null;
   feedbackCorrect?: string | null;
   feedbackIncorrect?: string | null;
   choices: AuthoringChoice[];
@@ -35,6 +36,7 @@ export type ShortAnswerQuestion = {
   id: string;
   type: 'shortAnswer';
   prompt: string;
+  blockTag?: string | null;
   feedbackCorrect?: string | null;
   feedbackIncorrect?: string | null;
   /** Raw input strings are kept so partial values like "1e-" survive editing. */

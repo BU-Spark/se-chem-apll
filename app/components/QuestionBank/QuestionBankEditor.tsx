@@ -17,6 +17,7 @@ import {
 } from 'ag-grid-community';
 import { downloadCsvFile } from '@/app/utils/csv';
 import { questionsToCsv, sampleQuestionBankCsv } from '@/app/utils/questionBankCsv';
+import { cleanBlockTag, normalizeBlockTag, selectableQuizQuestionCount } from '@/app/utils/quizQuestionCount';
 import CommandPalette, { type CommandPaletteItem } from './CommandPalette';
 import CsvImportDialog from './CsvImportDialog';
 import MarkdownPreview from './MarkdownPreview';
@@ -56,6 +57,7 @@ type BrowserRow = {
   type: AuthoringQuestion['type'];
   prompt: string;
   answer: string;
+  blockTag: string | null;
   hasError: boolean;
   hasWarning: boolean;
 };
@@ -68,7 +70,7 @@ const OPEN_COMMANDS_COMMAND = commandById('open-commands');
 function matchesSearch(q: AuthoringQuestion, search: string): boolean {
   const needle = search.trim().toLowerCase();
   if (needle === '') return true;
-  if (q.prompt.toLowerCase().includes(needle)) return true;
+  if (q.prompt.toLowerCase().includes(needle) || q.blockTag?.toLowerCase().includes(needle)) return true;
   if (q.type === 'shortAnswer' && q.variants) {
     return q.variants.some(
       (row) =>
@@ -112,6 +114,11 @@ function PromptCell(params: ICellRendererParams<BrowserRow, string>) {
   );
 }
 
+function BlockTagCell(params: ICellRendererParams<BrowserRow, string | null>) {
+  const tag = cleanBlockTag(params.value);
+  return tag ? <span className={styles.blockTagBadge}>{tag}</span> : <span aria-label="Untagged">—</span>;
+}
+
 function isFormEditingTarget(target: EventTarget | null): boolean {
   if (!(target instanceof HTMLElement)) return false;
   if (target.isContentEditable || target.closest('[contenteditable="true"]')) return true;
@@ -135,6 +142,19 @@ export default function QuestionBankEditor({ questions, onChange, onSave, saving
   const [importOpen, setImportOpen] = useState(false);
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [statusMessage, setStatusMessage] = useState('');
+
+  const blockTags = useMemo(() => {
+    const seen = new Set<string>();
+    return questions.flatMap((question) => {
+      const tag = cleanBlockTag(question.blockTag);
+      const normalized = normalizeBlockTag(tag);
+      if (!tag || !normalized || seen.has(normalized)) return [];
+      seen.add(normalized);
+      return [tag];
+    });
+  }, [questions]);
+  const selectableCount = useMemo(() => selectableQuizQuestionCount(questions), [questions]);
+  const blockCount = blockTags.length;
 
   // Retains per-type data so switching types never destroys content.
   const typeStashRef = useRef(
@@ -170,6 +190,7 @@ export default function QuestionBankEditor({ questions, onChange, onSave, saving
           type: q.type,
           prompt: q.prompt,
           answer: summarizeAnswer(q),
+          blockTag: cleanBlockTag(q.blockTag),
           hasError: issues.some((issue) => issue.severity === 'error'),
           hasWarning: issues.some((issue) => issue.severity === 'warning'),
         };
@@ -311,6 +332,7 @@ export default function QuestionBankEditor({ questions, onChange, onSave, saving
           : { ...makeShortAnswerQuestion(editableQuestion.id), prompt: editableQuestion.prompt });
       updateActive({
         ...next,
+        blockTag: editableQuestion.blockTag,
         feedbackCorrect: editableQuestion.feedbackCorrect,
         feedbackIncorrect: editableQuestion.feedbackIncorrect,
       });
@@ -478,6 +500,13 @@ export default function QuestionBankEditor({ questions, onChange, onSave, saving
         cellRenderer: PromptCell,
       },
       { field: 'answer', headerName: 'Answer', width: 190, sortable: false },
+      {
+        field: 'blockTag',
+        headerName: 'Block',
+        width: 150,
+        sortable: false,
+        cellRenderer: BlockTagCell,
+      },
     ],
     []
   );
@@ -641,6 +670,7 @@ export default function QuestionBankEditor({ questions, onChange, onSave, saving
               key={editableQuestion.id}
               question={editableQuestion}
               issues={draftQuestion ? [] : (issuesByQuestion.get(editableQuestion.id) ?? [])}
+              blockTags={blockTags}
               isDraft={Boolean(draftQuestion)}
               onChange={updateActive}
               onChangeType={changeActiveType}
@@ -664,6 +694,7 @@ export default function QuestionBankEditor({ questions, onChange, onSave, saving
       <div className={styles.statusBar} data-testid="question-bank-status">
         <span>
           {questions.length} question{questions.length === 1 ? '' : 's'}
+          {blockCount > 0 ? ` · ${blockCount} block${blockCount === 1 ? '' : 's'} · ${selectableCount} selectable` : ''}
           {visibleQuestions.length !== questions.length ? ` · ${visibleQuestions.length} shown` : ''}
           {totalErrors > 0 ? ` · ${totalErrors} error${totalErrors === 1 ? '' : 's'}` : ''}
           {totalWarnings > 0 ? ` · ${totalWarnings} warning${totalWarnings === 1 ? '' : 's'}` : ''}

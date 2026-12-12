@@ -1,7 +1,7 @@
 'use client';
 
 import selectStyles from '@/app/components/Select/Select.module.css';
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import MarkdownField from './MarkdownField';
 import QuestionPreview from './QuestionPreview';
 import FeedbackPreview from './FeedbackPreview';
@@ -25,6 +25,7 @@ type Props = {
   isDraft?: boolean;
   /** Issues for this question only. */
   issues: QuestionIssue[];
+  blockTags?: string[];
   onChange: (next: AuthoringQuestion) => void;
   onChangeType: (nextType: AuthoringQuestion['type']) => void;
   onDuplicate: () => void;
@@ -251,6 +252,7 @@ export default function QuestionDetailEditor({
   question,
   isDraft = false,
   issues,
+  blockTags = [],
   onChange,
   onChangeType,
   onDuplicate,
@@ -260,6 +262,7 @@ export default function QuestionDetailEditor({
   canMoveDown,
 }: Props) {
   const [view, setView] = useState<'edit' | 'preview'>('edit');
+  const blockTagListId = useId();
   const errorCount = issues.filter((issue) => issue.severity === 'error').length;
   const warningCount = issues.length - errorCount;
 
@@ -333,6 +336,26 @@ export default function QuestionDetailEditor({
             rows={3}
             error={issuesForField(issues, 'prompt')}
           />
+
+          <label className={styles.blockTagField}>
+            Block tag (optional)
+            <input
+              type="text"
+              value={question.blockTag ?? ''}
+              onChange={(event) => onChange({ ...question, blockTag: event.target.value })}
+              placeholder="e.g. stoichiometry"
+              aria-label="Block tag (optional)"
+              list={blockTagListId}
+            />
+            <datalist id={blockTagListId}>
+              {blockTags.map((tag) => (
+                <option key={tag} value={tag} />
+              ))}
+            </datalist>
+            <span className={styles.blockTagHint}>
+              Questions with the same tag are alternatives; at most one appears in each knowledge check.
+            </span>
+          </label>
 
           <MarkdownField
             label="Feedback for correct answer (optional)"

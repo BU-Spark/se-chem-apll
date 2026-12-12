@@ -1,6 +1,7 @@
 import ContentDestination from '@/app/workspaces/ContentDestination';
 import { prisma } from '@/lib/prisma';
 import LessonCreateForm from './LessonCreateForm';
+import { selectableQuizQuestionCount } from '@/app/utils/quizQuestionCount';
 import { requireInstructor, contentScope } from '@/lib/auth/server';
 
 export const dynamic = 'force-dynamic';
@@ -19,6 +20,7 @@ export default async function NewLessonPage() {
     },
     include: {
       _count: { select: { quizQuestions: true, checkpoints: true } },
+      quizQuestions: { select: { blockTag: true } },
     },
     orderBy: { title: 'asc' },
   });
@@ -28,6 +30,7 @@ export default async function NewLessonPage() {
     title: n.title,
     summary: n.summary,
     quizBankCount: n._count.quizQuestions,
+    quizSelectableCount: selectableQuizQuestionCount(n.quizQuestions),
     checkpointCount: n._count.checkpoints,
   }));
 

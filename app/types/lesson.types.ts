@@ -5,6 +5,8 @@ export interface PaletteNode {
   title: string;
   summary: string | null;
   quizBankCount: number;
+  /** Raw bank size is used as a fallback for older callers and fixtures. */
+  quizSelectableCount?: number;
   checkpointCount: number;
 }
 // node in the lesson
@@ -16,4 +18,5 @@ export interface LessonNodeEntry {
   quizQuestionCount: string;
   isRequired: boolean;
   quizBankCount: number;
+  quizSelectableCount?: number;
 }
