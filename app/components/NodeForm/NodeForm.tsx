@@ -194,6 +194,7 @@ export default function NodeForm({ mode, nodeId, initial, workspaceId, returnTo 
   const objectiveValues = learningObjectives.map((objective) => objective.value.trim()).filter(Boolean);
   const currentStepIndex = stepIndex(step);
   const maxReachedIndex = stepIndex(maxReachedStep);
+  const canNavigateFreely = Boolean(savedNodeId);
 
   function goToStep(next: WizardStep) {
     setStep(next);
@@ -399,9 +400,11 @@ export default function NodeForm({ mode, nodeId, initial, workspaceId, returnTo 
       return;
     }
     let stepError: string | null = null;
-    if (step === 'basics') stepError = null;
-    if (step === 'checkpoints') stepError = validateCheckpointsStep();
-    if (step === 'quiz') stepError = validateQuizStep();
+    if (!canNavigateFreely) {
+      if (step === 'basics') stepError = null;
+      if (step === 'checkpoints') stepError = validateCheckpointsStep();
+      if (step === 'quiz') stepError = validateQuizStep();
+    }
 
     if (stepError) {
       setError(stepError);
@@ -441,12 +444,12 @@ export default function NodeForm({ mode, nodeId, initial, workspaceId, returnTo 
       return;
     }
     const targetIdx = stepIndex(target);
-    if (targetIdx > maxReachedIndex) return;
     if (targetIdx === currentStepIndex) return;
-    if (targetIdx < currentStepIndex) {
+    if (canNavigateFreely || targetIdx < currentStepIndex) {
       goToStep(target);
       return;
     }
+    if (targetIdx > maxReachedIndex) return;
     // Only allow forward within already-visited steps after re-validating current
     let stepError: string | null = null;
     if (step === 'basics') stepError = null;
@@ -709,7 +712,7 @@ export default function NodeForm({ mode, nodeId, initial, workspaceId, returnTo 
         {STEPS.map((s, idx) => {
           const isActive = s.id === step;
           const reachable =
-            s.id === 'done' ? step === 'done' : step === 'done' ? idx <= stepIndex('review') : idx <= maxReachedIndex;
+            s.id === 'done' ? step === 'done' : canNavigateFreely || step === 'done' || idx <= maxReachedIndex;
           return (
             <button
               key={s.id}
