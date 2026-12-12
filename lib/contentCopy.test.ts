@@ -52,7 +52,7 @@ it('rejects corrupt roadmap references before any writes can be constructed', ()
   ).toThrow('invalid edge');
 });
 
-it('preserves question feedback when copying nodes', () => {
+it('preserves question feedback and block tags when copying nodes', () => {
   const feedback = { feedbackCorrect: 'Good work', feedbackIncorrect: 'Try again' };
   const source = {
     ...copyNodeFixture,
@@ -60,11 +60,11 @@ it('preserves question feedback when copying nodes', () => {
       ...c,
       questions: c.questions.map((q) => ({ ...q, ...feedback })),
     })),
-    quizQuestions: copyNodeFixture.quizQuestions.map((q) => ({ ...q, ...feedback })),
+    quizQuestions: copyNodeFixture.quizQuestions.map((q) => ({ ...q, ...feedback, blockTag: 'Acids' })),
   };
   const copy = buildContentCopy([], [source], 'owner');
   expect(copy.nodeData[0]).toMatchObject({
     checkpoints: { create: [{ questions: { create: [feedback] } }] },
-    quizQuestions: { create: [feedback] },
+    quizQuestions: { create: [{ ...feedback, blockTag: 'Acids' }] },
   });
 });

@@ -4,6 +4,7 @@ import { prisma } from '@/lib/prisma';
 import { notFound } from 'next/navigation';
 import { requireInstructor } from '@/lib/auth/server';
 import LessonEditForm from './LessonEditForm';
+import { selectableQuizQuestionCount } from '@/app/utils/quizQuestionCount';
 
 export const dynamic = 'force-dynamic';
 
@@ -40,6 +41,7 @@ export default async function EditLessonPage({ params }: Props) {
       },
       include: {
         _count: { select: { quizQuestions: true, checkpoints: true } },
+        quizQuestions: { select: { blockTag: true } },
       },
       orderBy: { title: 'asc' },
     }),
@@ -55,6 +57,7 @@ export default async function EditLessonPage({ params }: Props) {
     title: n.title,
     summary: n.summary,
     quizBankCount: n._count.quizQuestions,
+    quizSelectableCount: selectableQuizQuestionCount(n.quizQuestions),
     checkpointCount: n._count.checkpoints,
   }));
 

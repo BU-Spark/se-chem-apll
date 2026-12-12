@@ -6,6 +6,7 @@ import styles from './LessonRoadmapBuilder.module.css';
 interface Props {
   title: string;
   quizBankCount: number;
+  quizSelectableCount?: number;
   initialPassingPercent: string;
   initialQuizQuestionCount: string;
   initialIsRequired: boolean;
@@ -16,6 +17,7 @@ interface Props {
 export default function NodeEditPopup({
   title,
   quizBankCount,
+  quizSelectableCount,
   initialPassingPercent,
   initialQuizQuestionCount,
   initialIsRequired,
@@ -26,6 +28,7 @@ export default function NodeEditPopup({
   const [quizQuestionCount, setQuizQuestionCount] = useState(initialQuizQuestionCount);
   const [isRequired, setIsRequired] = useState(initialIsRequired);
   const [formError, setFormError] = useState<string | null>(null);
+  const selectableCount = quizSelectableCount ?? quizBankCount;
 
   useEffect(() => {
     function onKeyDown(e: KeyboardEvent) {
@@ -65,8 +68,8 @@ export default function NodeEditPopup({
 
   const requestedCount = Number(quizQuestionCount);
   const hasRequestedCount = quizQuestionCount !== '' && Number.isInteger(requestedCount);
-  const showEqualMessage = quizBankCount > 0 && hasRequestedCount && requestedCount === quizBankCount;
-  const showGreaterMessage = quizBankCount > 0 && hasRequestedCount && requestedCount > quizBankCount;
+  const showEqualMessage = selectableCount > 0 && hasRequestedCount && requestedCount === selectableCount;
+  const showGreaterMessage = selectableCount > 0 && hasRequestedCount && requestedCount > selectableCount;
 
   return (
     <div className={styles.popupBackdrop} onClick={onClose}>
@@ -124,11 +127,17 @@ export default function NodeEditPopup({
           </label>
 
           {showEqualMessage && (
-            <p className={styles.popupHint}>Quiz will show all {requestedCount} bank questions — no variability.</p>
+            <p className={styles.popupHint}>
+              {selectableCount < quizBankCount
+                ? 'Quiz will include every block and untagged question; tagged blocks still vary.'
+                : `Quiz will show all ${requestedCount} bank questions — no variability.`}
+            </p>
           )}
           {showGreaterMessage && (
             <p className={styles.popupHintWarning}>
-              Requested {requestedCount} but bank only has {quizBankCount}; only {quizBankCount} will be shown.
+              Requested {requestedCount} but only {selectableCount} can be selected
+              {selectableCount < quizBankCount ? ' after grouping question blocks' : ''}; only {selectableCount} will be
+              shown.
             </p>
           )}
 

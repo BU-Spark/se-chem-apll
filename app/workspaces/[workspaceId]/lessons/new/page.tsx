@@ -5,13 +5,17 @@ import { requireWorkspace } from '@/lib/workspaces/access';
 import { workspacePageAccess } from '@/lib/workspaces/pages';
 import { workspaceNodeScope } from '@/lib/workspaces/permissions';
 import LessonCreateForm from '@/app/instructor/lessons/new/LessonCreateForm';
+import { selectableQuizQuestionCount } from '@/app/utils/quizQuestionCount';
 export default async function NewWorkspaceLesson({ params }: { params: Promise<{ workspaceId: string }> }) {
   const user = await requireAppUser();
   const { workspaceId } = await params;
   const workspace = await workspacePageAccess(() => requireWorkspace(user, workspaceId, 'content.create'));
   const nodes = await prisma.node.findMany({
     where: { isDraft: false, ...workspaceNodeScope(workspaceId) },
-    include: { _count: { select: { quizQuestions: true, checkpoints: true } } },
+    include: {
+      _count: { select: { quizQuestions: true, checkpoints: true } },
+      quizQuestions: { select: { blockTag: true } },
+    },
     orderBy: { title: 'asc' },
   });
   return (
@@ -27,6 +31,7 @@ export default async function NewWorkspaceLesson({ params }: { params: Promise<{
           title: n.title,
           summary: n.summary,
           quizBankCount: n._count.quizQuestions,
+          quizSelectableCount: selectableQuizQuestionCount(n.quizQuestions),
           checkpointCount: n._count.checkpoints,
         }))}
       />

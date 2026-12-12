@@ -1,6 +1,7 @@
 import Papa from 'papaparse';
 import { makeChoice, type AuthoringQuestion } from '@/app/components/QuestionBank/types';
 import { questionVariables } from './questionVariants';
+import { cleanBlockTag, normalizeBlockTag } from './quizQuestionCount';
 import { generateClientId } from '@/lib/generateClientId';
 
 /**
@@ -33,7 +34,7 @@ export const REQUIRED_QUESTION_CSV_HEADERS = [
 
 export const QUESTION_CSV_HEADERS = [...REQUIRED_QUESTION_CSV_HEADERS, ...OPTIONAL_FEEDBACK_CSV_HEADERS] as const;
 
-export const QUIZ_CSV_HEADERS = ['question_key', 'variant_key', ...QUESTION_CSV_HEADERS] as const;
+export const QUIZ_CSV_HEADERS = ['question_key', 'variant_key', 'block_tag', ...QUESTION_CSV_HEADERS] as const;
 
 const SAMPLE_VARIABLES = ['compound', 'mass', 'category', 'example'];
 export const SAMPLE_QUESTION_BANK_HEADERS = [...QUIZ_CSV_HEADERS, ...SAMPLE_VARIABLES.map((name) => `var:${name}`)];
@@ -43,6 +44,7 @@ const sampleRow = (cells: Record<string, string>): string[] =>
 export const SAMPLE_QUESTION_BANK_CSV_ROWS: string[][] = [
   sampleRow({
     question_key: 'arithmetic',
+    block_tag: 'number-basics',
     type: 'multipleChoice',
     prompt: 'What is 2 + 2?',
     choice_1: '3',
@@ -55,6 +57,7 @@ export const SAMPLE_QUESTION_BANK_CSV_ROWS: string[][] = [
   }),
   sampleRow({
     question_key: 'primes',
+    block_tag: 'number-basics',
     type: 'multipleChoice',
     prompt: 'Which are prime numbers?',
     choice_1: '2',
@@ -81,6 +84,7 @@ export const SAMPLE_QUESTION_BANK_CSV_ROWS: string[][] = [
   sampleRow({
     question_key: 'moles',
     variant_key: 'water',
+    block_tag: 'moles',
     type: 'shortAnswer',
     prompt: 'How many moles of {{compound}} are present in {{mass}}? Use rounded molar masses.',
     answer_mode: 'exact',
@@ -91,6 +95,7 @@ export const SAMPLE_QUESTION_BANK_CSV_ROWS: string[][] = [
   sampleRow({
     question_key: 'moles',
     variant_key: 'methane',
+    block_tag: 'moles',
     type: 'shortAnswer',
     prompt: 'How many moles of {{compound}} are present in {{mass}}? Use rounded molar masses.',
     answer_mode: 'range',
@@ -102,6 +107,7 @@ export const SAMPLE_QUESTION_BANK_CSV_ROWS: string[][] = [
   sampleRow({
     question_key: 'elements',
     variant_key: 'metals',
+    block_tag: 'elements',
     type: 'multipleChoice',
     prompt: 'Which of these are {{category}}? Select every correct answer.',
     choice_1: '{{example}}',
@@ -114,6 +120,7 @@ export const SAMPLE_QUESTION_BANK_CSV_ROWS: string[][] = [
   sampleRow({
     question_key: 'elements',
     variant_key: 'diatomic',
+    block_tag: 'elements',
     type: 'multipleChoice',
     prompt: 'Which of these are {{category}}? Select every correct answer.',
     choice_1: '{{example}}',
@@ -209,6 +216,7 @@ export function questionsToCsv(questions: AuthoringQuestion[]): string {
       rows.push([
         `q${questionIndex + 1}`,
         variantKey,
+        guardTextCell(cleanBlockTag(question.blockTag) ?? ''),
         ...questionToCsvCells(question),
         ...variables.map((name) => guardTextCell(Object.hasOwn(values, name) ? values[name] : '')),
       ]);
@@ -317,6 +325,7 @@ export function rowToQuestion(
   const type = cellAt(row, map, 'type').trim().toLowerCase();
   // Prompt/choice content keeps its whitespace; only validation trims.
   const prompt = unguardTextCell(cellAt(row, map, 'prompt'));
+  const blockTag = cleanBlockTag(unguardTextCell(cellAt(row, map, 'block_tag')));
   const feedback = {
     feedbackCorrect: unguardTextCell(cellAt(row, map, 'feedback_correct')),
     feedbackIncorrect: unguardTextCell(cellAt(row, map, 'feedback_incorrect')),
@@ -363,6 +372,7 @@ export function rowToQuestion(
       id: generateClientId('question'),
       type: 'multipleChoice',
       prompt,
+      blockTag,
       choices: contents.map((content, idx) => makeChoice(content, correct.has(idx))),
     };
   }
@@ -382,6 +392,7 @@ export function rowToQuestion(
       id: generateClientId('question'),
       type: 'shortAnswer',
       prompt,
+      blockTag,
       answer: { mode: 'exact', expected },
     };
   }
@@ -399,6 +410,7 @@ export function rowToQuestion(
     id: generateClientId('question'),
     type: 'shortAnswer',
     prompt,
+    blockTag,
     answer: { mode: 'range', minimum, maximum },
   };
 }
@@ -477,6 +489,9 @@ export function rowsToQuestions(rows: string[][], maxRows = 5000): CsvImportResu
         (first.feedbackCorrect !== question.feedbackCorrect || first.feedbackIncorrect !== question.feedbackIncorrect)
       ) {
         fail('All variants must have the same feedback for correct and incorrect answers.');
+      }
+      if (first && normalizeBlockTag(first.blockTag) !== normalizeBlockTag(question.blockTag)) {
+        fail('All variants must have the same block tag.');
       }
       const required = questionVariables(
         [question.prompt, ...(question.type === 'multipleChoice' ? question.choices.map((c) => c.content) : [])].join(

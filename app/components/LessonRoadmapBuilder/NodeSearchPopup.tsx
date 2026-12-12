@@ -24,6 +24,7 @@ export default function NodeSearchPopup({ nodes, onSelect, onClose }: Props) {
   const [quizQuestionCount, setQuizQuestionCount] = useState('0');
   const [isRequired, setIsRequired] = useState(true);
   const [formError, setFormError] = useState<string | null>(null);
+  const selectedSelectableCount = selected ? (selected.quizSelectableCount ?? selected.quizBankCount) : 0;
 
   useEffect(() => {
     function onKeyDown(e: KeyboardEvent) {
@@ -48,7 +49,8 @@ export default function NodeSearchPopup({ nodes, onSelect, onClose }: Props) {
   function handlePickNode(node: PaletteNode) {
     setSelected(node);
     setPassingPercent('');
-    setQuizQuestionCount(node.quizBankCount > 0 ? String(node.quizBankCount) : '0');
+    const selectableCount = node.quizSelectableCount ?? node.quizBankCount;
+    setQuizQuestionCount(selectableCount > 0 ? String(selectableCount) : '0');
     setIsRequired(true);
     setFormError(null);
   }
@@ -91,9 +93,9 @@ export default function NodeSearchPopup({ nodes, onSelect, onClose }: Props) {
   const requestedCount = Number(quizQuestionCount);
   const hasRequestedCount = quizQuestionCount !== '' && Number.isInteger(requestedCount);
   const showEqualMessage =
-    selected != null && selected.quizBankCount > 0 && hasRequestedCount && requestedCount === selected.quizBankCount;
+    selected != null && selectedSelectableCount > 0 && hasRequestedCount && requestedCount === selectedSelectableCount;
   const showGreaterMessage =
-    selected != null && selected.quizBankCount > 0 && hasRequestedCount && requestedCount > selected.quizBankCount;
+    selected != null && selectedSelectableCount > 0 && hasRequestedCount && requestedCount > selectedSelectableCount;
 
   return (
     <div className={styles.popupBackdrop} onClick={onClose}>
@@ -179,12 +181,17 @@ export default function NodeSearchPopup({ nodes, onSelect, onClose }: Props) {
             </label>
 
             {showEqualMessage && (
-              <p className={styles.popupHint}>Quiz will show all {requestedCount} bank questions — no variability.</p>
+              <p className={styles.popupHint}>
+                {selected.quizSelectableCount !== undefined && selectedSelectableCount < selected.quizBankCount
+                  ? 'Quiz will include every block and untagged question; tagged blocks still vary.'
+                  : `Quiz will show all ${requestedCount} bank questions — no variability.`}
+              </p>
             )}
             {showGreaterMessage && (
               <p className={styles.popupHintWarning}>
-                Requested {requestedCount} but bank only has {selected.quizBankCount}; only {selected.quizBankCount}
-                will be shown.
+                Requested {requestedCount} but only {selectedSelectableCount} can be selected
+                {selectedSelectableCount < selected.quizBankCount ? ' after grouping question blocks' : ''}; only{' '}
+                {selectedSelectableCount} will be shown.
               </p>
             )}
 

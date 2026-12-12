@@ -51,8 +51,10 @@ export default function LessonEditForm({
   // Initialize lesson nodes from existing data
   const [lessonNodes, setLessonNodes] = useState<LessonNodeEntry[]>(() => {
     const quizBankMap = new Map(availableNodes.map((n) => [n.id, n.quizBankCount]));
+    const quizSelectableMap = new Map(availableNodes.map((n) => [n.id, n.quizSelectableCount]));
     return lesson.lessonNodes.map((ln) => {
       const bank = quizBankMap.get(ln.nodeId) ?? 0;
+      const selectable = quizSelectableMap.get(ln.nodeId) ?? bank;
       const savedCount = (ln as LessonNode & { quizQuestionCount?: number }).quizQuestionCount;
 
       return {
@@ -60,9 +62,10 @@ export default function LessonEditForm({
         nodeId: ln.nodeId,
         title: ln.node.title,
         passingPercent: ln.passingPercent.toString(),
-        quizQuestionCount: savedCount !== undefined ? String(savedCount) : bank > 0 ? String(bank) : '0',
+        quizQuestionCount: savedCount !== undefined ? String(savedCount) : selectable > 0 ? String(selectable) : '0',
         isRequired: ln.isRequired,
         quizBankCount: bank,
+        quizSelectableCount: selectable,
       };
     });
   });

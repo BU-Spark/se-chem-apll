@@ -58,6 +58,14 @@ describe('dbQuestionToAuthoring', () => {
 });
 
 describe('authoringQuestionToPayload', () => {
+  it('preserves optional block tags through the API and database adapters', () => {
+    const original = { ...makeMultipleChoiceQuestion('q1'), blockTag: 'Acids' };
+    const payload = authoringQuestionToPayload(original, 0);
+    expect(payload.blockTag).toBe('Acids');
+    expect(dbQuestionToAuthoring({ ...payload, id: 'q1', correctIndices: [] }).blockTag).toBe('Acids');
+    expect(authoringQuestionToPayload(makeMultipleChoiceQuestion('q2'), 0)).not.toHaveProperty('blockTag');
+  });
+
   it('serializes multiple choice to legacy options JSON and correctIndices', () => {
     const q = {
       ...makeMultipleChoiceQuestion('q1'),

@@ -34,7 +34,7 @@ function saExact(overrides: Partial<Extract<AuthoringQuestion, { type: 'shortAns
 }
 
 function csvWithRows(rows: string[][]): string {
-  return Papa.unparse([[...QUIZ_CSV_HEADERS], ...rows.map((row, i) => [`q${i + 1}`, '', ...row, '', ''])], {
+  return Papa.unparse([[...QUIZ_CSV_HEADERS], ...rows.map((row, i) => [`q${i + 1}`, '', '', ...row, '', ''])], {
     newline: '\n',
   });
 }
@@ -111,9 +111,28 @@ describe('questionsToCsv / csvToQuestions round trip', () => {
     expect(sa2).toMatchObject({ type: 'shortAnswer', answer: { mode: 'range', minimum: '1', maximum: '3' } });
   });
 
+  it('round-trips block tags, trims whitespace, and preserves untagged questions', () => {
+    const questions = [mcQuestion({ blockTag: '  Acids  ' }), saExact({ blockTag: null })];
+    const csv = questionsToCsv(questions);
+    const result = csvToQuestions(csv);
+    expect(result.errors).toEqual([]);
+    expect(result.questions.map((question) => question.blockTag)).toEqual(['Acids', null]);
+    expect(questionsToCsv(result.questions)).toBe(csv);
+  });
+
+  it('imports existing CSV files without a block_tag column as untagged questions', () => {
+    const rows = Papa.parse<string[]>(sampleQuestionBankCsv()).data;
+    const blockTagIndex = rows[0].indexOf('block_tag');
+    rows.forEach((row) => row.splice(blockTagIndex, 1));
+    const result = csvToQuestions(Papa.unparse(rows));
+    expect(result.errors).toEqual([]);
+    expect(result.questions).toHaveLength(6);
+    expect(result.questions.every((question) => question.blockTag === null)).toBe(true);
+  });
+
   it('exports 1-based correct indices', () => {
     const csv = questionsToCsv([mcQuestion()]);
-    expect(csv).toContain('\nq1,,multipleChoice,Pick one,A,B,C,,,,,,2,,,,');
+    expect(csv).toContain('\nq1,,,multipleChoice,Pick one,A,B,C,,,,,,2,,,,');
   });
 
   it('does not silently omit a question with an empty variant list', () => {
@@ -176,7 +195,7 @@ describe('csvToQuestions diagnostics', () => {
 
   it('reports duplicate headers', () => {
     const header = [...QUIZ_CSV_HEADERS];
-    header[5] = 'choice_1';
+    header[QUIZ_CSV_HEADERS.indexOf('choice_2')] = 'choice_1';
     const result = csvToQuestions(Papa.unparse([header], { newline: '\n' }));
     expect(result.errors.some((e) => /Duplicate column "choice_1"/.test(e.message))).toBe(true);
   });
@@ -299,6 +318,14 @@ describe('variant CSV contract', () => {
     expect(mc.choices).toEqual([]);
     expect(mc.variants!.map((v) => v.answer.choices!.length)).toEqual([3, 4]);
     expect(mc.variants!.map((v) => v.answer.correctChoiceIds.length)).toEqual([1, 2]);
+  });
+
+  it('requires every variant row to use the same block tag', () => {
+    const result = csvToQuestions(
+      structuredCsv([numericRow, { ...numericRow, variant_key: 'two', block_tag: 'different' }], ['Compound', 'mass'])
+    );
+    expect(result.questions).toEqual([]);
+    expect(result.errors[0].message).toMatch(/same block tag/);
   });
 
   it('allows MCQ variants without any template variables', () => {

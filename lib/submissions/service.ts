@@ -13,6 +13,7 @@ import { countFinishedNodes, toOutcomeNode } from '@/lib/nodeOutcomes';
 import { isLessonHidden, submissionStatus } from '@/app/utils/lessonSubmissionPolicy';
 import { getMultipleChoiceChoices } from '@/app/utils/multipleChoice';
 import { quizVariantOptions, resolveQuizVariant, validateQuizVariants } from '@/app/utils/questionVariants';
+import { pickRandomQuizQuestions } from '@/app/utils/quizQuestionCount';
 import { gradeAnswer, lessonGrade, type AnswerInput, type QuestionSnapshot } from './grading';
 import { bestSubmissionOrder } from './bestSubmission';
 export class SubmissionError extends Error {
@@ -201,12 +202,7 @@ export async function startAttempt(
     if (kind === 'QUIZ') {
       if (node.quizQuestionCount < 1)
         throw new SubmissionError('Quiz sample size must be positive. Contact your instructor.', 409);
-      questions = [...questions];
-      for (let i = questions.length - 1; i > 0; i--) {
-        const j = randomInt(i + 1);
-        [questions[i], questions[j]] = [questions[j], questions[i]];
-      }
-      questions = questions.slice(0, node.quizQuestionCount);
+      questions = pickRandomQuizQuestions(node.node.quizQuestions, node.quizQuestionCount, randomInt);
     }
     const snapshot: AttemptSnapshot = {
       nodeTitle: node.node.title,

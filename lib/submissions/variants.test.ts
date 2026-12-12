@@ -2,6 +2,7 @@
 import type { AttemptKind, Prisma } from '@prisma/client';
 import { assignmentView, finishAttempt, startAttempt } from './service';
 import type { AttemptSnapshot } from './service';
+import { createHash } from 'node:crypto';
 
 const mockRandomInt = jest.fn();
 jest.mock('node:crypto', () => ({
@@ -40,6 +41,7 @@ function assignment() {
               {
                 id: 'question',
                 prompt: 'Moles of {{compound}} in {{mass}} g?',
+                blockTag: null as string | null,
                 correctIndices: [],
                 options: {
                   type: 'variantShortAnswer',
@@ -153,6 +155,78 @@ it('selects one complete variant, resumes it across new requests, and restores i
   expect(mockRandomInt).toHaveBeenCalledTimes(1);
   expect(mockTx.nodeAttempt.create).toHaveBeenCalledTimes(1);
   expect(JSON.stringify(reloaded)).not.toMatch(/expectedAnswer|variantValues|variantId|NaCl/);
+});
+
+it('selects at most one randomized question per block and keeps untagged questions independent', async () => {
+  const node = mockAssignment.lesson.lessonNodes[0];
+  const template = node.node.quizQuestions[0];
+  node.node.quizQuestions = [
+    { ...template, id: 'acid-a', blockTag: 'Acids' },
+    { ...template, id: 'acid-b', blockTag: ' acids ' },
+    { ...template, id: 'untagged', blockTag: null },
+  ];
+  node.quizQuestionCount = 10;
+  mockRandomInt.mockReturnValue(1);
+
+  const attempt = await startAttempt('student', 'assignment', 'lesson-node', 'QUIZ', 'blocks-key');
+
+  // The cap is two selectable questions, not the requested ten or raw bank size.
+  expect(attempt.questions.map((question) => question.id)).toEqual(['acid-b', 'untagged']);
+  expect(mockRandomInt).toHaveBeenCalledWith(2);
+  expect(JSON.stringify(attempt)).not.toContain('blockTag');
+});
+
+it('resumes and finishes an existing MCQ variant attempt after migrating blockTag to null', async () => {
+  const node = mockAssignment.lesson.lessonNodes[0];
+  const question = {
+    id: 'question',
+    prompt: 'Choose an acid.',
+    correctIndices: [],
+    options: { type: 'variantMultipleChoice', version: 2 },
+    variants: [
+      {
+        id: 'variant',
+        sortOrder: 0,
+        values: {},
+        answer: {
+          type: 'multipleChoice',
+          choices: [
+            { id: 'a', content: 'HCl' },
+            { id: 'b', content: 'NaCl' },
+          ],
+          correctChoiceIds: ['a'],
+        },
+      },
+    ],
+  };
+  node.node.quizQuestions = [question] as unknown as typeof node.node.quizQuestions;
+  mockRandomInt.mockReturnValue(0);
+  const before = await startAttempt('student', 'assignment', node.id, 'QUIZ', 'before-migration');
+  const preBlockKey = createHash('sha256')
+    .update(
+      JSON.stringify({
+        id: node.id,
+        passingPercent: node.passingPercent,
+        quizQuestionCount: node.quizQuestionCount,
+        title: node.node.title,
+        quiz: [question],
+        checkpoints: node.node.checkpoints,
+      })
+    )
+    .digest('hex');
+  expect(mockAttempts[0].contentKey).toBe(preBlockKey);
+  const savedSnapshot = structuredClone(mockAttempts[0].snapshot);
+
+  node.node.quizQuestions[0].blockTag = null;
+
+  expect((await assignmentView('student', 'assignment', before.id)).activeAttempt).toEqual(before);
+  expect(await startAttempt('student', 'assignment', node.id, 'QUIZ', 'after-migration', before.id)).toEqual(before);
+  expect(
+    (await finishAttempt('student', 'assignment', before.id, [{ questionId: question.id, selectedIndices: [0] }])).score
+  ).toBe(100);
+  expect(mockTx.nodeAttempt.create).toHaveBeenCalledTimes(1);
+  expect(mockRandomInt).toHaveBeenCalledTimes(1);
+  expect(mockAttempts[0].snapshot).toEqual(savedSnapshot);
 });
 
 it('grades the saved variant and draws again only after the previous attempt is completed', async () => {
