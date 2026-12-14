@@ -1,16 +1,15 @@
-import ContentDestination from '@/app/workspaces/ContentDestination';
+import { creationPicker, type CreationQuery } from '@/app/workspaces/creationPicker';
 import { prisma } from '@/lib/prisma';
 import LessonCreateForm from './LessonCreateForm';
+import { selectableQuizQuestionCount } from '@/app/utils/quizQuestionCount';
 import { requireInstructor, contentScope } from '@/lib/auth/server';
 
 export const dynamic = 'force-dynamic';
 
-export default async function NewLessonPage() {
+export default async function NewLessonPage(query: CreationQuery) {
   const user = await requireInstructor();
-  const workspaces = await prisma.workspace.findMany({
-    where: { members: { some: { userId: user.id, role: { in: ['OWNER', 'ADMIN', 'EDITOR'] } } } },
-    select: { id: true, name: true },
-  });
+  const picker = await creationPicker(user, 'lessons', query);
+  if (picker) return picker;
   const nodes = await prisma.node.findMany({
     where: {
       isDraft: false,
@@ -19,6 +18,7 @@ export default async function NewLessonPage() {
     },
     include: {
       _count: { select: { quizQuestions: true, checkpoints: true } },
+      quizQuestions: { select: { blockTag: true } },
     },
     orderBy: { title: 'asc' },
   });
@@ -28,12 +28,15 @@ export default async function NewLessonPage() {
     title: n.title,
     summary: n.summary,
     quizBankCount: n._count.quizQuestions,
+    quizSelectableCount: selectableQuizQuestionCount(n.quizQuestions),
     checkpointCount: n._count.checkpoints,
   }));
 
   return (
     <>
-      <ContentDestination kind="lessons" workspaces={workspaces} />
+      <p>
+        Creating in <strong>Personal</strong>
+      </p>
       <LessonCreateForm availableNodes={paletteNodes} />
     </>
   );

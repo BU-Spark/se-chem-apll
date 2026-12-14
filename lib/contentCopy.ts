@@ -67,6 +67,7 @@ export function buildContentCopy(lessons: CopyLesson[], nodes: CopyNode[], owner
           prompt: question.prompt,
           feedbackCorrect: question.feedbackCorrect,
           feedbackIncorrect: question.feedbackIncorrect,
+          blockTag: question.blockTag,
           options: json(question.options),
           correctIndices: question.correctIndices,
           variants: {

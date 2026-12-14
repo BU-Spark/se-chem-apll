@@ -130,6 +130,42 @@ describe('NodeEditForm', () => {
     jest.restoreAllMocks();
   });
 
+  it('allows existing nodes to jump between steps without losing unsaved edits', async () => {
+    const user = userEvent.setup();
+    render(<NodeEditForm node={node} />);
+
+    expect(screen.getByRole('button', { name: /2.*Checkpoints/ })).toBeEnabled();
+    expect(screen.getByRole('button', { name: /3.*Quiz bank/ })).toBeEnabled();
+    expect(screen.getByRole('button', { name: /4.*Review/ })).toBeEnabled();
+    expect(screen.getByRole('button', { name: /5.*Done/ })).toBeDisabled();
+
+    await user.type(screen.getByLabelText(/Title/), ' revised');
+    await user.click(screen.getByRole('button', { name: /4.*Review/ }));
+    expect(screen.getByRole('heading', { name: 'Preview & submit' })).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: /3.*Quiz bank/ }));
+    expect(screen.getByRole('heading', { name: /Quiz question bank/ })).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: /2.*Checkpoints/ }));
+    expect(screen.getByRole('heading', { name: 'Checkpoints (QEV)' })).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: /1.*Basics/ }));
+    expect(screen.getByLabelText(/Title/)).toHaveValue('Existing node revised');
+  });
+
+  it('allows navigation past invalid steps but still validates when publishing', async () => {
+    const user = userEvent.setup();
+    render(<NodeEditForm node={{ ...node, isDraft: true, quizQuestions: [] }} />);
+
+    await user.click(screen.getByRole('button', { name: /4.*Review/ }));
+    expect(screen.getByRole('heading', { name: 'Preview & submit' })).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Publish node' }));
+    expect(global.fetch).not.toHaveBeenCalled();
+    expect(screen.getByText('Add at least one quiz bank question.')).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: /3.*Quiz bank/ }));
+    await user.click(screen.getByRole('button', { name: 'Next' }));
+    expect(screen.getByRole('heading', { name: 'Preview & submit' })).toBeInTheDocument();
+  });
+
   it('keeps timestamp editing available without a completion banner and reveals actions on expansion', async () => {
     const user = userEvent.setup();
     render(

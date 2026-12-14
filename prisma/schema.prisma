@@ -314,6 +314,7 @@ model QuizQuestion {
   prompt            String
   feedbackCorrect   String?
   feedbackIncorrect String?
+  blockTag          String?
   options           Json
   correctIndices    Int[]    @default([])
   createdAt         DateTime @default(now())

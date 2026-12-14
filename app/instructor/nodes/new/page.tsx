@@ -1,16 +1,15 @@
+import { creationPicker, type CreationQuery } from '@/app/workspaces/creationPicker';
 import NodeForm from '@/app/components/NodeForm/NodeForm';
 import { requireInstructor } from '@/lib/auth/server';
-import { prisma } from '@/lib/prisma';
-import ContentDestination from '@/app/workspaces/ContentDestination';
-export default async function NewNodePage() {
+export default async function NewNodePage(query: CreationQuery) {
   const user = await requireInstructor();
-  const workspaces = await prisma.workspace.findMany({
-    where: { members: { some: { userId: user.id, role: { in: ['OWNER', 'ADMIN', 'EDITOR'] } } } },
-    select: { id: true, name: true },
-  });
+  const picker = await creationPicker(user, 'nodes', query);
+  if (picker) return picker;
   return (
     <>
-      <ContentDestination kind="nodes" workspaces={workspaces} />
+      <p>
+        Creating in <strong>Personal</strong>
+      </p>
       <NodeForm mode="create" />
     </>
   );

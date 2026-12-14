@@ -232,6 +232,29 @@ function validMcQuestion(id: string, prompt: string): AuthoringQuestion {
 }
 
 describe('QuestionBankEditor', () => {
+  it('edits optional block tags and reports the effective selectable bank size', async () => {
+    render(
+      <Harness
+        initial={[
+          validMcQuestion('q1', 'First'),
+          { ...validMcQuestion('q2', 'Second'), blockTag: 'Acids' },
+          { ...validMcQuestion('q3', 'Third'), blockTag: 'acids' },
+        ]}
+      />
+    );
+
+    expect(screen.getByTestId('question-bank-status')).toHaveTextContent('3 questions · 1 block · 2 selectable');
+    fireEvent.click(within(screen.getByTestId('ag-grid-mock')).getByRole('button', { name: 'First' }));
+    const input = await screen.findByRole('combobox', { name: 'Block tag (optional)' });
+    fireEvent.change(input, { target: { value: ' Acids ' } });
+    expect(harnessQuestions()[0].blockTag).toBe(' Acids ');
+    expect(screen.getByTestId('question-bank-status')).toHaveTextContent('3 questions · 1 block · 1 selectable');
+
+    fireEvent.change(input, { target: { value: '' } });
+    expect(harnessQuestions()[0].blockTag).toBe('');
+    expect(screen.getByTestId('question-bank-status')).toHaveTextContent('3 questions · 1 block · 2 selectable');
+  });
+
   it('creates a numeric variant question and enables CSV export', async () => {
     render(<Harness />);
     fireEvent.click(screen.getByRole('button', { name: '+ Short answer' }));

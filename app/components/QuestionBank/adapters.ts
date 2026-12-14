@@ -29,6 +29,7 @@ export function answerToOptions(answer: ShortAnswerQuestion['answer']): VariantA
 export function dbQuestionToAuthoring(q: Parameters<typeof readQuestion>[0]): AuthoringQuestion {
   return {
     ...readQuestion(q),
+    ...(q.blockTag != null ? { blockTag: q.blockTag } : {}),
     ...(q.feedbackCorrect != null ? { feedbackCorrect: q.feedbackCorrect } : {}),
     ...(q.feedbackIncorrect != null ? { feedbackIncorrect: q.feedbackIncorrect } : {}),
   };
@@ -39,6 +40,7 @@ function readQuestion(q: {
   prompt: string;
   feedbackCorrect?: string | null;
   feedbackIncorrect?: string | null;
+  blockTag?: string | null;
 
   options: unknown;
   correctIndices: number[];
@@ -143,6 +145,7 @@ function readQuestion(q: {
 export function authoringQuestionToPayload(q: AuthoringQuestion, sortOrder: number): QuestionPayload {
   return {
     ...writeQuestion(q, sortOrder),
+    ...(q.blockTag !== undefined ? { blockTag: q.blockTag } : {}),
     ...(q.feedbackCorrect !== undefined ? { feedbackCorrect: q.feedbackCorrect } : {}),
     ...(q.feedbackIncorrect !== undefined ? { feedbackIncorrect: q.feedbackIncorrect } : {}),
   };
