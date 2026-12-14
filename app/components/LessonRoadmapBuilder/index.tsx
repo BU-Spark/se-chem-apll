@@ -49,6 +49,7 @@ interface RoadmapNodeData {
   quizQuestionCount: string;
   isRequired: boolean;
   quizBankCount: number;
+  quizSelectableCount?: number;
   onDelete?: (instanceId: string) => void;
   [key: string]: unknown;
 }
@@ -147,6 +148,7 @@ function toXYNodes(nodes: LessonNodeEntry[]): XYNode[] {
       quizQuestionCount: n.quizQuestionCount,
       isRequired: n.isRequired,
       quizBankCount: n.quizBankCount,
+      quizSelectableCount: n.quizSelectableCount,
     } satisfies RoadmapNodeData,
   }));
 }
@@ -270,6 +272,7 @@ function LessonRoadmapBuilderInner({ availableNodes, lessonNodes, edges, onEdges
             quizQuestionCount: n.quizQuestionCount,
             isRequired: n.isRequired,
             quizBankCount: n.quizBankCount,
+            quizSelectableCount: n.quizSelectableCount,
           } satisfies RoadmapNodeData,
         };
       });
@@ -341,6 +344,7 @@ function LessonRoadmapBuilderInner({ availableNodes, lessonNodes, edges, onEdges
           quizQuestionCount,
           isRequired,
           quizBankCount: node.quizBankCount,
+          quizSelectableCount: node.quizSelectableCount,
         },
       ]);
       setPendingPosition(null);
@@ -429,6 +433,7 @@ function LessonRoadmapBuilderInner({ availableNodes, lessonNodes, edges, onEdges
           <NodeEditPopup
             title={editingNode.title}
             quizBankCount={editingNode.quizBankCount}
+            quizSelectableCount={editingNode.quizSelectableCount}
             initialPassingPercent={editingNode.passingPercent}
             initialQuizQuestionCount={editingNode.quizQuestionCount}
             initialIsRequired={editingNode.isRequired}

@@ -8,6 +8,7 @@ import {
   validateQuizVariants,
   type StoredVariant,
 } from './questionVariants';
+import { cleanBlockTag, normalizeBlockTag } from './quizQuestionCount';
 
 export type QuestionPayload = {
   id?: string;
@@ -15,6 +16,7 @@ export type QuestionPayload = {
   prompt: string;
   feedbackCorrect?: string | null;
   feedbackIncorrect?: string | null;
+  blockTag?: string | null;
   options: unknown;
   correctIndices?: unknown;
   variants?: StoredVariant[];
@@ -179,7 +181,7 @@ export function validateNodeContent(payload: NodeContentPayload, mode: 'draft' |
   return null;
 }
 
-export function serializeQuestionCreate(q: QuestionPayload) {
+function serializeQuestionCreateData(q: QuestionPayload, includeBlockTag: boolean) {
   const hydrated = quizVariantOptions(q);
   const variantOptions = hydrated ? independentQuizVariants(hydrated) : null;
   const options = variantOptions
@@ -204,9 +206,14 @@ export function serializeQuestionCreate(q: QuestionPayload) {
     prompt: q.prompt,
     feedbackCorrect: q.feedbackCorrect?.trim() ? q.feedbackCorrect : null,
     feedbackIncorrect: q.feedbackIncorrect?.trim() ? q.feedbackIncorrect : null,
+    ...(includeBlockTag ? { blockTag: cleanBlockTag(q.blockTag) } : {}),
     options: options as object,
     correctIndices: getMultipleChoiceChoices(q.options) ? ((q.correctIndices ?? []) as number[]) : [],
   };
+}
+
+export function serializeQuestionCreate(q: QuestionPayload) {
+  return serializeQuestionCreateData(q, true);
 }
 
 export function serializeCheckpointQuestionCreate(q: CheckpointQuestionPayload) {
@@ -222,7 +229,7 @@ export function serializeCheckpointQuestionCreate(q: CheckpointQuestionPayload) 
       correctIndices: [],
     };
   }
-  return { ...serializeQuestionCreate(q), kind: 'QUESTION' as const };
+  return { ...serializeQuestionCreateData(q, false), kind: 'QUESTION' as const };
 }
 
 export function serializeCheckpointCreate(checkpoint: CheckpointPayload) {
@@ -251,6 +258,8 @@ function validateNodeStructure(payload: NodeContentPayload): string | null {
     for (const field of ['feedbackCorrect', 'feedbackIncorrect'] as const) {
       if (value[field] != null && typeof value[field] !== 'string') return `${field} must be text or null.`;
     }
+    if (value.blockTag != null && typeof value.blockTag !== 'string') return 'blockTag must be text or null.';
+    if (notes && value.blockTag != null) return 'Question blocks are only supported in the quiz bank.';
     const kind = checkpointItemKind(value as CheckpointQuestionPayload);
     if (
       kind === 'note' &&
@@ -341,11 +350,13 @@ export function questionContentKey(question: CheckpointQuestionPayload): string 
     question.feedbackCorrect?.trim() ? question.feedbackCorrect : null,
     question.feedbackIncorrect?.trim() ? question.feedbackIncorrect : null,
   ];
+  const blockTag = normalizeBlockTag(question.blockTag);
   const hydrated = quizVariantOptions(question);
   const variantOptions = hydrated ? independentQuizVariants(hydrated) : null;
   if (variantOptions)
     return JSON.stringify([
       feedback,
+      blockTag,
       variantOptions.type,
       question.prompt,
       variantOptions.type === 'variantMultipleChoice'
@@ -371,6 +382,7 @@ export function questionContentKey(question: CheckpointQuestionPayload): string 
     return JSON.stringify([
       'multipleChoice',
       feedback,
+      blockTag,
       question.prompt,
       choices,
       [...((question.correctIndices ?? []) as number[])].sort((a, b) => a - b),
@@ -381,5 +393,5 @@ export function questionContentKey(question: CheckpointQuestionPayload): string 
     options && typeof options === 'object'
       ? Object.fromEntries(Object.entries(options).sort(([a], [b]) => a.localeCompare(b)))
       : options;
-  return JSON.stringify(['shortAnswer', feedback, question.prompt, sortedOptions]);
+  return JSON.stringify(['shortAnswer', feedback, blockTag, question.prompt, sortedOptions]);
 }
