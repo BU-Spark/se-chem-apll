@@ -18,7 +18,7 @@ describe('NewLessonPage', () => {
     mockGetAppUser.mockResolvedValue(appUser({ clerkUserId: 'instructor-1' }));
     mockNodeFindMany.mockResolvedValue([]);
 
-    await NewLessonPage();
+    await NewLessonPage({ searchParams: Promise.resolve({}) });
 
     expect(mockNodeFindMany).toHaveBeenCalledWith(
       expect.objectContaining({

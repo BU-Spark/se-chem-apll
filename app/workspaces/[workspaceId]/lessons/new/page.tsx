@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import { creationPicker, type CreationQuery } from '@/app/workspaces/creationPicker';
 import { prisma } from '@/lib/prisma';
 import { requireAppUser } from '@/lib/auth/server';
 import { requireWorkspace } from '@/lib/workspaces/access';
@@ -6,10 +6,13 @@ import { workspacePageAccess } from '@/lib/workspaces/pages';
 import { workspaceNodeScope } from '@/lib/workspaces/permissions';
 import LessonCreateForm from '@/app/instructor/lessons/new/LessonCreateForm';
 import { selectableQuizQuestionCount } from '@/app/utils/quizQuestionCount';
-export default async function NewWorkspaceLesson({ params }: { params: Promise<{ workspaceId: string }> }) {
+
+export default async function NewWorkspaceLesson(query: CreationQuery & { params: Promise<{ workspaceId: string }> }) {
   const user = await requireAppUser();
-  const { workspaceId } = await params;
+  const { workspaceId } = await query.params;
   const workspace = await workspacePageAccess(() => requireWorkspace(user, workspaceId, 'content.create'));
+  const picker = await creationPicker(user, 'lessons', query, workspaceId);
+  if (picker) return picker;
   const nodes = await prisma.node.findMany({
     where: { isDraft: false, ...workspaceNodeScope(workspaceId) },
     include: {
@@ -21,7 +24,7 @@ export default async function NewWorkspaceLesson({ params }: { params: Promise<{
   return (
     <>
       <p>
-        Creating in {workspace.name} · <Link href="/workspaces">Change workspace</Link>
+        Creating in <strong>{workspace.name}</strong>
       </p>
       <LessonCreateForm
         workspaceId={workspaceId}
