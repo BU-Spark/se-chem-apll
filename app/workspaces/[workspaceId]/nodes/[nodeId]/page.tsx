@@ -116,6 +116,7 @@ export default async function EditNodePage({ params }: Props) {
         })),
         quizQuestions: node.quizQuestions.map((q) => ({
           variants: q.variants,
+          blockTag: q.blockTag,
           id: q.id,
           prompt: q.prompt,
           feedbackCorrect: q.feedbackCorrect,

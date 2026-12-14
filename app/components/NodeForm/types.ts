@@ -156,6 +156,7 @@ export type NodeFormInitial = {
   }>;
   quizQuestions: Array<{
     variants?: import('@/app/utils/questionVariants').StoredVariant[];
+    blockTag?: string | null;
     id: string;
     prompt: string;
     feedbackCorrect?: string | null;
