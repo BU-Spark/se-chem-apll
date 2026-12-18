@@ -10,6 +10,7 @@ export type NodeScreen =
   | 'INCOMPLETE'
   | 'INTRO'
   | 'QUIZ'
+  | 'QUIZ_RETRY'
   | 'REFRESH'
   | 'RETRY'
   | 'VIDEO_RESULT';
@@ -25,6 +26,7 @@ export type TimelineItem =
 
 export interface NodeHistory {
   isFoundational: boolean;
+  quizOnly?: boolean;
   failedQuizzes: number;
   // The video lesson was finished after the most recent failed quiz (or at all, before any fail).
   watchedVideoSinceFail: boolean;
@@ -33,6 +35,7 @@ export interface NodeHistory {
 /**
  * Which screen a student sees for a node. Completed and incomplete come from the node's status,
  * which counts the allowed quiz tries.
+ * Quiz only: quiz → pass: complete · 1st fail: retry quiz directly · 2nd fail: incomplete.
  * Regular: intro → video → video result → quiz → pass: complete · 1st fail: "keep moving forward"
  * → video → video result → quiz → 2nd fail: incomplete.
  * Foundational: the same, after a knowledge check quiz first → pass: complete · fail: "refresh
@@ -40,11 +43,12 @@ export interface NodeHistory {
  */
 export function nodeScreen(
   status: NodeStatus,
-  { isFoundational, failedQuizzes, watchedVideoSinceFail }: NodeHistory
+  { isFoundational, quizOnly, failedQuizzes, watchedVideoSinceFail }: NodeHistory
 ): NodeScreen {
   if (status === 'LOCKED') return 'LOCKED';
   if (status === 'COMPLETED') return 'COMPLETE';
   if (status === 'INCOMPLETE') return 'INCOMPLETE';
+  if (quizOnly) return failedQuizzes === 0 ? 'QUIZ' : 'QUIZ_RETRY';
   if (isFoundational && failedQuizzes === 0) return 'QUIZ';
   if (watchedVideoSinceFail) return 'VIDEO_RESULT';
   if (failedQuizzes === 0) return 'INTRO';
@@ -57,12 +61,11 @@ export const canWatchVideo = (screen: NodeScreen) =>
   screen === 'INTRO' || screen === 'REFRESH' || screen === 'RETRY' || screen === 'VIDEO_RESULT';
 
 /**
- * The quiz page opens after the video lesson, every time. A video without questions leaves no
- * record, so the server can't check it was watched: the video lesson only shows Continue once the
- * video ends.
+ * Initial quizzes render on the node page. Quiz-only retries open directly on the quiz page.
+ * For standard nodes the quiz page follows the video lesson.
  */
 export const canOpenQuiz = (screen: NodeScreen, hasVideoQuestions: boolean) =>
-  screen === 'VIDEO_RESULT' || (canWatchVideo(screen) && !hasVideoQuestions);
+  screen === 'QUIZ_RETRY' || screen === 'VIDEO_RESULT' || (canWatchVideo(screen) && !hasVideoQuestions);
 
 type ScoredAttempt = { completedAt: Date | null; responses: { isCorrect: boolean | null }[] };
 
@@ -121,10 +124,12 @@ export async function getStudentNode(
       orderBy: { completedAt: 'desc' },
       select: { kind: true, isPassing: true, completedAt: true, responses: { select: { isCorrect: true } } },
     }),
-    prisma.nodeVideoProgress.findUnique({
-      where: { studentId_courseLessonId_lessonNodeId: { studentId, courseLessonId, lessonNodeId } },
-      select: { positionSeconds: true, watchedAt: true, updatedAt: true },
-    }),
+    node.quizOnly
+      ? null
+      : prisma.nodeVideoProgress.findUnique({
+          where: { studentId_courseLessonId_lessonNodeId: { studentId, courseLessonId, lessonNodeId } },
+          select: { positionSeconds: true, watchedAt: true, updatedAt: true },
+        }),
     getStudentCourse(studentId, courseId),
   ]);
 
@@ -161,6 +166,7 @@ export async function getStudentNode(
     screen = 'INTRO';
   else
     screen = nodeScreen(node.status, {
+      quizOnly: node.quizOnly,
       isFoundational: hasQuiz && node.isFoundational,
       failedQuizzes: failedQuizzes.length,
       watchedVideoSinceFail: Boolean(videoSinceFail) || (hasQuiz && watchedWithoutQuestions),

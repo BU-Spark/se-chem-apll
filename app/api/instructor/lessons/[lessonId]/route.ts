@@ -1,3 +1,4 @@
+import { lessonNodeSettings } from '@/lib/lessonNodeSettings';
 import { lessonLibraryScope } from '@/lib/workspaces/permissions';
 import { assertContentPermission } from '@/lib/workspaces/access';
 import { authErrorResponse } from '@/lib/workspaces/http';
@@ -153,14 +154,9 @@ export async function PATCH(req: NextRequest, { params }: RouteContext) {
             { error: 'Nodes must be accessible and belong to this workspace or the seed library.' },
             { status: 403 }
           );
-        const draftNode = await tx.node.findFirst({
-          where: { id: { in: nodeIds }, isDraft: true },
-          select: { id: true, workspaceId: true },
-        });
-        if (draftNode) {
-          return NextResponse.json({ error: 'Draft nodes cannot be added to a lesson.' }, { status: 422 });
-        }
       }
+      const settings = await lessonNodeSettings(tx, effectiveLessonNodes, savingAsDraft);
+      if (settings.error) return NextResponse.json({ error: settings.error }, { status: 422 });
 
       const updated = await tx.lesson.update({
         where: { id: lessonId },
@@ -179,7 +175,7 @@ export async function PATCH(req: NextRequest, { params }: RouteContext) {
                 sortOrder: ln.sortOrder,
                 passingPercent: ln.passingPercent ?? 0,
                 quizQuestionCount: ln.quizQuestionCount ?? 0,
-                isRequired: ln.isRequired ?? true,
+                isRequired: !settings.quizOnlyIds.has(ln.nodeId) && (ln.isRequired ?? true),
               })),
             },
           }),

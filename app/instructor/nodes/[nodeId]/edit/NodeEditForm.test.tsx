@@ -130,6 +130,27 @@ describe('NodeEditForm', () => {
     jest.restoreAllMocks();
   });
 
+  it('warns before removing video content, and retains the quiz when switching types', async () => {
+    const user = userEvent.setup();
+    const confirm = jest.spyOn(window, 'confirm').mockReturnValueOnce(false).mockReturnValueOnce(true);
+    render(<NodeEditForm node={node} />);
+    const choice = screen.getByRole('radio', { name: /Quiz Only/ });
+    await user.click(choice);
+    expect(confirm).toHaveBeenCalledTimes(1);
+    expect(screen.getByLabelText(/Video URL/)).toHaveValue(node.videoUrl);
+    await user.click(choice);
+    await user.click(screen.getByRole('button', { name: /Review/ }));
+    expect(screen.queryByText(/video|checkpoint|learning objectives/i)).not.toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Save changes' }));
+    expect(JSON.parse((global.fetch as jest.Mock).mock.calls[0][1].body)).toMatchObject({
+      nodeType: 'QUIZ_ONLY',
+      videoUrl: null,
+      checkpoints: [],
+      learningObjectives: [],
+      quizQuestions: [{ prompt: 'Quiz prompt' }],
+    });
+  });
+
   it('allows existing nodes to jump between steps without losing unsaved edits', async () => {
     const user = userEvent.setup();
     render(<NodeEditForm node={node} />);

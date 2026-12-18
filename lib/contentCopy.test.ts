@@ -68,3 +68,24 @@ it('preserves question feedback and block tags when copying nodes', () => {
     quizQuestions: { create: [{ ...feedback, blockTag: 'Acids' }] },
   });
 });
+
+it('keeps quiz-only nodes independent of foundational settings on copied lessons', () => {
+  const node = {
+    ...copyNodeFixture,
+    nodeType: 'QUIZ_ONLY' as const,
+    videoUrl: null,
+    muxPlaybackId: null,
+    thumbnailUrl: null,
+    learningObjectives: [],
+    checkpoints: [],
+  };
+  const lesson = {
+    ...copyLessonFixture,
+    lessonNodes: copyLessonFixture.lessonNodes.map((entry) => ({ ...entry, node })),
+  };
+  const copy = buildContentCopy([lesson], [], 'new-owner');
+  expect(copy.nodeData[0]).toMatchObject({ nodeType: 'QUIZ_ONLY', videoUrl: null, checkpoints: { create: [] } });
+  expect(copy.lessonData[0].lessonNodes?.create).toEqual(
+    expect.arrayContaining([expect.objectContaining({ isRequired: false })])
+  );
+});

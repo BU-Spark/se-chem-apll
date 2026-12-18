@@ -35,6 +35,8 @@ export function nodeKey(node: WorkNode) {
     .update(
       JSON.stringify({
         id: node.id,
+        // Preserve pre-migration hashes for every existing standard node.
+        ...(node.node.nodeType === 'QUIZ_ONLY' && { nodeType: node.node.nodeType }),
         passingPercent: node.passingPercent,
         quizQuestionCount: node.quizQuestionCount,
         title: node.node.title,
@@ -112,6 +114,7 @@ export function nodeKey(node: WorkNode) {
     .digest('hex');
 }
 export function requiredKinds(node: WorkNode): AttemptKind[] {
+  if (node.node.nodeType === 'QUIZ_ONLY') return ['QUIZ'];
   const types: AttemptKind[] = [];
   if (node.node.quizQuestions.length) types.push('QUIZ');
   if (node.node.checkpoints.some((c) => c.questions.length)) types.push('CHECKPOINT');

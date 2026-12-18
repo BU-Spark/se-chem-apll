@@ -104,8 +104,10 @@ export default function AssignmentWork({ initial }: { initial: View }) {
         <p>Late deadline: {view.policy.lateDeadline ? new Date(view.policy.lateDeadline).toLocaleString() : 'None'}</p>
         <p>{describeLatePenalty(view.policy)}</p>
         <p>
-          Node quizzes contribute equally. Checkpoints count toward completion only. Your highest final grade after
-          penalties is retained.
+          Node quizzes contribute equally.{' '}
+          {view.nodes.some((node) => node.tasks.some((task) => task.kind === 'CHECKPOINT')) &&
+            'Checkpoints count toward completion only. '}
+          Your highest final grade after penalties is retained.
         </p>
         {!open && <p>Submissions are {view.window === 'NOT_OPEN' ? 'not yet open' : 'closed'}.</p>}
       </section>

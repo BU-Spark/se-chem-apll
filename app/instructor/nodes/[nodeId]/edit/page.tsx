@@ -31,6 +31,8 @@ export default async function EditNodePage({ params }: Props) {
     <NodeEditForm
       node={{
         id: node.id,
+        nodeType: node.nodeType,
+        hasMuxVideo: Boolean(node.muxPlaybackId),
         isDraft: node.isDraft,
         title: node.title,
         summary: node.summary ?? '',

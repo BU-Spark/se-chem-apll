@@ -4,12 +4,13 @@ import { authErrorResponse } from '@/lib/workspaces/http';
 import { NextRequest, NextResponse } from 'next/server';
 import { apiAccess } from '@/lib/auth/api';
 import { prisma } from '@/lib/prisma';
-import { parseYouTubeId } from '@/app/utils/youtube';
+import type { NodeType } from '@prisma/client';
 import {
   nodeInclude,
   serializeCheckpointCreate,
   serializeQuestionCreate,
   validateNodeContent,
+  validateNodeFormat,
   type CheckpointPayload,
   type QuestionPayload,
 } from '@/app/utils/nodeContent';
@@ -27,6 +28,7 @@ export async function GET() {
       id: true,
       title: true,
       summary: true,
+      nodeType: true,
       videoUrl: true,
       isDraft: true,
       createdAt: true,
@@ -69,6 +71,8 @@ export async function POST(req: NextRequest) {
   }
 
   const {
+    nodeType = 'STANDARD',
+    muxPlaybackId,
     title,
     summary,
     videoUrl,
@@ -78,6 +82,8 @@ export async function POST(req: NextRequest) {
     quizQuestions,
     isDraft = false,
   } = body as {
+    nodeType?: NodeType;
+    muxPlaybackId?: unknown;
     title?: string;
     summary?: string;
     videoUrl?: string | null;
@@ -123,13 +129,17 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: contentError }, { status: 422 });
     }
   }
-  if (!isDraft) {
-    if (!parseYouTubeId((videoUrl ?? '').trim())) {
-      return NextResponse.json({ error: 'A valid YouTube video URL is required.' }, { status: 422 });
-    }
-    if (!quizQuestions || quizQuestions.length === 0) {
-      return NextResponse.json({ error: 'At least one quiz bank question is required.' }, { status: 422 });
-    }
+  const formatError = validateNodeFormat({
+    nodeType,
+    videoUrl,
+    muxPlaybackId,
+    checkpoints,
+    learningObjectives,
+    isDraft,
+  });
+  if (formatError) return NextResponse.json({ error: formatError }, { status: 422 });
+  if (!isDraft && !quizQuestions?.length) {
+    return NextResponse.json({ error: 'At least one quiz bank question is required.' }, { status: 422 });
   }
 
   const normalizedTags = (tags ?? []).map((item) => item.trim()).filter((item) => item.length > 0);
@@ -139,6 +149,7 @@ export async function POST(req: NextRequest) {
 
   const node = await prisma.node.create({
     data: {
+      nodeType,
       title: title?.trim() ?? '',
       summary: summary?.trim() ?? null,
       videoUrl: videoUrl?.trim() || null,

@@ -238,7 +238,13 @@ model CourseLesson {
 // Nodes (reusable master templates)
 // ---------------------------------------------------------------------------
 
+enum NodeType {
+  STANDARD
+  QUIZ_ONLY
+}
+
 model Node {
+  nodeType           NodeType         @default(STANDARD)
   id                 String           @id @default(cuid())
   title              String
   summary            String?

@@ -11,6 +11,7 @@ export interface RoadmapNode {
   id: string;
   title: string;
   isFoundational: boolean;
+  quizOnly?: boolean;
   status: NodeStatus;
   needsUpdatedWork: boolean;
   canImprove: boolean;
@@ -125,6 +126,7 @@ export async function getStudentLessonRoadmap(
       state.outcome ?? (!state.prerequisitesReady ? 'LOCKED' : state.current.length ? 'IN_PROGRESS' : 'NOT_STARTED');
     return {
       ...toOutcomeNode(lessonNode),
+      quizOnly: lessonNode.node.nodeType === 'QUIZ_ONLY',
       title: lessonNode.node.title,
       status,
       canOpen: canOpenNode(status, availability),

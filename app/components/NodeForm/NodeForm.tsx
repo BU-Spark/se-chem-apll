@@ -54,9 +54,7 @@ const STEPS: Array<{ id: WizardStep; label: string }> = [
   { id: 'done', label: 'Done' },
 ];
 
-function stepIndex(step: WizardStep): number {
-  return STEPS.findIndex((s) => s.id === step);
-}
+const QUIZ_STEPS = STEPS.filter((step) => step.id !== 'checkpoints');
 
 function updateQuestionInList(list: FormQuestion[], id: string, patch: Partial<FormQuestion>): FormQuestion[] {
   return list.map((q) => (q.id === id ? { ...q, ...patch } : q));
@@ -141,6 +139,10 @@ export default function NodeForm({ mode, nodeId, initial, workspaceId, returnTo 
   const checkpointRefs = useRef<Record<string, HTMLDivElement | null>>({});
   const learningObjectiveRefs = useRef<Record<string, HTMLInputElement | null>>({});
 
+  const [nodeType, setNodeType] = useState(initial?.nodeType ?? 'STANDARD');
+  const quizOnly = nodeType === 'QUIZ_ONLY';
+  const steps = quizOnly ? QUIZ_STEPS : STEPS;
+  const stepIndex = (id: WizardStep) => steps.findIndex((step) => step.id === id);
   const [step, setStep] = useState<WizardStep>('basics');
   const [maxReachedStep, setMaxReachedStep] = useState<WizardStep>('basics');
   const [savedNodeId, setSavedNodeId] = useState<string | null>(nodeId ?? null);
@@ -182,8 +184,8 @@ export default function NodeForm({ mode, nodeId, initial, workspaceId, returnTo 
 
   // Track committed editor changes independently of navigation and save status.
   const contentSnapshot = useMemo(
-    () => ({ title, summary, videoUrl, tags, tagDraft, learningObjectives, checkpoints, quizQuestions }),
-    [title, summary, videoUrl, tags, tagDraft, learningObjectives, checkpoints, quizQuestions]
+    () => ({ nodeType, title, summary, videoUrl, tags, tagDraft, learningObjectives, checkpoints, quizQuestions }),
+    [nodeType, title, summary, videoUrl, tags, tagDraft, learningObjectives, checkpoints, quizQuestions]
   );
   const latestContent = useRef(contentSnapshot);
   useLayoutEffect(() => {
@@ -195,6 +197,25 @@ export default function NodeForm({ mode, nodeId, initial, workspaceId, returnTo 
   const currentStepIndex = stepIndex(step);
   const maxReachedIndex = stepIndex(maxReachedStep);
   const canNavigateFreely = Boolean(savedNodeId);
+
+  function selectQuizOnly() {
+    if (
+      (videoUrl.trim() || initial?.hasMuxVideo || checkpoints.length || objectiveValues.length) &&
+      !window.confirm(
+        'Switch to Quiz Only? This removes the video, checkpoints, and learning objectives. Saving will update every lesson using this node.'
+      )
+    )
+      return;
+    setVideoUrl('');
+    setCheckpoints([]);
+    setLearningObjectives([makeLearningObjective()]);
+    setActiveCheckpointId(null);
+    setExpandedQuestionByCheckpoint({});
+    setShowCheckpointImport(false);
+    setNodeType('QUIZ_ONLY');
+    if (maxReachedStep === 'checkpoints') setMaxReachedStep('basics');
+    setError(null);
+  }
 
   function goToStep(next: WizardStep) {
     setStep(next);
@@ -351,7 +372,7 @@ export default function NodeForm({ mode, nodeId, initial, workspaceId, returnTo 
     if (!title.trim()) {
       return 'Title is required.';
     }
-    if (!youtubeId) {
+    if (!quizOnly && !youtubeId) {
       return 'A valid YouTube video URL is required.';
     }
     return null;
@@ -411,7 +432,7 @@ export default function NodeForm({ mode, nodeId, initial, workspaceId, returnTo 
       return;
     }
 
-    const next = STEPS[currentStepIndex + 1];
+    const next = steps[currentStepIndex + 1];
     // Done is only reachable via a successful save, never via Next.
     if (next && next.id !== 'done') goToStep(next.id);
   }
@@ -425,7 +446,7 @@ export default function NodeForm({ mode, nodeId, initial, workspaceId, returnTo 
       leaveDoneTo('review');
       return;
     }
-    const prev = STEPS[currentStepIndex - 1];
+    const prev = steps[currentStepIndex - 1];
     if (prev) goToStep(prev.id);
   }
 
@@ -496,6 +517,7 @@ export default function NodeForm({ mode, nodeId, initial, workspaceId, returnTo 
           workspaceId,
           title: title.trim(),
           summary,
+          nodeType,
           videoUrl: videoUrl || null,
           tags,
           learningObjectives: objectiveValues,
@@ -555,6 +577,10 @@ export default function NodeForm({ mode, nodeId, initial, workspaceId, returnTo 
           <h3 className={styles.previewHeading}>Basics</h3>
           <dl className={styles.previewDl}>
             <div>
+              <dt>Node type</dt>
+              <dd>{quizOnly ? 'Quiz Only' : 'Standard'}</dd>
+            </div>
+            <div>
               <dt>Title</dt>
               <dd>{title.trim() || '—'}</dd>
             </div>
@@ -562,10 +588,12 @@ export default function NodeForm({ mode, nodeId, initial, workspaceId, returnTo 
               <dt>Summary</dt>
               <dd>{summary.trim() || '—'}</dd>
             </div>
-            <div>
-              <dt>Video URL</dt>
-              <dd className={styles.previewMono}>{videoUrl.trim() || '—'}</dd>
-            </div>
+            {!quizOnly && (
+              <div>
+                <dt>Video URL</dt>
+                <dd className={styles.previewMono}>{videoUrl.trim() || '—'}</dd>
+              </div>
+            )}
             <div>
               <dt>Tags</dt>
               <dd>
@@ -582,65 +610,69 @@ export default function NodeForm({ mode, nodeId, initial, workspaceId, returnTo 
                 )}
               </dd>
             </div>
-            <div>
-              <dt>Learning objectives</dt>
-              <dd>
-                {objectiveValues.length === 0 ? (
-                  '—'
-                ) : (
-                  <ol className={styles.objectivePreviewList}>
-                    {objectiveValues.map((objective, index) => (
-                      <li key={`${index}-${objective}`}>{objective}</li>
-                    ))}
-                  </ol>
-                )}
-              </dd>
-            </div>
+            {!quizOnly && (
+              <div>
+                <dt>Learning objectives</dt>
+                <dd>
+                  {objectiveValues.length === 0 ? (
+                    '—'
+                  ) : (
+                    <ol className={styles.objectivePreviewList}>
+                      {objectiveValues.map((objective, index) => (
+                        <li key={`${index}-${objective}`}>{objective}</li>
+                      ))}
+                    </ol>
+                  )}
+                </dd>
+              </div>
+            )}
           </dl>
         </div>
 
-        <div className={styles.previewBlock}>
-          <h3 className={styles.previewHeading}>Checkpoints ({checkpoints.length})</h3>
-          {checkpoints.some((c) => c.timeOffsetSeconds === null) && (
-            <p role="status">
-              Assign timestamps to all checkpoints before publishing. You can save this node as a draft.
-            </p>
-          )}
-          {checkpoints.length === 0 ? (
-            <p className={styles.sectionNote} style={{ margin: 0 }}>
-              No checkpoints.
-            </p>
-          ) : (
-            <ul className={styles.previewList}>
-              {checkpoints.map((checkpoint, idx) => (
-                <li key={checkpoint.id}>
-                  <strong>
-                    Checkpoint {idx + 1} · {formatTimeOffsetSeconds(checkpoint.timeOffsetSeconds)}
-                  </strong>
-                  <span className={styles.previewMeta}>
-                    {checkpoint.questions.filter((item) => item.questionType !== 'note').length} question
-                    {checkpoint.questions.filter((item) => item.questionType !== 'note').length === 1 ? '' : 's'} ·{' '}
-                    {checkpoint.questions.filter((item) => item.questionType === 'note').length} note
-                    {checkpoint.questions.filter((item) => item.questionType === 'note').length === 1 ? '' : 's'}
-                  </span>
-                  <ul className={styles.previewSublist}>
-                    {checkpoint.questions.map((q, qIdx) => (
-                      <li key={q.id}>
-                        <div className={styles.previewQuestionPrompt}>
-                          <strong>{q.questionType === 'note' ? `Note ${qIdx + 1}` : `Q${qIdx + 1}`}</strong>
-                          <div className={styles.previewRenderedContent}>
-                            <QevItemPreview question={q} />
+        {!quizOnly && (
+          <div className={styles.previewBlock}>
+            <h3 className={styles.previewHeading}>Checkpoints ({checkpoints.length})</h3>
+            {checkpoints.some((c) => c.timeOffsetSeconds === null) && (
+              <p role="status">
+                Assign timestamps to all checkpoints before publishing. You can save this node as a draft.
+              </p>
+            )}
+            {checkpoints.length === 0 ? (
+              <p className={styles.sectionNote} style={{ margin: 0 }}>
+                No checkpoints.
+              </p>
+            ) : (
+              <ul className={styles.previewList}>
+                {checkpoints.map((checkpoint, idx) => (
+                  <li key={checkpoint.id}>
+                    <strong>
+                      Checkpoint {idx + 1} · {formatTimeOffsetSeconds(checkpoint.timeOffsetSeconds)}
+                    </strong>
+                    <span className={styles.previewMeta}>
+                      {checkpoint.questions.filter((item) => item.questionType !== 'note').length} question
+                      {checkpoint.questions.filter((item) => item.questionType !== 'note').length === 1
+                        ? ''
+                        : 's'} · {checkpoint.questions.filter((item) => item.questionType === 'note').length} note
+                      {checkpoint.questions.filter((item) => item.questionType === 'note').length === 1 ? '' : 's'}
+                    </span>
+                    <ul className={styles.previewSublist}>
+                      {checkpoint.questions.map((q, qIdx) => (
+                        <li key={q.id}>
+                          <div className={styles.previewQuestionPrompt}>
+                            <strong>{q.questionType === 'note' ? `Note ${qIdx + 1}` : `Q${qIdx + 1}`}</strong>
+                            <div className={styles.previewRenderedContent}>
+                              <QevItemPreview question={q} />
+                            </div>
                           </div>
-                        </div>
-                      </li>
-                    ))}
-                  </ul>
-                </li>
-              ))}
-            </ul>
-          )}
-        </div>
-
+                        </li>
+                      ))}
+                    </ul>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        )}
         <div className={styles.previewBlock}>
           <h3 className={styles.previewHeading}>Quiz bank ({quizQuestions.length})</h3>
           {quizQuestions.length === 0 ? (
@@ -704,12 +736,14 @@ export default function NodeForm({ mode, nodeId, initial, workspaceId, returnTo 
       <header className={styles.pageHeader}>
         <h1 className={styles.pageTitle}>{mode === 'create' ? 'New node' : 'Edit node'}</h1>
         <p className={styles.pageSubtitle}>
-          Create the node in steps: basics, in-video checkpoints, quiz bank, then preview and submit.
+          {quizOnly
+            ? 'Add quiz questions, then review and publish the assessment.'
+            : 'Add a video, optional checkpoints, and a quiz bank, then review and publish the node.'}
         </p>
       </header>
 
       <nav className={styles.tabs} aria-label="Node authoring steps">
-        {STEPS.map((s, idx) => {
+        {steps.map((s, idx) => {
           const isActive = s.id === step;
           const reachable =
             s.id === 'done' ? step === 'done' : canNavigateFreely || step === 'done' || idx <= maxReachedIndex;
@@ -732,6 +766,21 @@ export default function NodeForm({ mode, nodeId, initial, workspaceId, returnTo 
       <form onSubmit={handleSubmit} className={styles.form} noValidate>
         {step === 'basics' && (
           <section className={styles.section}>
+            <fieldset className={styles.typePicker} disabled={saving}>
+              <legend className={styles.sectionTitle}>Node type</legend>
+              <label>
+                <input type="radio" name="nodeFormat" checked={!quizOnly} onChange={() => setNodeType('STANDARD')} />
+                <span>
+                  <strong>Standard</strong>Video lesson with optional checkpoints and a quiz
+                </span>
+              </label>
+              <label>
+                <input type="radio" name="nodeFormat" checked={quizOnly} onChange={selectQuizOnly} />
+                <span>
+                  <strong>Quiz Only</strong>Standalone assessment with summative questions
+                </span>
+              </label>
+            </fieldset>
             <h2 className={styles.sectionTitle}>Basic info</h2>
             <div className={styles.fieldRow}>
               <label className={styles.field}>
@@ -753,17 +802,19 @@ export default function NodeForm({ mode, nodeId, initial, workspaceId, returnTo 
                 />
               </label>
             </div>
-            <label className={styles.field}>
-              <span className={styles.fieldLabel}>
-                Video URL <span className={styles.required}>*</span>
-              </span>
-              <input
-                type="url"
-                value={videoUrl}
-                onChange={(e) => setVideoUrl(e.target.value)}
-                placeholder="https://www.youtube.com/watch?v=…"
-              />
-            </label>
+            {!quizOnly && (
+              <label className={styles.field}>
+                <span className={styles.fieldLabel}>
+                  Video URL <span className={styles.required}>*</span>
+                </span>
+                <input
+                  type="url"
+                  value={videoUrl}
+                  onChange={(e) => setVideoUrl(e.target.value)}
+                  placeholder="https://www.youtube.com/watch?v=…"
+                />
+              </label>
+            )}
             <div className={styles.field}>
               <span className={styles.fieldLabel}>Tags</span>
               <p className={styles.sectionNote} style={{ margin: 0 }}>
@@ -799,46 +850,48 @@ export default function NodeForm({ mode, nodeId, initial, workspaceId, returnTo 
                 </ul>
               )}
             </div>
-            <div className={styles.field}>
-              <span className={styles.fieldLabel}>Learning objectives</span>
-              <span className={styles.sectionNote}>
-                Add student-facing statements describing what this node will help them learn.
-              </span>
-              <div className={styles.objectiveList}>
-                {learningObjectives.map((objective, index) => (
-                  <div key={objective.id} className={styles.objectiveRow}>
-                    <input
-                      ref={(element) => {
-                        learningObjectiveRefs.current[objective.id] = element;
-                      }}
-                      aria-label={`Learning objective ${index + 1}`}
-                      value={objective.value}
-                      onChange={(event) => updateLearningObjective(objective.id, event.target.value)}
-                      placeholder={`Learning objective ${index + 1}`}
-                    />
-                    {learningObjectives.length > 1 && (
-                      <button
-                        type="button"
-                        className={styles.objectiveRemoveBtn}
-                        aria-label={`Remove learning objective ${index + 1}`}
-                        onClick={() => removeLearningObjective(objective.id)}
-                      >
-                        ×
-                      </button>
-                    )}
-                  </div>
-                ))}
+            {!quizOnly && (
+              <div className={styles.field}>
+                <span className={styles.fieldLabel}>Learning objectives</span>
+                <span className={styles.sectionNote}>
+                  Add student-facing statements describing what this node will help them learn.
+                </span>
+                <div className={styles.objectiveList}>
+                  {learningObjectives.map((objective, index) => (
+                    <div key={objective.id} className={styles.objectiveRow}>
+                      <input
+                        ref={(element) => {
+                          learningObjectiveRefs.current[objective.id] = element;
+                        }}
+                        aria-label={`Learning objective ${index + 1}`}
+                        value={objective.value}
+                        onChange={(event) => updateLearningObjective(objective.id, event.target.value)}
+                        placeholder={`Learning objective ${index + 1}`}
+                      />
+                      {learningObjectives.length > 1 && (
+                        <button
+                          type="button"
+                          className={styles.objectiveRemoveBtn}
+                          aria-label={`Remove learning objective ${index + 1}`}
+                          onClick={() => removeLearningObjective(objective.id)}
+                        >
+                          ×
+                        </button>
+                      )}
+                    </div>
+                  ))}
+                </div>
+                <button
+                  type="button"
+                  className={styles.objectiveAddBtn}
+                  aria-label="Add learning objective"
+                  onClick={addLearningObjective}
+                >
+                  <span aria-hidden="true">+</span>
+                  <span>Add objective</span>
+                </button>
               </div>
-              <button
-                type="button"
-                className={styles.objectiveAddBtn}
-                aria-label="Add learning objective"
-                onClick={addLearningObjective}
-              >
-                <span aria-hidden="true">+</span>
-                <span>Add objective</span>
-              </button>
-            </div>
+            )}
           </section>
         )}
 
@@ -1109,8 +1162,10 @@ export default function NodeForm({ mode, nodeId, initial, workspaceId, returnTo 
               Quiz question bank <span className={styles.required}>*</span>
             </h2>
             <p className={styles.sectionNote}>
-              These questions are sampled for the node quiz (after the QEV, or first for foundational nodes). No
-              timestamps. Rich text, LaTeX math, and mhchem chemistry notation are supported.
+              {quizOnly
+                ? 'Students go straight to this quiz. Choose how many questions to draw when adding it to a lesson.'
+                : 'These questions are sampled after the video, or first for foundational nodes.'}{' '}
+              Rich text, LaTeX math, and mhchem chemistry notation are supported.
             </p>
             <QuestionBankEditor
               questions={quizQuestions}

@@ -10,17 +10,18 @@ interface KeepMovingForwardProps {
   total: number;
   coursePercent: number;
   lessonHref: string;
-  // Retry starts with the video lesson again.
+  quizOnly?: boolean;
   retryHref: string;
 }
 
-// After a failed quiz that came after the video lesson: one more try is left.
+// The student has one standard attempt left.
 export default function KeepMovingForward({
   correct,
   total,
   coursePercent,
   lessonHref,
   retryHref,
+  quizOnly,
 }: KeepMovingForwardProps) {
   return (
     <NodeScreenFrame closeHref={lessonHref}>
@@ -28,13 +29,17 @@ export default function KeepMovingForward({
       <NodeProgressSummary correct={correct} total={total} coursePercent={coursePercent} />
       <p className={screen.lead}>Try Again, You&rsquo;ve Got This!</p>
       <Illustration name="plant" className={screen.illustration} />
-      <p className={screen.text}>Give the Video Lesson another try. Review what you learned and take another shot.</p>
+      <p className={screen.text}>
+        {quizOnly
+          ? 'You have one quiz attempt left.'
+          : 'Give the Video Lesson another try. Review what you learned and take another shot.'}
+      </p>
       <div className={screen.actions}>
         <Link href={lessonHref} className={buttons.secondary}>
           Back
         </Link>
         <Link href={retryHref} className={buttons.primary}>
-          Retry
+          {quizOnly ? 'Retry Quiz' : 'Retry'}
         </Link>
       </div>
     </NodeScreenFrame>

@@ -15,11 +15,12 @@ test.afterAll(async () => {
   await db.$disconnect();
 });
 
-async function fixture(video = false) {
+async function fixture(video = false, quizOnly = false) {
   const tag = randomUUID();
   const node = await db.node.create({
     data: {
       title: `Browser node ${tag}`,
+      nodeType: quizOnly ? 'QUIZ_ONLY' : 'STANDARD',
       ...(video
         ? {
             videoUrl: 'https://example.com/test-video',
@@ -56,7 +57,13 @@ async function fixture(video = false) {
       title: `Browser lesson ${tag}`,
       summary: '',
       lessonNodes: {
-        create: { nodeId: node.id, sortOrder: 0, isRequired: !video, passingPercent: 70, quizQuestionCount: 1 },
+        create: {
+          nodeId: node.id,
+          sortOrder: 0,
+          isRequired: !video && !quizOnly,
+          passingPercent: 70,
+          quizQuestionCount: 1,
+        },
       },
     },
     include: { lessonNodes: true },
@@ -87,6 +94,30 @@ async function finishQuiz(page: Page, answer = 'Right') {
   await expect(page.getByRole('heading', { name: 'Node Complete', exact: true })).toBeVisible();
 }
 
+test('quiz-only nodes go straight to questions, resume and retry without video, then submit', async ({ page }) => {
+  const f = await fixture(false, true);
+  await page.goto(f.lessonUrl);
+  await page.getByRole('link', { name: /Quiz Only/ }).click();
+  await expect(page.getByRole('radio', { name: /Wrong$/ })).toBeVisible();
+  await page.reload();
+  await page.getByRole('radio', { name: /Wrong$/ }).click();
+  await page.getByRole('button', { name: 'Submit', exact: true }).click();
+  await expect(page.getByRole('link', { name: 'Retry Quiz' })).toBeVisible();
+  expect(await f.attempts()).toHaveLength(1);
+  await page.goto(`${f.nodeUrl}/video`);
+  await expect(page).toHaveURL(f.nodeUrl);
+  await expect(page.getByText(/video/i)).toHaveCount(0);
+  await page.getByRole('link', { name: 'Retry Quiz' }).click();
+  await finishQuiz(page);
+  await page.reload();
+  await expect(page.getByRole('heading', { name: 'Node Complete' })).toBeVisible();
+  const attempts = await f.attempts();
+  expect(attempts).toHaveLength(2);
+  expect(attempts.every((a) => a.kind === 'QUIZ' && a.videoCompletedAt === null)).toBe(true);
+  expect(await db.nodeVideoProgress.count({ where: { courseLessonId: f.assignmentId } })).toBe(0);
+  expect((await f.submissions())[0].finalPercent).toBe(100);
+});
+
 test('submits through the student screens, resumes one improvement attempt and shows the retained gradebook grade', async ({
   page,
 }) => {
@@ -102,6 +133,7 @@ test('submits through the student screens, resumes one improvement attempt and s
   expect((await f.attempts()).filter((a) => a.purpose === 'IMPROVEMENT').map((a) => a.id)).toEqual([firstId]);
   await expect(page.getByRole('link', { name: 'Improve grade', exact: true })).toHaveCount(0);
   await page.getByRole('link', { name: 'Return to Lesson', exact: true }).click();
+  await page.getByText('Submission details', { exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Best result retained' })).toBeVisible();
   const history = await f.submissions();
   expect(history.map((s) => s.finalPercent)).toEqual([100, 0]);
@@ -134,6 +166,7 @@ test('retains checkpoint drafts through reload and submits only after video comp
   await page.goto(`${f.nodeUrl}/video`);
   await page.getByRole('button', { name: 'Advance to checkpoint' }).click();
   await page.getByRole('radio', { name: /Right$/ }).click();
+  await page.getByRole('button', { name: 'Check answer', exact: true }).click();
   await page.getByRole('button', { name: 'Continue', exact: true }).click();
   await expect(page.getByText(/All answers saved/)).toBeVisible();
   expect(await f.submissions()).toHaveLength(0);
@@ -156,6 +189,7 @@ test('closing the window during playback retains answers without submitting', as
   await page.goto(`${f.nodeUrl}/video`);
   await page.getByRole('button', { name: 'Advance to checkpoint' }).click();
   await page.getByRole('radio', { name: /Right$/ }).click();
+  await page.getByRole('button', { name: 'Check answer', exact: true }).click();
   await page.getByRole('button', { name: 'Continue', exact: true }).click();
   await expect(page.getByText(/All answers saved/)).toBeVisible();
   await db.courseLesson.update({

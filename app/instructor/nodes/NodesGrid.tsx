@@ -176,6 +176,7 @@ export default function NodesGrid({
                     ? `/instructor/copy?mode=nodes&nodeId=${data.id}`
                     : `/instructor/nodes/${data.id}/edit`
               }
+              badge={data.nodeType === 'QUIZ_ONLY' ? 'Quiz Only' : undefined}
               title={data.title}
               destination={data.canEdit === false ? (data.workspaceId ? 'viewer' : 'copy workflow') : 'editor'}
             />

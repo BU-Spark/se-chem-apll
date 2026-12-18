@@ -34,7 +34,7 @@ describe('POST /api/student/assignments/[assignmentId]/video-progress', () => {
     expect(mockLessonNodeFindFirst).toHaveBeenCalledWith({
       where: {
         id: 'ln1',
-        node: { isDraft: false },
+        node: { isDraft: false, nodeType: 'STANDARD' },
         lesson: {
           isDraft: false,
           courseLessons: {

@@ -56,6 +56,7 @@ export default async function EditLessonPage({ params }: Props) {
     id: n.id,
     title: n.title,
     summary: n.summary,
+    nodeType: n.nodeType,
     quizBankCount: n._count.quizQuestions,
     quizSelectableCount: selectableQuizQuestionCount(n.quizQuestions),
     checkpointCount: n._count.checkpoints,

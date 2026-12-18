@@ -8,6 +8,7 @@ export type OutcomeNode = { id: string; isFoundational: boolean; completionKind?
 
 // Only existence is needed by progress readers, not question content or answer keys.
 export const outcomeContentSelect = {
+  nodeType: true,
   quizQuestions: { take: 1, select: { id: true } },
   checkpoints: {
     select: { questions: { where: { kind: 'QUESTION' as const }, take: 1, select: { id: true } } },
@@ -17,13 +18,17 @@ export const outcomeContentSelect = {
 type OutcomeSource = {
   id: string;
   isRequired: boolean;
-  node?: { quizQuestions?: unknown[]; checkpoints?: { questions: unknown[] }[] };
+  node?: {
+    nodeType?: import('@prisma/client').NodeType;
+    quizQuestions?: unknown[];
+    checkpoints?: { questions: unknown[] }[];
+  };
 };
 
 // The instructor's "Foundational" checkbox is stored on a lesson node as isRequired.
 export const toOutcomeNode = ({ id, isRequired, node }: OutcomeSource): OutcomeNode => ({
   id,
-  isFoundational: isRequired,
+  isFoundational: node?.nodeType !== 'QUIZ_ONLY' && isRequired,
   ...(node?.quizQuestions?.length === 0
     ? {
         completionKind: node.checkpoints?.some((c) => c.questions.length)

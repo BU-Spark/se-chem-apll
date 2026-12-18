@@ -21,6 +21,7 @@ export default async function NodesPage({ searchParams }: { searchParams?: Promi
         id: true,
         title: true,
         summary: true,
+        nodeType: true,
         tags: true,
         isDraft: true,
         createdAt: true,

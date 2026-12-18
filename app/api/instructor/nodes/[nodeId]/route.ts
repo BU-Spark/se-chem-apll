@@ -5,12 +5,13 @@ import { saveCheckpoints, CheckpointSaveConflict } from '@/app/utils/saveCheckpo
 import { NextRequest, NextResponse } from 'next/server';
 import { apiAccess } from '@/lib/auth/api';
 import { prisma } from '@/lib/prisma';
-import { parseYouTubeId } from '@/app/utils/youtube';
+import type { NodeType } from '@prisma/client';
 import {
   nodeInclude,
   questionContentKey,
   serializeQuestionCreate,
   validateNodeContent,
+  validateNodeFormat,
   type CheckpointPayload,
   type QuestionPayload,
 } from '@/app/utils/nodeContent';
@@ -60,7 +61,20 @@ export async function PATCH(req: NextRequest, { params }: RouteContext) {
   if (!body || typeof body !== 'object' || Array.isArray(body))
     return NextResponse.json({ error: 'Body must be an object' }, { status: 422 });
 
-  const { title, summary, videoUrl, tags, learningObjectives, checkpoints, quizQuestions, isDraft } = body as {
+  const {
+    nodeType: requestedType,
+    muxPlaybackId,
+    title,
+    summary,
+    videoUrl,
+    tags,
+    learningObjectives,
+    checkpoints,
+    quizQuestions,
+    isDraft,
+  } = body as {
+    nodeType?: NodeType;
+    muxPlaybackId?: unknown;
     title?: string;
     summary?: string;
     videoUrl?: string | null;
@@ -112,6 +126,16 @@ export async function PATCH(req: NextRequest, { params }: RouteContext) {
   const replacingCheckpoints = checkpoints !== undefined;
 
   const savingAsDraft = isDraft ?? owned.isDraft;
+  const nodeType = requestedType === undefined ? (owned.nodeType ?? 'STANDARD') : requestedType;
+  const formatError = validateNodeFormat({
+    nodeType,
+    muxPlaybackId,
+    videoUrl: videoUrl === undefined ? owned.videoUrl : videoUrl,
+    checkpoints: checkpoints ?? owned.checkpoints,
+    learningObjectives: learningObjectives ?? owned.learningObjectives,
+    isDraft: savingAsDraft,
+  });
+  if (formatError) return NextResponse.json({ error: formatError }, { status: 422 });
   {
     const effectiveCheckpoints = checkpoints ?? owned.checkpoints;
     const effectiveQuizQuestions = quizQuestions ?? owned.quizQuestions;
@@ -129,10 +153,6 @@ export async function PATCH(req: NextRequest, { params }: RouteContext) {
   if (!savingAsDraft) {
     if (!(title ?? owned.title).trim()) {
       return NextResponse.json({ error: 'title is required' }, { status: 422 });
-    }
-    const effectiveVideoUrl = videoUrl === undefined ? owned.videoUrl : videoUrl;
-    if (!parseYouTubeId((effectiveVideoUrl ?? '').trim())) {
-      return NextResponse.json({ error: 'A valid YouTube video URL is required.' }, { status: 422 });
     }
     if ((quizQuestions ?? owned.quizQuestions).length === 0) {
       return NextResponse.json({ error: 'At least one quiz bank question is required.' }, { status: 422 });
@@ -163,6 +183,12 @@ export async function PATCH(req: NextRequest, { params }: RouteContext) {
       return tx.node.update({
         where: { id: nodeId },
         data: {
+          ...(requestedType !== undefined && { nodeType }),
+          ...(nodeType === 'QUIZ_ONLY' && {
+            muxPlaybackId: null,
+            thumbnailUrl: null,
+            lessonNodes: { updateMany: { where: { isRequired: true }, data: { isRequired: false } } },
+          }),
           ...(title !== undefined && { title: title.trim() }),
           ...(summary !== undefined && { summary: summary.trim() || null }),
           ...(videoUrl !== undefined && { videoUrl: (videoUrl ?? '').trim() || null }),
