@@ -26,6 +26,7 @@ export default async function WorkspacePage({ params }: { params: Promise<{ work
         id: true,
         title: true,
         summary: true,
+        nodeType: true,
         tags: true,
         isDraft: true,
         createdAt: true,

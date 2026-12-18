@@ -4,14 +4,17 @@ import styles from './grid.module.css';
 export function EditorTitle({
   href,
   title,
+  badge,
   destination = 'editor',
 }: {
   href: string;
   title: string;
   destination?: string;
+  badge?: string;
 }) {
   return (
     <span className={styles.editorTitle}>
+      {badge && <span className={styles.typeBadge}>{badge}</span>}
       <Link className={styles.titleLink} href={href}>
         {title}
       </Link>

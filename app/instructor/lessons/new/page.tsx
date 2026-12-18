@@ -27,6 +27,7 @@ export default async function NewLessonPage(query: CreationQuery) {
     id: n.id,
     title: n.title,
     summary: n.summary,
+    nodeType: n.nodeType,
     quizBankCount: n._count.quizQuestions,
     quizSelectableCount: selectableQuizQuestionCount(n.quizQuestions),
     checkpointCount: n._count.checkpoints,

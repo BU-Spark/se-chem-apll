@@ -51,7 +51,7 @@ export default function NodeSearchPopup({ nodes, onSelect, onClose }: Props) {
     setPassingPercent('');
     const selectableCount = node.quizSelectableCount ?? node.quizBankCount;
     setQuizQuestionCount(selectableCount > 0 ? String(selectableCount) : '0');
-    setIsRequired(true);
+    setIsRequired(node.nodeType !== 'QUIZ_ONLY');
     setFormError(null);
   }
 
@@ -123,12 +123,20 @@ export default function NodeSearchPopup({ nodes, onSelect, onClose }: Props) {
                   <button type="button" className={styles.popupItem} onClick={() => handlePickNode(node)}>
                     <div className={styles.popupItemTitleRow}>
                       <span className={styles.popupItemTitle}>{node.title}</span>
-                      {node.quizBankCount > 0 && <span className={styles.quizBankBadge}>Quiz bank</span>}
+                      {node.nodeType === 'QUIZ_ONLY' ? (
+                        <span className={styles.quizBankBadge}>Quiz Only</span>
+                      ) : (
+                        node.quizBankCount > 0 && <span className={styles.quizBankBadge}>Quiz bank</span>
+                      )}
                     </div>
                     {node.summary && <span className={styles.popupItemMeta}>{node.summary}</span>}
                     <span className={styles.popupItemMeta}>
-                      {node.checkpointCount} checkpoint{node.checkpointCount !== 1 ? 's' : ''} · {node.quizBankCount}
-                      quiz question{node.quizBankCount !== 1 ? 's' : ''}
+                      {node.nodeType !== 'QUIZ_ONLY' && (
+                        <>
+                          {node.checkpointCount} checkpoint{node.checkpointCount !== 1 ? 's' : ''} ·{' '}
+                        </>
+                      )}
+                      {node.quizBankCount} quiz question{node.quizBankCount !== 1 ? 's' : ''}
                     </span>
                   </button>
                 </li>
@@ -175,10 +183,14 @@ export default function NodeSearchPopup({ nodes, onSelect, onClose }: Props) {
               </label>
             )}
 
-            <label className={styles.popupCheckbox}>
-              <input type="checkbox" checked={isRequired} onChange={(e) => setIsRequired(e.target.checked)} />
-              Foundational
-            </label>
+            {selected.nodeType === 'QUIZ_ONLY' ? (
+              <p className={styles.popupHint}>Quiz Only · Students get two attempts.</p>
+            ) : (
+              <label className={styles.popupCheckbox}>
+                <input type="checkbox" checked={isRequired} onChange={(e) => setIsRequired(e.target.checked)} />
+                Foundational
+              </label>
+            )}
 
             {showEqualMessage && (
               <p className={styles.popupHint}>
