@@ -135,6 +135,16 @@ describe('NewNodePage', () => {
     jest.restoreAllMocks();
   });
 
+  it('keeps the native form.nodeType property available to React during hydration', () => {
+    render(<NewNodePage />);
+    const standard = screen.getByRole<HTMLInputElement>('radio', { name: /Standard/ });
+    const quiz = screen.getByRole<HTMLInputElement>('radio', { name: /Quiz Only/ });
+    expect(standard.name).toBeTruthy();
+    expect(quiz.name).toBe(standard.name);
+    // Browsers expose named form controls as properties, unlike jsdom.
+    expect(standard.form!.elements.namedItem('nodeType')).toBeNull();
+  });
+
   it('publishes a quiz-only node through the shortened wizard', async () => {
     const user = userEvent.setup();
     render(<NewNodePage />);

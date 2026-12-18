@@ -769,13 +769,13 @@ export default function NodeForm({ mode, nodeId, initial, workspaceId, returnTo 
             <fieldset className={styles.typePicker} disabled={saving}>
               <legend className={styles.sectionTitle}>Node type</legend>
               <label>
-                <input type="radio" name="nodeType" checked={!quizOnly} onChange={() => setNodeType('STANDARD')} />
+                <input type="radio" name="nodeFormat" checked={!quizOnly} onChange={() => setNodeType('STANDARD')} />
                 <span>
                   <strong>Standard</strong>Video lesson with optional checkpoints and a quiz
                 </span>
               </label>
               <label>
-                <input type="radio" name="nodeType" checked={quizOnly} onChange={selectQuizOnly} />
+                <input type="radio" name="nodeFormat" checked={quizOnly} onChange={selectQuizOnly} />
                 <span>
                   <strong>Quiz Only</strong>Standalone assessment with summative questions
                 </span>
