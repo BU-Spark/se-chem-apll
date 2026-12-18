@@ -17,6 +17,8 @@ const mockCheckpointDeleteMany = jest.fn();
 const mockQuizDeleteMany = jest.fn();
 const mockUpdate = jest.fn();
 const mockTransaction = jest.fn();
+const mockLock = jest.fn();
+const mockLessonLink = jest.fn();
 const mockFindFirst = jest.fn();
 
 jest.mock('next/server', () => ({
@@ -31,9 +33,6 @@ jest.mock('next/server', () => ({
 jest.mock('@/lib/prisma', () => ({
   prisma: {
     $transaction: (...args: unknown[]) => mockTransaction(...args),
-    node: {
-      findFirst: (...args: unknown[]) => mockFindFirst(...args),
-    },
   },
 }));
 
@@ -83,12 +82,14 @@ describe('PATCH /api/instructor/nodes/[nodeId]', () => {
         },
         checkpointQuestion: { update: mockItemUpdate, createMany: mockItemCreate, deleteMany: mockItemDeleteMany },
         nodeResponse: { deleteMany: mockResponseDeleteMany, count: mockResponseCount },
-        node: { update: mockUpdate },
+        $queryRaw: mockLock,
+        lessonNode: { findFirst: mockLessonLink },
+        node: { findFirst: mockFindFirst, update: mockUpdate },
       })
     );
   });
 
-  it('requires removal of the existing video on conversion and clears foundational settings', async () => {
+  it('requires removal of the existing video on conversion without modifying lesson settings', async () => {
     const change = { nodeType: 'QUIZ_ONLY' };
     expect((await PATCH(patchRequest(change) as never, context)).status).toBe(422);
     expect((await PATCH(patchRequest({ ...change, videoUrl: null }) as never, context)).status).toBe(200);
@@ -96,8 +97,25 @@ describe('PATCH /api/instructor/nodes/[nodeId]', () => {
       nodeType: 'QUIZ_ONLY',
       videoUrl: null,
       muxPlaybackId: null,
-      lessonNodes: { updateMany: { data: { isRequired: false } } },
     });
+    expect(mockUpdate.mock.calls[0][0].data).not.toHaveProperty('lessonNodes');
+    expect(mockLock.mock.invocationCallOrder[0]).toBeLessThan(mockFindFirst.mock.invocationCallOrder[0]);
+  });
+
+  it('blocks conversion before writing if any published lesson has a zero question count', async () => {
+    mockLessonLink.mockResolvedValueOnce({ id: 'link' });
+    const result = await PATCH(
+      patchRequest({ nodeType: 'QUIZ_ONLY', videoUrl: null, checkpoints: [] }) as never,
+      context
+    );
+    expect(result.status).toBe(422);
+    expect(await result.json()).toEqual({ error: expect.stringMatching(/at least one question/) });
+    expect(mockLessonLink).toHaveBeenCalledWith({
+      where: { nodeId: 'node-1', lesson: { isDraft: false }, quizQuestionCount: { lt: 1 } },
+      select: { id: true },
+    });
+    expect(mockCheckpointFindMany).not.toHaveBeenCalled();
+    expect(mockUpdate).not.toHaveBeenCalled();
   });
 
   it('replaces checkpoints and quiz questions', async () => {
@@ -226,7 +244,7 @@ describe('PATCH /api/instructor/nodes/[nodeId]', () => {
     );
 
     expect(response.status).toBe(422);
-    expect(mockTransaction).not.toHaveBeenCalled();
+    expect(mockUpdate).not.toHaveBeenCalled();
   });
 
   it('returns 422 for duplicate checkpoint timestamps', async () => {
@@ -249,7 +267,7 @@ describe('PATCH /api/instructor/nodes/[nodeId]', () => {
     );
 
     expect(response.status).toBe(422);
-    expect(mockTransaction).not.toHaveBeenCalled();
+    expect(mockUpdate).not.toHaveBeenCalled();
   });
 
   it('updates metadata without replacing content when content is omitted', async () => {
@@ -421,12 +439,12 @@ describe('PATCH /api/instructor/nodes/[nodeId]', () => {
   it('returns 422 when video URL is empty or invalid', async () => {
     const response = await PATCH(patchRequest({ videoUrl: '' }) as never, context);
     expect(response.status).toBe(422);
-    expect(mockTransaction).not.toHaveBeenCalled();
+    expect(mockUpdate).not.toHaveBeenCalled();
   });
   it('returns 422 when quiz questions are replaced with an empty list', async () => {
     const response = await PATCH(patchRequest({ quizQuestions: [] }) as never, context);
     expect(response.status).toBe(422);
-    expect(mockTransaction).not.toHaveBeenCalled();
+    expect(mockUpdate).not.toHaveBeenCalled();
   });
 });
 
@@ -463,7 +481,9 @@ describe('untimed checkpoint drafts', () => {
           deleteMany: mockCheckpointDeleteMany,
         },
         checkpointQuestion: { createMany: mockItemCreate },
-        node: { update: mockUpdate },
+        $queryRaw: mockLock,
+        lessonNode: { findFirst: mockLessonLink },
+        node: { findFirst: mockFindFirst, update: mockUpdate },
       })
     );
   });
@@ -480,11 +500,11 @@ describe('untimed checkpoint drafts', () => {
   it('validates stored checkpoints when publishing with omitted content', async () => {
     const response = await PATCH(patchRequest({ isDraft: false }) as never, context);
     expect(response.status).toBe(422);
-    expect(mockTransaction).not.toHaveBeenCalled();
+    expect(mockUpdate).not.toHaveBeenCalled();
   });
-  it('rejects malformed draft items before opening a transaction', async () => {
+  it('rejects malformed draft items before writing', async () => {
     const response = await PATCH(patchRequest({ checkpoints: [{ ...untimed, questions: [null] }] }) as never, context);
     expect(response.status).toBe(422);
-    expect(mockTransaction).not.toHaveBeenCalled();
+    expect(mockUpdate).not.toHaveBeenCalled();
   });
 });

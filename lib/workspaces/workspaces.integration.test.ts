@@ -132,6 +132,61 @@ suite('workspace authorization against PostgreSQL', () => {
     );
     expect(update.status).toBe(422);
   });
+  it('preserves another workspace’s Foundational choices across conversion, reorder and conversion back', async () => {
+    const videoUrl = 'https://youtu.be/dQw4w9WgXcQ';
+    const seed = await prisma.node.create({
+      data: {
+        title: 'Seed',
+        videoUrl,
+        isDraft: false,
+        quizQuestions: { create: { sortOrder: 0, prompt: 'Choose A', options: ['A', 'B'], correctIndices: [0] } },
+      },
+    });
+    const links = [true, false].map((isRequired, sortOrder) => ({
+      nodeId: seed.id,
+      sortOrder,
+      passingPercent: 80,
+      quizQuestionCount: sortOrder,
+      isRequired,
+    }));
+    const saveLesson = (body: unknown) => as(editor, () => patchLesson(req(body, 'PATCH'), lessonContext(lessonId)));
+    const change = (body: unknown) => as(outsider, () => patchNode(req(body, 'PATCH'), nodeContext(seed.id)));
+    const convert = { nodeType: 'QUIZ_ONLY', videoUrl: null };
+    expect(
+      (await saveLesson({ lessonNodes: links, summary: 'Assessment', slug: 'assessment', isDraft: false })).status
+    ).toBe(200);
+    expect((await change(convert)).status).toBe(422);
+    expect(await prisma.node.findUniqueOrThrow({ where: { id: seed.id } })).toMatchObject({
+      nodeType: 'STANDARD',
+      videoUrl,
+    });
+    expect((await saveLesson({ isDraft: true })).status).toBe(200);
+    expect((await change(convert)).status).toBe(200);
+    const readLinks = () => prisma.lessonNode.findMany({ where: { lessonId }, orderBy: { sortOrder: 'asc' } });
+    const saved = await readLinks();
+    expect(saved.map((link) => link.isRequired)).toEqual([true, false]);
+    const reordered = saved.reverse().map((link, sortOrder) => ({
+      instanceId: link.id,
+      nodeId: seed.id,
+      sortOrder,
+      passingPercent: 80,
+      quizQuestionCount: 1,
+      isRequired: false,
+    }));
+    expect((await saveLesson({ lessonNodes: reordered, isDraft: false })).status).toBe(200);
+    expect((await change({ nodeType: 'STANDARD', videoUrl })).status).toBe(200);
+    expect((await readLinks()).map((link) => link.isRequired)).toEqual([false, true]);
+  });
+
+  it('serializes incompatible partial edits to the same draft', async () => {
+    const patch = (body: unknown) => as(editor, () => patchNode(req(body, 'PATCH'), nodeContext(nodeId)));
+    const videoUrl = 'https://youtu.be/dQw4w9WgXcQ';
+    const results = await Promise.all([patch({ nodeType: 'QUIZ_ONLY' }), patch({ videoUrl })]);
+    expect(results.map((r) => r.status).sort()).toEqual([200, 422]);
+    const saved = await prisma.node.findUniqueOrThrow({ where: { id: nodeId } });
+    expect(saved.videoUrl).toBe(saved.nodeType === 'QUIZ_ONLY' ? null : videoUrl);
+  });
+
   it('allows owner, admin, editor and platform admin to read/edit the same node and lesson', async () => {
     for (const user of [owner, admin, editor, platformAdmin]) {
       expect((await as(user, () => getNode(req(null), nodeContext(nodeId)))).status).toBe(200);

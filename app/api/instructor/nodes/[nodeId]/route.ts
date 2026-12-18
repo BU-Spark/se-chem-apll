@@ -1,5 +1,5 @@
 import { nodeLibraryScope } from '@/lib/workspaces/permissions';
-import { assertContentPermission } from '@/lib/workspaces/access';
+import { assertContentPermission, lockNodes } from '@/lib/workspaces/access';
 import { authErrorResponse } from '@/lib/workspaces/http';
 import { saveCheckpoints, CheckpointSaveConflict } from '@/app/utils/saveCheckpoints';
 import { NextRequest, NextResponse } from 'next/server';
@@ -84,20 +84,6 @@ export async function PATCH(req: NextRequest, { params }: RouteContext) {
     quizQuestions?: QuestionPayload[];
     isDraft?: boolean;
   };
-  const owned = await prisma.node.findFirst({
-    where: {
-      id: nodeId,
-      ...nodeLibraryScope(user),
-    },
-    include: nodeInclude,
-  });
-  if (!owned) return NextResponse.json({ error: 'Not found' }, { status: 404 });
-  try {
-    await assertContentPermission(user, owned, 'content.edit');
-  } catch (error) {
-    return authErrorResponse(error);
-  }
-
   if (isDraft !== undefined && typeof isDraft !== 'boolean') {
     return NextResponse.json({ error: 'isDraft must be a boolean' }, { status: 422 });
   }
@@ -123,51 +109,72 @@ export async function PATCH(req: NextRequest, { params }: RouteContext) {
     return NextResponse.json({ error: 'learningObjectives must be an array of strings' }, { status: 422 });
   }
 
-  const replacingCheckpoints = checkpoints !== undefined;
-
-  const savingAsDraft = isDraft ?? owned.isDraft;
-  const nodeType = requestedType === undefined ? (owned.nodeType ?? 'STANDARD') : requestedType;
-  const formatError = validateNodeFormat({
-    nodeType,
-    muxPlaybackId,
-    videoUrl: videoUrl === undefined ? owned.videoUrl : videoUrl,
-    checkpoints: checkpoints ?? owned.checkpoints,
-    learningObjectives: learningObjectives ?? owned.learningObjectives,
-    isDraft: savingAsDraft,
-  });
-  if (formatError) return NextResponse.json({ error: formatError }, { status: 422 });
-  {
-    const effectiveCheckpoints = checkpoints ?? owned.checkpoints;
-    const effectiveQuizQuestions = quizQuestions ?? owned.quizQuestions;
-    const contentError = validateNodeContent(
-      {
-        checkpoints: effectiveCheckpoints,
-        quizQuestions: effectiveQuizQuestions,
-      },
-      savingAsDraft ? 'draft' : 'publish'
-    );
-    if (contentError) {
-      return NextResponse.json({ error: contentError }, { status: 422 });
-    }
-  }
-  if (!savingAsDraft) {
-    if (!(title ?? owned.title).trim()) {
-      return NextResponse.json({ error: 'title is required' }, { status: 422 });
-    }
-    if ((quizQuestions ?? owned.quizQuestions).length === 0) {
-      return NextResponse.json({ error: 'At least one quiz bank question is required.' }, { status: 422 });
-    }
-  }
-
-  const quizContent = (questions: QuestionPayload[]) =>
-    JSON.stringify(questions.map((q) => [q.sortOrder, questionContentKey(q)]));
-  const replacingQuizQuestions =
-    quizQuestions !== undefined && quizContent(quizQuestions) !== quizContent(owned.quizQuestions);
-
-  let node;
   try {
-    node = await prisma.$transaction(async (tx) => {
-      if (replacingCheckpoints) await saveCheckpoints(tx, nodeId, checkpoints!);
+    return await prisma.$transaction(async (tx) => {
+      // Partial edits must validate omitted fields against the row this transaction will update.
+      await lockNodes(tx, [nodeId]);
+      const owned = await tx.node.findFirst({
+        where: { id: nodeId, ...nodeLibraryScope(user) },
+        include: nodeInclude,
+      });
+      if (!owned) return NextResponse.json({ error: 'Not found' }, { status: 404 });
+      await assertContentPermission(user, owned, 'content.edit', tx);
+
+      const savingAsDraft = isDraft ?? owned.isDraft;
+      const nodeType = requestedType === undefined ? (owned.nodeType ?? 'STANDARD') : requestedType;
+      const formatError = validateNodeFormat({
+        nodeType,
+        muxPlaybackId,
+        videoUrl: videoUrl === undefined ? owned.videoUrl : videoUrl,
+        checkpoints: checkpoints ?? owned.checkpoints,
+        learningObjectives: learningObjectives ?? owned.learningObjectives,
+        isDraft: savingAsDraft,
+      });
+      if (formatError) return NextResponse.json({ error: formatError }, { status: 422 });
+      {
+        const effectiveCheckpoints = checkpoints ?? owned.checkpoints;
+        const effectiveQuizQuestions = quizQuestions ?? owned.quizQuestions;
+        const contentError = validateNodeContent(
+          {
+            checkpoints: effectiveCheckpoints,
+            quizQuestions: effectiveQuizQuestions,
+          },
+          savingAsDraft ? 'draft' : 'publish'
+        );
+        if (contentError) {
+          return NextResponse.json({ error: contentError }, { status: 422 });
+        }
+      }
+      if (!savingAsDraft) {
+        if (!(title ?? owned.title).trim()) {
+          return NextResponse.json({ error: 'title is required' }, { status: 422 });
+        }
+        if ((quizQuestions ?? owned.quizQuestions).length === 0) {
+          return NextResponse.json({ error: 'At least one quiz bank question is required.' }, { status: 422 });
+        }
+      }
+
+      const quizContent = (questions: QuestionPayload[]) =>
+        JSON.stringify(questions.map((q) => [q.sortOrder, questionContentKey(q)]));
+      const replacingQuizQuestions =
+        quizQuestions !== undefined && quizContent(quizQuestions) !== quizContent(owned.quizQuestions);
+
+      if (nodeType === 'QUIZ_ONLY' && (owned.nodeType !== 'QUIZ_ONLY' || (owned.isDraft && !savingAsDraft))) {
+        const invalidLink = await tx.lessonNode.findFirst({
+          where: { nodeId, lesson: { isDraft: false }, quizQuestionCount: { lt: 1 } },
+          select: { id: true },
+        });
+        if (invalidLink)
+          return NextResponse.json(
+            {
+              error:
+                'Select at least one question for this node in every published lesson before switching to Quiz Only.',
+            },
+            { status: 422 }
+          );
+      }
+
+      if (checkpoints !== undefined) await saveCheckpoints(tx, nodeId, checkpoints);
 
       if (replacingQuizQuestions) {
         await tx.quizQuestion.deleteMany({ where: { nodeId } });
@@ -180,14 +187,13 @@ export async function PATCH(req: NextRequest, { params }: RouteContext) {
           ? undefined
           : learningObjectives.map((item) => item.trim()).filter((item) => item.length > 0);
 
-      return tx.node.update({
+      const node = await tx.node.update({
         where: { id: nodeId },
         data: {
           ...(requestedType !== undefined && { nodeType }),
           ...(nodeType === 'QUIZ_ONLY' && {
             muxPlaybackId: null,
             thumbnailUrl: null,
-            lessonNodes: { updateMany: { where: { isRequired: true }, data: { isRequired: false } } },
           }),
           ...(title !== undefined && { title: title.trim() }),
           ...(summary !== undefined && { summary: summary.trim() || null }),
@@ -203,12 +209,12 @@ export async function PATCH(req: NextRequest, { params }: RouteContext) {
         },
         include: nodeInclude,
       });
+      return NextResponse.json(node);
     });
   } catch (error) {
     if (error instanceof CheckpointSaveConflict) return NextResponse.json({ error: error.message }, { status: 409 });
-    throw error;
+    return authErrorResponse(error);
   }
-  return NextResponse.json(node);
 }
 
 // DELETE /api/instructor/nodes/[nodeId]

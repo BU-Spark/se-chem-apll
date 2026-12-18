@@ -65,6 +65,7 @@ export async function PATCH(req: NextRequest, { params }: RouteContext) {
     description?: string | null;
     estimatedMinutes?: number | null;
     lessonNodes?: Array<{
+      instanceId?: string;
       nodeId: string;
       sortOrder: number;
       passingPercent?: number;
@@ -158,6 +159,8 @@ export async function PATCH(req: NextRequest, { params }: RouteContext) {
       const settings = await lessonNodeSettings(tx, effectiveLessonNodes, savingAsDraft);
       if (settings.error) return NextResponse.json({ error: settings.error }, { status: 422 });
 
+      // Quiz-only hides Foundational. Preserve the lesson's choice for each existing occurrence.
+      const savedLinks = new Map(owned.lessonNodes.map((link) => [link.id, link]));
       const updated = await tx.lesson.update({
         where: { id: lessonId },
         data: {
@@ -170,13 +173,20 @@ export async function PATCH(req: NextRequest, { params }: RouteContext) {
           ...(lessonNodes !== undefined && {
             lessonNodes: {
               deleteMany: {},
-              create: lessonNodes.map((ln) => ({
-                nodeId: ln.nodeId,
-                sortOrder: ln.sortOrder,
-                passingPercent: ln.passingPercent ?? 0,
-                quizQuestionCount: ln.quizQuestionCount ?? 0,
-                isRequired: !settings.quizOnlyIds.has(ln.nodeId) && (ln.isRequired ?? true),
-              })),
+              create: lessonNodes.map((ln) => {
+                const saved = ln.instanceId
+                  ? savedLinks.get(ln.instanceId)
+                  : owned.lessonNodes.find((link) => link.nodeId === ln.nodeId && link.sortOrder === ln.sortOrder);
+                return {
+                  nodeId: ln.nodeId,
+                  sortOrder: ln.sortOrder,
+                  passingPercent: ln.passingPercent ?? 0,
+                  quizQuestionCount: ln.quizQuestionCount ?? 0,
+                  isRequired: settings.quizOnlyIds.has(ln.nodeId)
+                    ? saved?.nodeId === ln.nodeId && saved.isRequired
+                    : (ln.isRequired ?? true),
+                };
+              }),
             },
           }),
         },

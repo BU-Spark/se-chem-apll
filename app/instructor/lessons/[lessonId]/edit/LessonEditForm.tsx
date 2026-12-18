@@ -160,6 +160,7 @@ export default function LessonEditForm({
           description: description || null,
           estimatedMinutes: estimatedMinutes ? Number(estimatedMinutes) : null,
           lessonNodes: lessonNodes.map((entry, idx) => ({
+            instanceId: entry.instanceId,
             nodeId: entry.nodeId,
             sortOrder: idx,
             passingPercent: Number(entry.passingPercent),
