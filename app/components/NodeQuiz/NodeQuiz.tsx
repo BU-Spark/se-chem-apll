@@ -85,9 +85,14 @@ export default function NodeQuiz({
     return (
       <NodeScreenFrame closeHref={lessonHref}>
         {error ? (
-          <p role="alert" className={screen.error}>
-            {error}
-          </p>
+          <>
+            <p role="alert" className={screen.error}>
+              {error}
+            </p>
+            <button type="button" className={buttons.primary} onClick={start} disabled={busy}>
+              Try again
+            </button>
+          </>
         ) : (
           <p>Loading quiz…</p>
         )}

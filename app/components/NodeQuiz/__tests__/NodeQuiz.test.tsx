@@ -101,6 +101,31 @@ describe('NodeQuiz', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent('This badge deadline has passed.');
   });
 
+  it('retries a failed automatic start with the same request key', async () => {
+    const fetchMock = mockApi(
+      { ok: false, body: { error: 'Temporarily unavailable' } },
+      { ok: true, body: { id: 'attempt-1', questions } }
+    );
+    render(
+      <NodeQuiz
+        courseLessonId="cl-1"
+        lessonNodeId="ln1"
+        nodeTitle="Atoms"
+        lessonHref="/lesson"
+        doneHref="/node"
+        startImmediately
+      />
+    );
+    expect(await screen.findByRole('alert')).toHaveTextContent('Temporarily unavailable');
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    global.crypto.randomUUID = () => '00000000-0000-4000-8000-000000000001';
+    await userEvent.click(screen.getByRole('button', { name: 'Try again' }));
+    expect(await screen.findByText('Which is a solid?')).toBeInTheDocument();
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(sentBody(fetchMock, 1)).toEqual(sentBody(fetchMock, 0));
+  });
+
   it('starts right away when retaking the quiz', async () => {
     const fetchMock = mockApi({ ok: true, body: { id: 'attempt-2', questions } });
     render(
