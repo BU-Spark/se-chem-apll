@@ -155,6 +155,53 @@ it('copies nodes with question banks and appends source settings to a lesson', a
   expect(db.node.create).toHaveBeenCalledTimes(1);
   expect(db.lesson.create).not.toHaveBeenCalled();
 });
+it.each([false, true])(
+  'only permits inheriting zero quiz questions in a draft destination (draft=%s)',
+  async (isDraft) => {
+    const node = { ...copyNodeFixture, nodeType: 'QUIZ_ONLY', videoUrl: null, checkpoints: [] };
+    const lesson = {
+      ...copyLessonFixture,
+      isDraft: true,
+      lessonNodes: [{ ...copyLessonFixture.lessonNodes[0], node, quizQuestionCount: 0 }],
+    };
+    (db.course.findUnique as jest.Mock).mockResolvedValue({ courseLessons: [{ ...source.courseLessons[0], lesson }] });
+    (db.node.findMany as jest.Mock).mockResolvedValue([node]);
+    (db.lesson.findFirst as jest.Mock).mockResolvedValue({ id: 'destination', isDraft, lessonNodes: [] });
+    const result = await POST(
+      request({ mode: 'nodes', sourceCourseId: 'source', nodeIds: [node.id], destinationId: 'destination' })
+    );
+    if (isDraft) {
+      expect(result.status).toBe(201);
+      expect((db.lesson.update as jest.Mock).mock.calls[0][0].data.lessonNodes.create[0]).toMatchObject({
+        quizQuestionCount: 0,
+        isRequired: false,
+      });
+    } else {
+      expect(result.status).toBe(422);
+      expect(db.node.create).not.toHaveBeenCalled();
+      expect(db.lesson.update).not.toHaveBeenCalled();
+    }
+  }
+);
+
+it('rejects a published lesson copy containing an empty quiz-only link', async () => {
+  const link = copyLessonFixture.lessonNodes[0];
+  (db.lesson.findMany as jest.Mock).mockResolvedValue([
+    {
+      ...copyLessonFixture,
+      lessonNodes: [
+        {
+          ...link,
+          node: { ...link.node, nodeType: 'QUIZ_ONLY' },
+          quizQuestionCount: 0,
+        },
+      ],
+    },
+  ]);
+  expect((await POST(request({ mode: 'lessons', lessonIds: [copyLessonFixture.id] }))).status).toBe(422);
+  expect(db.lesson.create).not.toHaveBeenCalled();
+});
+
 it('allows standalone library copies of draft nodes but rejects attaching them to lessons', async () => {
   (db.node.findMany as jest.Mock).mockResolvedValue([{ ...copyNodeFixture, isDraft: true }]);
   expect((await POST(request({ mode: 'nodes', nodeIds: ['node-old'] }))).status).toBe(201);

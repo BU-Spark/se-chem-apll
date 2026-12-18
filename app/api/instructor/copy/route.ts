@@ -1,3 +1,4 @@
+import { invalidQuizOnlyCount } from '@/lib/lessonNodeSettings';
 import { nodeLibraryScope, lessonLibraryScope } from '@/lib/workspaces/permissions';
 import { creationWorkspace, assertContentPermission, lockLessons } from '@/lib/workspaces/access';
 import { AuthError } from '@/lib/auth/policy';
@@ -133,6 +134,31 @@ export async function POST(req: NextRequest) {
         return fail('Draft content cannot be copied into a course.');
       if (destinationLesson && nodes.some((node) => node.isDraft))
         return fail('Draft nodes cannot be added to a lesson.');
+      const sourceLinks = source?.courseLessons.flatMap((row) => row.lesson.lessonNodes);
+      const links = destinationLesson
+        ? nodes.map((node) => {
+            const settings = sourceLinks?.find((entry) => entry.nodeId === node.id);
+            return {
+              node,
+              passingPercent: settings?.passingPercent ?? 80,
+              quizQuestionCount: settings?.quizQuestionCount ?? selectableQuizQuestionCount(node.quizQuestions),
+              isRequired: node.nodeType !== 'QUIZ_ONLY' && (settings?.isRequired ?? true),
+            };
+          })
+        : [];
+      if (
+        (destinationLesson &&
+          links.some((link) =>
+            invalidQuizOnlyCount(link.node.nodeType === 'QUIZ_ONLY', link.quizQuestionCount, destinationLesson.isDraft)
+          )) ||
+        lessons.some((lesson) =>
+          lesson.lessonNodes.some((link) =>
+            invalidQuizOnlyCount(link.node.nodeType === 'QUIZ_ONLY', link.quizQuestionCount, lesson.isDraft)
+          )
+        )
+      )
+        return fail('Select at least one question for each quiz-only node before copying into a published lesson.');
+
       const copy = buildContentCopy(lessons, nodes, user.clerkUserId);
       for (const data of copy.nodeData) Object.assign(data, { workspaceId: targetWorkspaceId });
       for (const data of copy.lessonData) Object.assign(data, { workspaceId: targetWorkspaceId });
@@ -205,18 +231,11 @@ export async function POST(req: NextRequest) {
             where: { id: destinationLesson.id },
             data: {
               lessonNodes: {
-                create: nodes.map((node, index) => {
-                  const settings = source?.courseLessons
-                    .flatMap((row) => row.lesson.lessonNodes)
-                    .find((entry) => entry.nodeId === node.id);
-                  return {
-                    nodeId: copy.nodeIds.get(node.id)!,
-                    sortOrder: offset + index,
-                    passingPercent: settings?.passingPercent ?? 80,
-                    quizQuestionCount: settings?.quizQuestionCount ?? selectableQuizQuestionCount(node.quizQuestions),
-                    isRequired: node.nodeType !== 'QUIZ_ONLY' && (settings?.isRequired ?? true),
-                  };
-                }),
+                create: links.map(({ node, ...settings }, index) => ({
+                  ...settings,
+                  nodeId: copy.nodeIds.get(node.id)!,
+                  sortOrder: offset + index,
+                })),
               },
             },
           })
