@@ -51,33 +51,40 @@ export default async function EditNodePage({ params }: Props) {
         <section className={formStyles.section}>
           <h2 className={formStyles.sectionTitle}>Node details</h2>
           <p>{node.summary}</p>
-          {node.videoUrl && (
-            <a className={workspaceStyles.backLink} href={node.videoUrl}>
-              Watch video
-            </a>
-          )}
-          <h3 className={formStyles.sectionTitle}>Learning objectives</h3>
-          <ul className={workspaceStyles.objectives}>
-            {node.learningObjectives.map((objective, i) => (
-              <li key={i}>{objective}</li>
-            ))}
-          </ul>
+          {node.nodeType === 'QUIZ_ONLY' && <strong>Quiz Only</strong>}
         </section>
-        <section className={formStyles.section}>
-          <h2 className={formStyles.sectionTitle}>Checkpoints</h2>
-          {node.checkpoints.map((checkpoint) => (
-            <section key={checkpoint.id}>
-              <h3 className={formStyles.sectionTitle}>{checkpoint.checkpointKey}</h3>
-              {checkpoint.questions.map((q) =>
-                q.kind === 'NOTE' ? (
-                  <MarkdownPreview key={q.id} content={q.prompt} />
-                ) : (
-                  <QuestionPreview key={q.id} question={dbQuestionToAuthoring(q)} />
-                )
+        {node.nodeType !== 'QUIZ_ONLY' && (
+          <>
+            <section className={formStyles.section}>
+              {node.videoUrl && (
+                <a className={workspaceStyles.backLink} href={node.videoUrl}>
+                  Watch video
+                </a>
               )}
+              <h3 className={formStyles.sectionTitle}>Learning objectives</h3>
+              <ul className={workspaceStyles.objectives}>
+                {node.learningObjectives.map((objective, i) => (
+                  <li key={i}>{objective}</li>
+                ))}
+              </ul>
             </section>
-          ))}
-        </section>
+            <section className={formStyles.section}>
+              <h2 className={formStyles.sectionTitle}>Checkpoints</h2>
+              {node.checkpoints.map((checkpoint) => (
+                <section key={checkpoint.id}>
+                  <h3 className={formStyles.sectionTitle}>{checkpoint.checkpointKey}</h3>
+                  {checkpoint.questions.map((q) =>
+                    q.kind === 'NOTE' ? (
+                      <MarkdownPreview key={q.id} content={q.prompt} />
+                    ) : (
+                      <QuestionPreview key={q.id} question={dbQuestionToAuthoring(q)} />
+                    )
+                  )}
+                </section>
+              ))}
+            </section>
+          </>
+        )}
         <section className={formStyles.section}>
           <h2 className={formStyles.sectionTitle}>Quiz bank</h2>
           {node.quizQuestions.map((q) => (
@@ -93,6 +100,8 @@ export default async function EditNodePage({ params }: Props) {
       returnTo={`/workspaces/${workspaceId}`}
       node={{
         id: node.id,
+        nodeType: node.nodeType,
+        hasMuxVideo: Boolean(node.muxPlaybackId),
         isDraft: node.isDraft,
         title: node.title,
         summary: node.summary ?? '',

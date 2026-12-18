@@ -5,6 +5,7 @@ import styles from './LessonRoadmapBuilder.module.css';
 
 interface Props {
   title: string;
+  quizOnly: boolean;
   quizBankCount: number;
   quizSelectableCount?: number;
   initialPassingPercent: string;
@@ -16,6 +17,7 @@ interface Props {
 
 export default function NodeEditPopup({
   title,
+  quizOnly,
   quizBankCount,
   quizSelectableCount,
   initialPassingPercent,
@@ -26,7 +28,7 @@ export default function NodeEditPopup({
 }: Props) {
   const [passingPercent, setPassingPercent] = useState(initialPassingPercent);
   const [quizQuestionCount, setQuizQuestionCount] = useState(initialQuizQuestionCount);
-  const [isRequired, setIsRequired] = useState(initialIsRequired);
+  const [isRequired, setIsRequired] = useState(!quizOnly && initialIsRequired);
   const [formError, setFormError] = useState<string | null>(null);
   const selectableCount = quizSelectableCount ?? quizBankCount;
 
@@ -121,10 +123,14 @@ export default function NodeEditPopup({
             </label>
           )}
 
-          <label className={styles.popupCheckbox}>
-            <input type="checkbox" checked={isRequired} onChange={(e) => setIsRequired(e.target.checked)} />
-            Foundational
-          </label>
+          {quizOnly ? (
+            <p className={styles.popupHint}>Quiz Only · Students get two attempts.</p>
+          ) : (
+            <label className={styles.popupCheckbox}>
+              <input type="checkbox" checked={isRequired} onChange={(e) => setIsRequired(e.target.checked)} />
+              Foundational
+            </label>
+          )}
 
           {showEqualMessage && (
             <p className={styles.popupHint}>

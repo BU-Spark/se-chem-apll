@@ -1,6 +1,7 @@
 import type { FilterModel } from 'ag-grid-community';
 import { parseGridFilters } from './gridFilterState';
 export interface NodeListItem {
+  nodeType?: import('@prisma/client').NodeType;
   canEdit?: boolean;
   workspaceId?: string | null;
   workspace?: { name: string } | null;

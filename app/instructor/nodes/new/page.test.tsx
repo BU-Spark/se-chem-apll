@@ -135,6 +135,44 @@ describe('NewNodePage', () => {
     jest.restoreAllMocks();
   });
 
+  it('keeps the native form.nodeType property available to React during hydration', () => {
+    render(<NewNodePage />);
+    const standard = screen.getByRole<HTMLInputElement>('radio', { name: /Standard/ });
+    const quiz = screen.getByRole<HTMLInputElement>('radio', { name: /Quiz Only/ });
+    expect(standard.name).toBeTruthy();
+    expect(quiz.name).toBe(standard.name);
+    // Browsers expose named form controls as properties, unlike jsdom.
+    expect(standard.form!.elements.namedItem('nodeType')).toBeNull();
+  });
+
+  it('publishes a quiz-only node through the shortened wizard', async () => {
+    const user = userEvent.setup();
+    render(<NewNodePage />);
+    await user.click(screen.getByRole('radio', { name: /Quiz Only/ }));
+    expect(screen.queryByLabelText(/Video URL/)).not.toBeInTheDocument();
+    expect(screen.queryByText('Learning objectives')).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Checkpoints/ })).not.toBeInTheDocument();
+    await user.type(screen.getByLabelText(/Title/), 'Boot camp assessment');
+    await user.click(screen.getByRole('button', { name: 'Next' }));
+    await user.click(screen.getByRole('button', { name: 'Next' }));
+    expect(screen.getByText(/Add at least one quiz bank question/)).toBeInTheDocument();
+    await user.type(screen.getByLabelText('Draft quiz prompt'), 'Select X');
+    await user.type(screen.getByLabelText('Draft quiz choice 1'), 'X');
+    await user.type(screen.getByLabelText('Draft quiz choice 2'), 'Y');
+    await user.click(screen.getByRole('button', { name: 'Commit draft' }));
+    await user.click(screen.getByRole('button', { name: 'Next' }));
+    expect(screen.queryByText(/video|checkpoint|learning objectives/i)).not.toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Create node' }));
+    expect(JSON.parse((global.fetch as jest.Mock).mock.calls[0][1].body)).toMatchObject({
+      nodeType: 'QUIZ_ONLY',
+      videoUrl: null,
+      checkpoints: [],
+      learningObjectives: [],
+      isDraft: false,
+      quizQuestions: [{ prompt: 'Select X' }],
+    });
+  });
+
   it('keeps later steps locked until they are reached during creation', async () => {
     const user = userEvent.setup();
     render(<NewNodePage />);

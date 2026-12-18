@@ -1,3 +1,4 @@
+import { lessonNodeSettings } from '@/lib/lessonNodeSettings';
 import { lessonLibraryScope } from '@/lib/workspaces/permissions';
 import { creationWorkspace } from '@/lib/workspaces/access';
 import { authErrorResponse } from '@/lib/workspaces/http';
@@ -138,15 +139,9 @@ export async function POST(req: NextRequest) {
             { error: 'Nodes must be accessible and belong to this workspace or the seed library.' },
             { status: 403 }
           );
-
-        const draftNode = await tx.node.findFirst({
-          where: { id: { in: nodeIds }, isDraft: true },
-          select: { id: true },
-        });
-        if (draftNode) {
-          return NextResponse.json({ error: 'Draft nodes cannot be added to a lesson.' }, { status: 422 });
-        }
       }
+      const settings = await lessonNodeSettings(tx, lessonNodes ?? [], isDraft);
+      if (settings.error) return NextResponse.json({ error: settings.error }, { status: 422 });
 
       const lesson = await tx.lesson.create({
         data: {
@@ -164,7 +159,7 @@ export async function POST(req: NextRequest) {
               sortOrder: ln.sortOrder,
               passingPercent: ln.passingPercent ?? 0,
               quizQuestionCount: ln.quizQuestionCount ?? 0,
-              isRequired: ln.isRequired ?? true,
+              isRequired: !settings.quizOnlyIds.has(ln.nodeId) && (ln.isRequired ?? true),
             })),
           },
         },

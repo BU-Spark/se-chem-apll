@@ -88,6 +88,18 @@ describe('PATCH /api/instructor/nodes/[nodeId]', () => {
     );
   });
 
+  it('requires removal of the existing video on conversion and clears foundational settings', async () => {
+    const change = { nodeType: 'QUIZ_ONLY' };
+    expect((await PATCH(patchRequest(change) as never, context)).status).toBe(422);
+    expect((await PATCH(patchRequest({ ...change, videoUrl: null }) as never, context)).status).toBe(200);
+    expect(mockUpdate.mock.calls[0][0].data).toMatchObject({
+      nodeType: 'QUIZ_ONLY',
+      videoUrl: null,
+      muxPlaybackId: null,
+      lessonNodes: { updateMany: { data: { isRequired: false } } },
+    });
+  });
+
   it('replaces checkpoints and quiz questions', async () => {
     const response = await PATCH(
       patchRequest({

@@ -4,6 +4,7 @@ export interface PaletteNode {
   id: string;
   title: string;
   summary: string | null;
+  nodeType?: import('@prisma/client').NodeType;
   quizBankCount: number;
   /** Raw bank size is used as a fallback for older callers and fixtures. */
   quizSelectableCount?: number;
@@ -17,6 +18,7 @@ export interface LessonNodeEntry {
   passingPercent: string;
   quizQuestionCount: string;
   isRequired: boolean;
+  nodeType?: import('@prisma/client').NodeType;
   quizBankCount: number;
   quizSelectableCount?: number;
 }

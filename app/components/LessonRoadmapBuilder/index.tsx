@@ -44,6 +44,7 @@ interface Props {
 }
 
 interface RoadmapNodeData {
+  nodeType?: LessonNodeEntry['nodeType'];
   label: string;
   passingPercent: string;
   quizQuestionCount: string;
@@ -73,7 +74,11 @@ function RoadmapNode({ id, data }: NodeProps & { data: RoadmapNodeData }) {
       <div className={styles.graphNodeMeta}>
         {data.passingPercent !== '' && <span className={styles.graphNodeChip}>{data.passingPercent}%</span>}
         {data.quizBankCount > 0 && <span className={styles.graphNodeChip}>{data.quizQuestionCount} Q</span>}
-        {data.isRequired && <span className={styles.graphNodeFoundational}>Foundational</span>}
+        {data.nodeType === 'QUIZ_ONLY' ? (
+          <span className={styles.graphNodeFoundational}>Quiz Only</span>
+        ) : (
+          data.isRequired && <span className={styles.graphNodeFoundational}>Foundational</span>
+        )}
       </div>
       <Handle type="source" position={Position.Bottom} />
     </div>
@@ -144,6 +149,7 @@ function toXYNodes(nodes: LessonNodeEntry[]): XYNode[] {
     position: { x: 220 * (i % 4), y: 130 * Math.floor(i / 4) },
     data: {
       label: n.title,
+      nodeType: n.nodeType,
       passingPercent: n.passingPercent,
       quizQuestionCount: n.quizQuestionCount,
       isRequired: n.isRequired,
@@ -267,6 +273,7 @@ function LessonRoadmapBuilderInner({ availableNodes, lessonNodes, edges, onEdges
           position,
           data: {
             label: n.title,
+            nodeType: n.nodeType,
             onDelete: deleteLessonNode,
             passingPercent: n.passingPercent,
             quizQuestionCount: n.quizQuestionCount,
@@ -339,6 +346,7 @@ function LessonRoadmapBuilderInner({ availableNodes, lessonNodes, edges, onEdges
         {
           instanceId,
           nodeId: node.id,
+          nodeType: node.nodeType,
           title: node.title,
           passingPercent,
           quizQuestionCount,
@@ -432,6 +440,7 @@ function LessonRoadmapBuilderInner({ availableNodes, lessonNodes, edges, onEdges
         {editingNode && (
           <NodeEditPopup
             title={editingNode.title}
+            quizOnly={editingNode.nodeType === 'QUIZ_ONLY'}
             quizBankCount={editingNode.quizBankCount}
             quizSelectableCount={editingNode.quizSelectableCount}
             initialPassingPercent={editingNode.passingPercent}

@@ -1,3 +1,4 @@
+import { parseYouTubeId } from './youtube';
 import { getMultipleChoiceChoices, validateMultipleChoiceAnswers } from '@/app/utils/multipleChoice';
 import { parseShortAnswerOptions, validateShortAnswerOptions } from '@/app/utils/shortAnswer';
 import { validateCheckpointTimestamps } from '@/app/utils/questionTimestamps';
@@ -39,6 +40,30 @@ export type NodeContentPayload = {
   checkpoints?: CheckpointPayload[];
   quizQuestions?: QuestionPayload[];
 };
+
+export function validateNodeFormat({
+  nodeType,
+  videoUrl,
+  muxPlaybackId,
+  checkpoints,
+  learningObjectives,
+  isDraft,
+}: {
+  nodeType: unknown;
+  videoUrl?: string | null;
+  muxPlaybackId?: unknown;
+  checkpoints?: unknown[];
+  learningObjectives?: string[];
+  isDraft: boolean;
+}): string | null {
+  if (nodeType === 'QUIZ_ONLY') {
+    if (videoUrl?.trim() || muxPlaybackId || checkpoints?.length || learningObjectives?.length)
+      return 'Quiz-only nodes cannot include video, checkpoints, or learning objectives.';
+  } else if (nodeType === 'STANDARD') {
+    if (!isDraft && !parseYouTubeId((videoUrl ?? '').trim())) return 'A valid YouTube video URL is required.';
+  } else return 'Invalid node type.';
+  return null;
+}
 
 export const nodeInclude = {
   checkpoints: {

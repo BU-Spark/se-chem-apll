@@ -6,7 +6,7 @@ jest.mock('@/lib/auth/identity', () => ({
 }));
 import { POST } from './route';
 
-const mockNodeFindFirst = jest.fn();
+const mockNodeFindMany = jest.fn();
 const mockLessonCreate = jest.fn();
 const mockLessonFindUnique = jest.fn();
 const mockEdgeCreateMany = jest.fn();
@@ -24,7 +24,7 @@ jest.mock('@/lib/prisma', () => ({
   prisma: {
     $transaction: (work: (tx: unknown) => unknown) => work(prisma),
     $queryRaw: jest.fn().mockResolvedValue([]),
-    node: { findFirst: (...args: unknown[]) => mockNodeFindFirst(...args) },
+    node: { findMany: (...args: unknown[]) => mockNodeFindMany(...args) },
     lesson: {
       create: (...args: unknown[]) => mockLessonCreate(...args),
       findUnique: (...args: unknown[]) => mockLessonFindUnique(...args),
@@ -41,7 +41,7 @@ describe('POST /api/instructor/lessons', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     mockGetAppUser.mockResolvedValue(appUser({ clerkUserId: 'instructor-1' }));
-    mockNodeFindFirst.mockResolvedValue(null);
+    mockNodeFindMany.mockResolvedValue([]);
     mockLessonCreate.mockResolvedValue({ id: 'lesson-1', lessonNodes: [] });
     mockLessonFindUnique.mockResolvedValue({ id: 'lesson-1', lessonNodes: [], lessonNodeEdges: [] });
   });
@@ -74,8 +74,22 @@ describe('POST /api/instructor/lessons', () => {
     expect(mockLessonCreate).not.toHaveBeenCalled();
   });
 
+  it('uses the stored quiz-only type for lesson settings', async () => {
+    mockNodeFindMany.mockResolvedValue([{ id: 'quiz', nodeType: 'QUIZ_ONLY', isDraft: false }]);
+    const lesson = { title: 'Test', slug: 'test', summary: 'Summary' };
+    const entry = { nodeId: 'quiz', sortOrder: 0, isRequired: true, passingPercent: 80 };
+    const create = (quizQuestionCount: number) =>
+      POST(postRequest({ ...lesson, lessonNodes: [{ ...entry, quizQuestionCount }] }) as never);
+    expect((await create(0)).status).toBe(422);
+    expect((await create(1)).status).toBe(201);
+    expect(mockLessonCreate.mock.calls[0][0].data.lessonNodes.create[0]).toMatchObject({
+      isRequired: false,
+      quizQuestionCount: 1,
+    });
+  });
+
   it('rejects importing a draft node', async () => {
-    mockNodeFindFirst.mockResolvedValue({ id: 'node-draft' });
+    mockNodeFindMany.mockResolvedValue([{ id: 'node-draft', isDraft: true }]);
 
     const response = await POST(
       postRequest({
@@ -91,9 +105,9 @@ describe('POST /api/instructor/lessons', () => {
 
     expect(response.status).toBe(422);
     expect(await response.json()).toEqual({ error: 'Draft nodes cannot be added to a lesson.' });
-    expect(mockNodeFindFirst).toHaveBeenCalledWith({
-      where: { id: { in: ['node-draft'] }, isDraft: true },
-      select: { id: true },
+    expect(mockNodeFindMany).toHaveBeenCalledWith({
+      where: { id: { in: ['node-draft'] } },
+      select: { id: true, isDraft: true, nodeType: true },
     });
     expect(mockLessonCreate).not.toHaveBeenCalled();
   });

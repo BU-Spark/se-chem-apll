@@ -266,7 +266,7 @@ async function loadWork(tx: Prisma.TransactionClient, progressId: string | undef
     : nodes.length === 0
       ? 'This lesson has no nodes yet.'
       : !evaluation.ready
-        ? 'Finish every node and its required video questions before submitting. Updated nodes can be reopened from the roadmap.'
+        ? 'Finish every node before submitting. Updated nodes can be reopened from the roadmap.'
         : null;
   // Content and assignment identity prevent reuse for different work. The digest fits
   // the API key limit and is stable across reloads, tabs, retries and task ordering.
@@ -490,9 +490,7 @@ export async function submitLesson(studentId: string, assignmentId: string, key:
         throw new SubmissionError('Your work has changed. Reload the lesson and retry submission.', 409);
     }
     if (state.work.some((w) => !w.attempt))
-      throw new SubmissionError(
-        'Complete every quiz and checkpoint, and review nodes without questions, before submitting.'
-      );
+      throw new SubmissionError('Complete every required task before submitting.');
     return createSubmission(tx, assignment, progress, state.work, key, now);
   });
 }

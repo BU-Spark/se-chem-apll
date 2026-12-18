@@ -17,6 +17,8 @@ export default function NodeEditForm({ node, workspaceId, returnTo }: Props) {
       mode="edit"
       nodeId={node.id}
       initial={{
+        nodeType: node.nodeType,
+        hasMuxVideo: node.hasMuxVideo,
         isDraft: node.isDraft,
         title: node.title,
         summary: node.summary,

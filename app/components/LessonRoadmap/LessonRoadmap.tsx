@@ -11,7 +11,7 @@ export default function LessonRoadmap({
   edges,
   nodeHref,
 }: {
-  nodes: Pick<RoadmapNodeData, 'id' | 'title' | 'isFoundational' | 'status' | 'canOpen'>[];
+  nodes: Pick<RoadmapNodeData, 'id' | 'title' | 'isFoundational' | 'quizOnly' | 'status' | 'canOpen'>[];
   edges: RoadmapEdge[];
   // Link for a node the student can open.
   nodeHref: (nodeId: string) => string;
@@ -45,6 +45,7 @@ export default function LessonRoadmap({
           <li key={node.id} className={styles.slot} style={position(node.id)}>
             <RoadmapNode
               title={node.title}
+              quizOnly={node.quizOnly}
               isFoundational={node.isFoundational}
               status={node.status}
               href={node.canOpen ? nodeHref(node.id) : undefined}

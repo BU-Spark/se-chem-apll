@@ -22,3 +22,9 @@ describe('NodeClosed', () => {
     expect(screen.getByRole('link', { name: 'Review Video' })).toHaveAttribute('href', '/student/coming-soon');
   });
 });
+
+it('hides all review resources for a closed quiz-only node', () => {
+  render(<NodeClosed {...props} videoUrl={null} quizOnly />);
+  expect(screen.queryByRole('link', { name: /Review Video|Study Guide|Practice Questions/ })).not.toBeInTheDocument();
+  expect(screen.getByRole('link', { name: 'Return to Lesson' })).toHaveAttribute('href', '/lesson');
+});

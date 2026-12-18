@@ -75,6 +75,7 @@ export default async function EditLessonPage({ params }: Props) {
                 {lesson.lessonNodes.map((row) => (
                   <tr key={row.id}>
                     <td>
+                      {row.node.nodeType === 'QUIZ_ONLY' && <span className={gridStyles.typeBadge}>Quiz Only</span>}
                       {row.node.workspaceId ? (
                         <Link className={gridStyles.titleLink} href={`/workspaces/${workspaceId}/nodes/${row.node.id}`}>
                           {row.node.title}
@@ -107,6 +108,7 @@ export default async function EditLessonPage({ params }: Props) {
     id: n.id,
     title: n.title,
     summary: n.summary,
+    nodeType: n.nodeType,
     quizBankCount: n._count.quizQuestions,
     quizSelectableCount: selectableQuizQuestionCount(n.quizQuestions),
     checkpointCount: n._count.checkpoints,

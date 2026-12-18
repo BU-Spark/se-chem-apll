@@ -33,7 +33,7 @@ export async function POST(request: Request, { params }: Context) {
   const lessonNode = await prisma.lessonNode.findFirst({
     where: {
       id: body.nodeId,
-      node: { isDraft: false },
+      node: { isDraft: false, nodeType: 'STANDARD' },
       lesson: {
         isDraft: false,
         courseLessons: { some: { id: courseLessonId, course: { enrollments: { some: asStudent(student.id) } } } },

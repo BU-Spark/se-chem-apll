@@ -24,3 +24,29 @@ it('allows one improvement after submission and exposes its existing unfinished 
     terminal: true,
   });
 });
+
+it('requires only a quiz, applies two attempts and unlocks downstream work after either terminal outcome', () => {
+  const quiz = workNode('quiz');
+  quiz.node.nodeType = 'QUIZ_ONLY';
+  const next = workNode('next');
+  const failed = workAttempt(quiz, { isPassing: false });
+  const evaluate = (second?: boolean) =>
+    evaluateWork(
+      [quiz, next],
+      second === undefined ? [failed] : [failed, workAttempt(quiz, { id: 'second', isPassing: second })],
+      false,
+      [{ sourceId: quiz.id, targetId: next.id }]
+    ).states;
+  expect(evaluate()[0]).toMatchObject({
+    tasks: [{ kind: 'QUIZ' }],
+    canStartQuiz: true,
+    terminal: false,
+    needsCheckpoint: false,
+  });
+  expect(evaluate()[1].prerequisitesReady).toBe(false);
+  for (const passed of [true, false]) {
+    const [result, dependent] = evaluate(passed);
+    expect(result).toMatchObject({ outcome: passed ? 'COMPLETED' : 'INCOMPLETE', canStartQuiz: false, terminal: true });
+    expect(dependent.prerequisitesReady).toBe(true);
+  }
+});

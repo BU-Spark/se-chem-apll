@@ -63,7 +63,8 @@ export default function LessonEditForm({
         title: ln.node.title,
         passingPercent: ln.passingPercent.toString(),
         quizQuestionCount: savedCount !== undefined ? String(savedCount) : selectable > 0 ? String(selectable) : '0',
-        isRequired: ln.isRequired,
+        nodeType: ln.node.nodeType,
+        isRequired: ln.node.nodeType !== 'QUIZ_ONLY' && ln.isRequired,
         quizBankCount: bank,
         quizSelectableCount: selectable,
       };
