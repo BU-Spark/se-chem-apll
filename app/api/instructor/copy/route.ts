@@ -214,7 +214,7 @@ export async function POST(req: NextRequest) {
                     sortOrder: offset + index,
                     passingPercent: settings?.passingPercent ?? 80,
                     quizQuestionCount: settings?.quizQuestionCount ?? selectableQuizQuestionCount(node.quizQuestions),
-                    isRequired: settings?.isRequired ?? true,
+                    isRequired: node.nodeType !== 'QUIZ_ONLY' && (settings?.isRequired ?? true),
                   };
                 }),
               },

@@ -102,6 +102,36 @@ suite('workspace authorization against PostgreSQL', () => {
     ).id;
   });
   afterAll(() => prisma.$disconnect());
+  it('publishes a shared quiz-only draft and enforces quiz-only settings when editing a lesson', async () => {
+    const draft = await as(editor, () => postNode(req({ workspaceId, nodeType: 'QUIZ_ONLY', isDraft: true })));
+    expect(draft.status).toBe(201);
+    const { id } = await draft.json();
+    const publish = {
+      title: 'Assessment',
+      isDraft: false,
+      quizQuestions: [{ sortOrder: 0, prompt: 'Select A', options: ['A', 'B'], correctIndices: [0] }],
+    };
+    const result = await as(editor, () => patchNode(req(publish, 'PATCH'), nodeContext(id)));
+    expect(result.status).toBe(200);
+    expect(await result.json()).toMatchObject({
+      nodeType: 'QUIZ_ONLY',
+      videoUrl: null,
+      muxPlaybackId: null,
+      checkpoints: [],
+      isDraft: false,
+    });
+    const entry = { nodeId: id, sortOrder: 0, passingPercent: 80, quizQuestionCount: 1, isRequired: true };
+    const lesson = await as(editor, () => patchLesson(req({ lessonNodes: [entry] }, 'PATCH'), lessonContext(lessonId)));
+    expect(lesson.status).toBe(200);
+    expect(await prisma.lessonNode.findFirstOrThrow({ where: { lessonId, nodeId: id } })).toMatchObject({
+      ...entry,
+      isRequired: false,
+    });
+    const update = await as(editor, () =>
+      patchNode(req({ videoUrl: 'https://youtu.be/dQw4w9WgXcQ' }, 'PATCH'), nodeContext(id))
+    );
+    expect(update.status).toBe(422);
+  });
   it('allows owner, admin, editor and platform admin to read/edit the same node and lesson', async () => {
     for (const user of [owner, admin, editor, platformAdmin]) {
       expect((await as(user, () => getNode(req(null), nodeContext(nodeId)))).status).toBe(200);

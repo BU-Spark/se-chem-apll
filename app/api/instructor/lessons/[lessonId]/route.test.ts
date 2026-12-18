@@ -7,7 +7,7 @@ jest.mock('@/lib/auth/identity', () => ({
 import { PATCH } from './route';
 
 const mockLessonFindFirst = jest.fn();
-const mockNodeFindFirst = jest.fn();
+const mockNodeFindMany = jest.fn();
 const mockLessonUpdate = jest.fn();
 const mockLessonFindUnique = jest.fn();
 const mockEdgeCreateMany = jest.fn();
@@ -30,7 +30,7 @@ jest.mock('@/lib/prisma', () => ({
       update: (...args: unknown[]) => mockLessonUpdate(...args),
       findUnique: (...args: unknown[]) => mockLessonFindUnique(...args),
     },
-    node: { findFirst: (...args: unknown[]) => mockNodeFindFirst(...args) },
+    node: { findMany: (...args: unknown[]) => mockNodeFindMany(...args) },
     lessonNodeEdge: { createMany: (...args: unknown[]) => mockEdgeCreateMany(...args) },
   },
 }));
@@ -53,7 +53,7 @@ describe('PATCH /api/instructor/lessons/[lessonId]', () => {
       isDraft: false,
       lessonNodes: [],
     });
-    mockNodeFindFirst.mockResolvedValue(null);
+    mockNodeFindMany.mockResolvedValue([]);
     mockLessonUpdate.mockResolvedValue({ id: 'lesson-1', lessonNodes: [] });
     mockLessonFindUnique.mockResolvedValue({ id: 'lesson-1', lessonNodes: [], lessonNodeEdges: [] });
   });
@@ -90,7 +90,7 @@ describe('PATCH /api/instructor/lessons/[lessonId]', () => {
   });
 
   it('rejects a draft node before updating lesson relationships', async () => {
-    mockNodeFindFirst.mockResolvedValue({ id: 'draft-node' });
+    mockNodeFindMany.mockResolvedValue([{ id: 'draft-node', isDraft: true }]);
 
     const response = await PATCH(
       patchRequest({

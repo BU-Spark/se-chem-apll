@@ -32,6 +32,32 @@ describe('POST /api/instructor/nodes', () => {
     mockCreate.mockResolvedValue({ id: 'node-1', checkpoints: [], quizQuestions: [] });
   });
 
+  it('accepts a quiz-only draft or a published quiz with a nonempty bank', async () => {
+    const quiz = { nodeType: 'QUIZ_ONLY', title: 'Assessment' };
+    expect((await POST(postRequest({ ...quiz, isDraft: true }) as never)).status).toBe(201);
+    expect((await POST(postRequest(quiz) as never)).status).toBe(422);
+    const question = { sortOrder: 0, prompt: 'Select A', options: ['A', 'B'], correctIndices: [0] };
+    expect((await POST(postRequest({ ...quiz, quizQuestions: [question] }) as never)).status).toBe(201);
+    expect(mockCreate.mock.calls[1][0].data).toMatchObject({
+      nodeType: 'QUIZ_ONLY',
+      videoUrl: null,
+      checkpoints: { create: [] },
+    });
+  });
+
+  it.each([
+    { nodeType: 'UNKNOWN' },
+    { nodeType: null },
+    { videoUrl: 'https://youtu.be/dQw4w9WgXcQ' },
+    { muxPlaybackId: 'abc' },
+    { learningObjectives: ['Read me'] },
+    { checkpoints: [{ sortOrder: 0, timeOffsetSeconds: 0, questions: [] }] },
+  ])('rejects invalid quiz-only drafts with %j', async (fields) => {
+    const response = await POST(postRequest({ nodeType: 'QUIZ_ONLY', isDraft: true, ...fields }) as never);
+    expect(response.status).toBe(422);
+    expect(mockCreate).not.toHaveBeenCalled();
+  });
+
   it('persists variant rows together and rejects incomplete published variants', async () => {
     const options = {
       type: 'variantShortAnswer',
