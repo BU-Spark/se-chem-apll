@@ -133,6 +133,8 @@ export function dbQuestionToForm(q: {
 }
 
 export type NodeFormInitial = {
+  nodeType?: import('@prisma/client').NodeType;
+  hasMuxVideo?: boolean;
   isDraft?: boolean;
   title: string;
   summary: string;
