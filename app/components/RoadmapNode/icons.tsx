@@ -11,6 +11,15 @@ const ICON_PROPS = {
   'aria-hidden': true,
 } as const;
 
+export function QuizIcon() {
+  return (
+    <svg {...ICON_PROPS}>
+      <rect x="5" y="3" width="14" height="18" rx="2" />
+      <path d="M9 8h6m-6 4h2m-2 4 2 2 4-5" />
+    </svg>
+  );
+}
+
 export function StarIcon() {
   return (
     <svg {...ICON_PROPS}>

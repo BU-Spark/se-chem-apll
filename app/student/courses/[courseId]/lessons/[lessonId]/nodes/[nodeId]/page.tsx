@@ -65,13 +65,15 @@ export default async function StudentNodePage({ params }: PageProps) {
           coursePercent={view.coursePercent}
         />
       );
+    case 'QUIZ_RETRY':
     case 'RETRY':
       return (
         <KeepMovingForward
           {...quizScore}
           coursePercent={view.coursePercent}
           lessonHref={lessonHref}
-          retryHref={videoHref}
+          quizOnly={view.node.quizOnly}
+          retryHref={view.node.quizOnly ? quizHref : videoHref}
         />
       );
     case 'CLOSED':
@@ -80,6 +82,7 @@ export default async function StudentNodePage({ params }: PageProps) {
           {...quizScore}
           coursePercent={view.coursePercent}
           lessonHref={lessonHref}
+          quizOnly={view.node.quizOnly}
           videoUrl={view.video.url}
         />
       );
@@ -109,6 +112,7 @@ export default async function StudentNodePage({ params }: PageProps) {
           lessonNodeId={nodeId}
           nodeTitle={view.node.title}
           lessonHref={lessonHref}
+          startImmediately={view.node.quizOnly}
           doneHref={nodeHref}
         />
       );
