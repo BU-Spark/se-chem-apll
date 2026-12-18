@@ -103,3 +103,12 @@ describe('question block content keys', () => {
     expect(nodeKey(workNode('bases'))).not.toBe(nodeKey(workNode('acids')));
   });
 });
+
+it('preserves standard work on migration and distinguishes a conversion to quiz only', () => {
+  const entry = workNode();
+  const previous = nodeKey(entry);
+  entry.node.nodeType = 'STANDARD';
+  expect(nodeKey(entry)).toBe(previous);
+  entry.node.nodeType = 'QUIZ_ONLY';
+  expect(nodeKey(entry)).not.toBe(previous);
+});

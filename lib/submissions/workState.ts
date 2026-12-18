@@ -28,13 +28,15 @@ export function evaluateWork<T extends WorkAttempt>(
   const finished = current
     .filter((a) => a.completedAt)
     .sort((a, b) => b.completedAt!.getTime() - a.completedAt!.getTime() || b.id.localeCompare(a.id));
-  const outcomes = quizOutcomes(nodes.map(toOutcomeNode), finished);
-  const states = nodes.map((node) => {
+  const outcomeNodes = nodes.map(toOutcomeNode);
+  const outcomes = quizOutcomes(outcomeNodes, finished);
+  const states = nodes.map((node, index) => {
     const key = nodeKey(node);
     const mine = current.filter((a) => a.lessonNodeId === node.id);
     const quizzes = finished.filter((a) => a.lessonNodeId === node.id && a.kind === 'QUIZ');
     const standard = quizzes.filter((a) => a.purpose !== 'IMPROVEMENT');
-    const testedOut = node.isRequired && standard.at(-1)?.isPassing === true;
+    const { isFoundational } = outcomeNodes[index];
+    const testedOut = isFoundational && standard.at(-1)?.isPassing === true;
     const tasks = requiredKinds(node).flatMap((kind) => {
       const attempt = finished.find((a) => a.lessonNodeId === node.id && a.kind === kind);
       return kind === 'CHECKPOINT' && testedOut && !attempt ? [] : [{ kind, attempt }];
@@ -60,7 +62,7 @@ export function evaluateWork<T extends WorkAttempt>(
       activeAttemptId: active?.id ?? null,
       improvementAttemptId: improvement && !improvement.completedAt ? improvement.id : null,
       canImprove: hasSubmission && terminal && node.node.quizQuestions.length > 0 && !improvement,
-      canStartQuiz: !quizTerminal && standard.length < quizAttemptsAllowed(node.isRequired),
+      canStartQuiz: !quizTerminal && standard.length < quizAttemptsAllowed(isFoundational),
       needsCheckpoint: tasks.some((t) => t.kind === 'CHECKPOINT' && !t.attempt),
       prerequisitesReady: true,
     };
