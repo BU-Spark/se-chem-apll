@@ -9,7 +9,6 @@ import {
 import { nodeKey, requiredKinds, workNodeInclude, type WorkNode } from './content';
 import { evaluateWork } from './workState';
 import { prisma } from '@/lib/prisma';
-import { countFinishedNodes, toOutcomeNode } from '@/lib/nodeOutcomes';
 import { isLessonHidden, submissionStatus } from '@/app/utils/lessonSubmissionPolicy';
 import { getMultipleChoiceChoices } from '@/app/utils/multipleChoice';
 import { quizVariantOptions, resolveQuizVariant, validateQuizVariants } from '@/app/utils/questionVariants';
@@ -251,7 +250,7 @@ async function loadWork(tx: Prisma.TransactionClient, progressId: string | undef
         orderBy: [{ completedAt: 'desc' }, { id: 'desc' }],
       })
     : [];
-  const nodes = assignment.lesson.lessonNodes;
+  const nodes = assignment.lesson.lessonNodes.filter((n) => !n.node.isDraft);
   const evaluation = evaluateWork(nodes, attempts, false, assignment.lesson.lessonNodeEdges);
   const work = evaluation.states.flatMap((state) =>
     state.tasks.map((task) => ({
@@ -259,15 +258,14 @@ async function loadWork(tx: Prisma.TransactionClient, progressId: string | undef
       ...task,
     }))
   );
-  const outcomeNodes = nodes.filter((n) => !n.node.isDraft).map(toOutcomeNode);
-  const finishedNodeCount = countFinishedNodes(outcomeNodes, attempts);
-  const blockedReason = nodes.some((n) => n.node.isDraft)
-    ? 'This lesson contains unpublished work. Contact your instructor.'
-    : nodes.length === 0
-      ? 'This lesson has no nodes yet.'
-      : !evaluation.ready
-        ? 'Finish every node before submitting. Updated nodes can be reopened from the roadmap.'
-        : null;
+  const blockedReason =
+    nodes.length !== assignment.lesson.lessonNodes.length
+      ? 'This lesson contains unpublished work. Contact your instructor.'
+      : nodes.length === 0
+        ? 'This lesson has no nodes yet.'
+        : !evaluation.ready
+          ? 'Finish every node before submitting. Updated nodes can be reopened from the roadmap.'
+          : null;
   // Content and assignment identity prevent reuse for different work. The digest fits
   // the API key limit and is stable across reloads, tabs, retries and task ordering.
   const key =
@@ -280,7 +278,7 @@ async function loadWork(tx: Prisma.TransactionClient, progressId: string | undef
         })
       )
       .digest('hex');
-  return { work, finishedNodeCount, nodeCount: outcomeNodes.length, blockedReason, key };
+  return { work, finishedNodeCount: evaluation.finishedNodeCount, nodeCount: nodes.length, blockedReason, key };
 }
 type LessonWork = Awaited<ReturnType<typeof loadWork>>;
 
@@ -290,8 +288,14 @@ async function saveWorkProgress(
   state: LessonWork,
   now: Date
 ) {
+  // Preserve historical completion only when the student actually handed in the lesson.
   const completed =
-    progress.status === 'COMPLETED' || (state.nodeCount > 0 && state.finishedNodeCount === state.nodeCount);
+    !state.blockedReason ||
+    (progress.status === 'COMPLETED' &&
+      !!(await tx.lessonSubmission.findFirst({
+        where: { progressId: progress.id },
+        select: { id: true },
+      })));
   await tx.courseLessonProgress.update({
     where: { id: progress.id },
     data: {

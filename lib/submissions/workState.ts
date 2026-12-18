@@ -73,5 +73,12 @@ export function evaluateWork<T extends WorkAttempt>(
       .every((e) => states.find((s) => s.id === e.sourceId)?.terminal);
     state.canImprove = state.canImprove && state.prerequisitesReady;
   }
-  return { current, finished, states, ready: states.length > 0 && states.every((s) => s.terminal) };
+  const finishedNodeCount = states.filter((state) => state.terminal).length;
+  return {
+    current,
+    finished,
+    states,
+    finishedNodeCount,
+    ready: states.length > 0 && finishedNodeCount === states.length,
+  };
 }

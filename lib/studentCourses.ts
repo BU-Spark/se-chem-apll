@@ -7,7 +7,6 @@ import type { WorkNode } from '@/lib/submissions/content';
 import { prisma } from '@/lib/prisma';
 import { isLessonHidden, submissionStatus, type LessonPolicy } from '@/app/utils/lessonSubmissionPolicy';
 import type { LessonAvailability } from '@/app/utils/progressStatus';
-import { countFinishedNodes, toOutcomeNode } from '@/lib/nodeOutcomes';
 import { bestSubmissionSelect, lessonPolicySelect, studentLessonSubmission } from '@/lib/studentLessonSubmission';
 
 export const asStudent = (studentId: string) => ({ studentId, role: 'STUDENT' as const });
@@ -92,19 +91,18 @@ type CourseLessonRow = LessonDates & {
 function lessonProgress({ lesson, progress }: CourseLessonRow) {
   const nodeCount = lesson.lessonNodes.length;
   const stored = progress[0];
-  const finished = stored
-    ? countFinishedNodes(
-        lesson.lessonNodes.map(toOutcomeNode),
-        stored.attempts.filter((a) => a.completedAt)
-      )
-    : 0;
-  const status: LessonStatus =
-    nodeCount > 0 && finished === nodeCount ? 'COMPLETED' : (stored?.status ?? 'NOT_STARTED');
-  const evaluation = evaluateWork(lesson.lessonNodes, stored?.attempts ?? [], Boolean(stored?.submissions.length));
+  const hasSubmission = Boolean(stored?.submissions.length);
+  const evaluation = evaluateWork(lesson.lessonNodes, stored?.attempts ?? [], hasSubmission);
+  const completed = evaluation.ready || (hasSubmission && stored?.status === 'COMPLETED');
+  const status: LessonStatus = completed
+    ? 'COMPLETED'
+    : stored?.status === 'COMPLETED'
+      ? 'IN_PROGRESS'
+      : (stored?.status ?? 'NOT_STARTED');
   const needsAttention =
     evaluation.states.some((s) => s.needsUpdatedWork || s.improvementAttemptId) ||
     (evaluation.ready && !!stored && stored.submissions.length === 0);
-  return { status, nodeCount, finishedNodeCount: status === 'COMPLETED' ? nodeCount : finished, needsAttention };
+  return { status, nodeCount, finishedNodeCount: completed ? nodeCount : evaluation.finishedNodeCount, needsAttention };
 }
 
 // Drops lessons hidden after their due date and numbers the rest with the student's progress.

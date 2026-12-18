@@ -328,6 +328,23 @@ describe('getLessonsToDo', () => {
     ...overrides,
   });
 
+  it.each(['IN_PROGRESS', 'COMPLETED'])(
+    'keeps unsubmitted converted quizzes on the to-do list when stored status is %s',
+    async (status) => {
+      const node = workNode('n1');
+      const attempts = [workAttempt(node, { isPassing: false }), workAttempt(node, { isPassing: false })];
+      node.node.nodeType = 'QUIZ_ONLY';
+      const lesson = courseLesson('converted', {
+        lesson: { title: 'Assessment', lessonNodes: [node] },
+        progress: [{ status, attempts, submissions: [] }],
+      });
+      mockEnrollmentFindMany.mockResolvedValue([{ course: { id: 'c1', title: 'Chem', courseLessons: [lesson] } }]);
+      expect(await getLessonsToDo('student-1', now)).toEqual([
+        expect.objectContaining({ id: 'converted', status: 'IN_PROGRESS', finishedNodeCount: 0, needsAttention: true }),
+      ]);
+    }
+  );
+
   it('lists unfinished lessons you can work on now, across courses, due soonest first', async () => {
     mockEnrollmentFindMany.mockResolvedValue([
       {

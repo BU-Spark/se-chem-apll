@@ -8,7 +8,7 @@ import { serializeCheckpointQuestionCreate } from '@/app/utils/nodeContent';
 import { prisma } from '@/lib/prisma';
 import { loadGradebook, gradebookCsv } from '@/lib/gradebook';
 import { type Principal } from '@/lib/auth/policy';
-import { getStudentCourse } from '@/lib/studentCourses';
+import { getLessonsToDo, getStudentCourse } from '@/lib/studentCourses';
 import { getStudentLessonRoadmap } from '@/lib/studentLessonRoadmap';
 import {
   assignmentView,
@@ -688,6 +688,28 @@ suite('course submissions in PostgreSQL', () => {
     expect((await lessonSubmissionView(studentId, first)).blockedReason).toContain('no nodes');
     await expect(submitLesson(studentId, first, 'empty-key', true)).rejects.toThrow('no nodes');
   });
+  it('recomputes unsubmitted progress after a change to quiz-only and counts only current attempts', async () => {
+    await complete(first);
+    const link = await prisma.lessonNode.findFirstOrThrow({ where: { lessonId, sortOrder: 1 } });
+    await prisma.node.update({ where: { id: link.nodeId }, data: { nodeType: 'QUIZ_ONLY' } });
+    const todo = (await getLessonsToDo(studentId)).find((row) => row.id === first);
+    expect(todo).toMatchObject({ status: 'IN_PROGRESS', finishedNodeCount: 1, needsAttention: true });
+    await task(link.id, 'QUIZ', false);
+    const where = { studentId_courseLessonId: { studentId, courseLessonId: first } };
+    expect(await prisma.courseLessonProgress.findUniqueOrThrow({ where })).toMatchObject({
+      status: 'IN_PROGRESS',
+      percentComplete: 50,
+      completedAt: null,
+    });
+    expect((await lessonSubmissionView(studentId, first)).latest).toBeNull();
+    await task(link.id, 'QUIZ', true);
+    expect(await prisma.courseLessonProgress.findUniqueOrThrow({ where })).toMatchObject({
+      status: 'COMPLETED',
+      percentComplete: 100,
+    });
+    expect((await lessonSubmissionView(studentId, first)).latest).toMatchObject({ rawPercent: 100 });
+  });
+
   it('reopens edited work with fresh attempt limits while retaining historical grades and course completion', async () => {
     await complete(first, false, true);
     const original = (await lessonSubmissionView(studentId, first)).best!;
