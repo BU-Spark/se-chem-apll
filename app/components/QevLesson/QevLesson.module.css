@@ -45,7 +45,7 @@
   top: calc(100% + 0.5rem);
   right: 0;
   z-index: 1;
-  width: 16rem;
+  width: min(16rem, 80vw);
   padding: 0.75rem 1rem;
   border-radius: 0.75rem;
   background: var(--apll-sand);
@@ -91,9 +91,12 @@
 }
 
 /* Wider than the page: as wide as the window beside the nav, and short enough that the row,
-   the video and its controls fit on screen. */
+   the video and its controls fit on screen. The row and the video share this width so they line up.
+   10rem: the nav and page edges. 16rem: the page's top padding, the row and the video controls.
+   Update these if the student layout's spacing changes. */
 @media (min-width: 769px) {
-  .watching > * {
+  .watching .panel,
+  .watching .videoColumn {
     --big-width: min(calc(100vw - 10rem), calc((100vh - 16rem) * 16 / 9));
     width: var(--big-width);
     margin-inline: calc((100% - var(--big-width)) / 2);

@@ -91,12 +91,16 @@ describe('QevLesson', () => {
   });
   afterEach(() => jest.useRealTimers());
 
-  it('keeps how the video works behind the (!) until the video pauses', async () => {
+  it('opens how the video works from the (!), which goes away when the video pauses', async () => {
+    const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
     mockApi({ id: 'attempt-1', questions: [question('early', 'Asked at 10 seconds')] });
     renderLesson([asked('early', 10)]);
 
-    const info = (await screen.findByLabelText('How the video lesson works')).closest('details')!;
+    const button = await screen.findByLabelText('How the video lesson works');
+    const info = button.closest('details');
     expect(info).not.toHaveAttribute('open');
+    await user.click(button);
+    expect(info).toHaveAttribute('open');
     expect(info).toHaveTextContent(WAITING);
 
     await advanceTo(10);
