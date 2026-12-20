@@ -79,7 +79,7 @@ function renderLesson(timeline: TimelineItem[], doneHref = '/node', resumeAt = 0
   );
 }
 
-const WAITING = /It pauses here for questions and notes/;
+const WAITING = /It pauses for questions and notes/;
 
 describe('QevLesson', () => {
   beforeEach(() => {
@@ -90,6 +90,18 @@ describe('QevLesson', () => {
     global.crypto.randomUUID = () => '00000000-0000-4000-8000-000000000000';
   });
   afterEach(() => jest.useRealTimers());
+
+  it('keeps how the video works behind the (!) until the video pauses', async () => {
+    mockApi({ id: 'attempt-1', questions: [question('early', 'Asked at 10 seconds')] });
+    renderLesson([asked('early', 10)]);
+
+    const info = (await screen.findByLabelText('How the video lesson works')).closest('details')!;
+    expect(info).not.toHaveAttribute('open');
+    expect(info).toHaveTextContent(WAITING);
+
+    await advanceTo(10);
+    expect(screen.queryByLabelText('How the video lesson works')).not.toBeInTheDocument();
+  });
 
   it('saves the last answer early but waits for the video before requesting completion', async () => {
     const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
