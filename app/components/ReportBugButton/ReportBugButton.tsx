@@ -1,7 +1,8 @@
 import styles from './ReportBugButton.module.css';
 
-// The beta testers' bug report form (Google Forms).
-const BUG_REPORT_FORM_URL = 'https://docs.google.com/forms/d/1SVMpBlkmv_J-kZ4Ket910VCCgCPunEBonv4l45JFozw/viewform';
+// The Skipstone bug report form (Google Forms).
+const BUG_REPORT_FORM_URL =
+  'https://docs.google.com/forms/d/e/1FAIpQLSdZNcx6bJN0ZismkOKEGaDIPxmNjVewzvA13Rw1Oc9jXr6PGQ/viewform';
 
 // Opens the bug report form in a new tab, so the student's lesson stays open where they were.
 export default function ReportBugButton() {
