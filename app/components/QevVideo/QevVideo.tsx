@@ -174,16 +174,23 @@ export default function QevVideo({
     return () => clearInterval(timer);
   }, [ready]);
 
-  // Leaving the tab pauses the video; the student presses Play to continue.
+  // Leaving the tab or switching to another window pauses the video; the student presses Play to
+  // continue. Clicks never reach the YouTube iframe, so they can't take the focus away.
   useEffect(() => {
     if (!playing) return;
-    const pauseIfHidden = () => {
-      if (!document.hidden) return;
+    const pauseAway = () => {
       controlsRef.current?.pause();
       setPausedAway(true);
     };
+    const pauseIfHidden = () => {
+      if (document.hidden) pauseAway();
+    };
+    window.addEventListener('blur', pauseAway);
     document.addEventListener('visibilitychange', pauseIfHidden);
-    return () => document.removeEventListener('visibilitychange', pauseIfHidden);
+    return () => {
+      window.removeEventListener('blur', pauseAway);
+      document.removeEventListener('visibilitychange', pauseIfHidden);
+    };
   }, [playing]);
 
   // Moves the video, but never past the furthest point watched.
