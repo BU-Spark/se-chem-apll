@@ -244,7 +244,8 @@ export default function QevLesson({
 
   return (
     <NodeScreenFrame closeHref={lessonHref}>
-      <div className={styles.layout}>
+      {/* While nothing is open, the video plays large; a question or note brings back the side panel. */}
+      <div className={`${styles.layout} ${openStop ? '' : styles.watching}`}>
         <section className={styles.panel} aria-label="Video questions and notes">
           <QuizProgress
             title={`${nodeTitle} Video Lesson`}
@@ -272,14 +273,16 @@ export default function QevLesson({
               <MarkdownPreview content={openStop.prompt} />
             </section>
           )}
-          {stops && !openStop && !done && (
-            <p className={styles.waiting}>
-              {stop
-                ? 'Watch the video. It pauses here for questions and notes.'
-                : hasQuestions
-                  ? 'All answers saved. Finish the video to continue.'
-                  : 'Finish the video to continue.'}
-            </p>
+          {/* Pauses still to come: how it works, behind the (!). */}
+          {stop && !openStop && (
+            <details className={styles.info}>
+              <summary aria-label="How the video lesson works">!</summary>
+              <p>Watch the video. It pauses for questions and notes.</p>
+            </details>
+          )}
+          {/* Every pause handled, but the video isn't over yet. */}
+          {stops && !stop && !videoEnded && (
+            <p>{hasQuestions ? 'All answers saved. Finish the video to continue.' : 'Finish the video to continue.'}</p>
           )}
         </section>
 
