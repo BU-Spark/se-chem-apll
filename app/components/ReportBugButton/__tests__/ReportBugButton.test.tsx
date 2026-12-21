@@ -7,7 +7,7 @@ describe('ReportBugButton', () => {
     const link = screen.getByRole('link', { name: 'Report a bug' });
     expect(link).toHaveAttribute(
       'href',
-      'https://docs.google.com/forms/d/1SVMpBlkmv_J-kZ4Ket910VCCgCPunEBonv4l45JFozw/viewform'
+      'https://docs.google.com/forms/d/e/1FAIpQLSdZNcx6bJN0ZismkOKEGaDIPxmNjVewzvA13Rw1Oc9jXr6PGQ/viewform'
     );
     expect(link).toHaveAttribute('target', '_blank');
     expect(link).toHaveAttribute('rel', 'noopener noreferrer');
