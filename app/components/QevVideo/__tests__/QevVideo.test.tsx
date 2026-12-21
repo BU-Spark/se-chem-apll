@@ -142,6 +142,20 @@ describe('QevVideo', () => {
     hiddenSpy.mockRestore();
   });
 
+  it('pauses when the student switches to another window, until they press Play', async () => {
+    render(<QevVideo {...youTube} />);
+    await userEvent.click(screen.getByRole('button', { name: 'Play video' }));
+
+    act(() => {
+      window.dispatchEvent(new Event('blur'));
+    });
+    expect(ytPlayer.pauseVideo).toHaveBeenCalled();
+    expect(screen.getByRole('status')).toHaveTextContent('Paused while you were away');
+
+    await userEvent.click(screen.getByRole('button', { name: 'Play video' }));
+    expect(screen.queryByRole('status')).not.toBeInTheDocument();
+  });
+
   it('turns captions on and off', async () => {
     render(<QevVideo {...youTube} />);
     const cc = screen.getByRole('button', { name: 'Captions' });

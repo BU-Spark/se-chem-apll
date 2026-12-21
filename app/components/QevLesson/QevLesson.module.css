@@ -19,8 +19,36 @@
   gap: 1.25rem;
 }
 
-.waiting {
-  margin-top: 1rem;
+/* The (!) button; pressing it shows how the video lesson works. */
+.info {
+  position: relative;
+}
+
+.info summary {
+  width: 1.75rem;
+  height: 1.75rem;
+  display: grid;
+  place-items: center;
+  border: 2px solid var(--apll-text);
+  border-radius: 9999px;
+  font-weight: 700;
+  list-style: none;
+  cursor: pointer;
+}
+
+.info summary::-webkit-details-marker {
+  display: none;
+}
+
+.info p {
+  position: absolute;
+  top: calc(100% + 0.5rem);
+  right: 0;
+  z-index: 1;
+  width: min(16rem, 80vw);
+  padding: 0.75rem 1rem;
+  border-radius: 0.75rem;
+  background: var(--apll-sand);
 }
 
 /* A note from the instructor: read, then Continue. Never answered or graded. */
@@ -47,4 +75,30 @@
   justify-content: flex-end;
   gap: 1.25rem;
   margin-top: auto;
+}
+
+/* While the video plays: the progress and (!) in one row above a large video in the middle.
+   A question or note brings the side panel back. */
+.watching {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+}
+
+.watching .panel {
+  flex-direction: row;
+  justify-content: space-between;
+  align-items: flex-start;
+}
+
+/* Wider than the page: as wide as the window beside the nav, and short enough that the row,
+   the video and its controls fit on screen. The row and the video share this width so they line up.
+   10rem: the nav and page edges. 16rem: the page's top padding, the row and the video controls.
+   Update these if the student layout's spacing changes. */
+@media (min-width: 769px) {
+  .watching .panel,
+  .watching .videoColumn {
+    --big-width: min(calc(100vw - 10rem), calc((100vh - 16rem) * 16 / 9));
+    width: var(--big-width);
+    margin-inline: calc((100% - var(--big-width)) / 2);
+  }
 }
