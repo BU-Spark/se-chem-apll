@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import LessonRoadmapBuilder from '@/app/components/LessonRoadmapBuilder';
 import type { PaletteNode, LessonNodeEntry, LessonEdgeEntry } from '@/app/types';
-import styles from './page.module.css';
+import styles from '../LessonForm.module.css';
 
 interface Props {
   workspaceId?: string;
@@ -154,34 +154,30 @@ export default function LessonCreateForm({ availableNodes, workspaceId, returnTo
   return (
     <div>
       <header className={styles.pageHeader}>
-        <h1 className={styles.pageTitle}>New lesson</h1>
-        <p className={styles.pageSubtitle}>Fill in the lesson details, then build the learning roadmap below.</p>
-      </header>
+        <div>
+          <h1 className={styles.pageTitle}>New lesson</h1>
+          <p className={styles.pageSubtitle}>Fill in the lesson details, then build the learning roadmap below.</p>
+        </div>
 
-      {!workspaceId && (
-        <p>
-          <Link href="/instructor/copy?mode=nodes">Copy nodes from another course to your library</Link>
-        </p>
-      )}
+        {!workspaceId && (
+          <Link className={styles.copyLink} href="/instructor/copy?mode=nodes">
+            Copy nodes from another course to your library
+          </Link>
+        )}
+      </header>
       <form onSubmit={handleSubmit} className={styles.form}>
         {/* ── Metadata ── */}
         <section className={styles.section}>
           <h2 className={styles.sectionTitle}>Lesson details</h2>
 
-          <label className={styles.field}>
-            Estimated duration (min)
-            <input
-              type="number"
-              min={1}
-              value={estimatedMinutes}
-              onChange={(e) => setEstimatedMinutes(e.target.value)}
-              placeholder="30"
-            />
-          </label>
-
-          <div className={styles.fieldRow2}>
+          <div className={styles.detailsRow}>
             <label className={styles.field}>
-              Title <span className={styles.required}>*</span>
+              <span>
+                Title{' '}
+                <span aria-hidden="true" className={styles.required}>
+                  *
+                </span>
+              </span>
               <input
                 required
                 value={title}
@@ -190,7 +186,12 @@ export default function LessonCreateForm({ availableNodes, workspaceId, returnTo
               />
             </label>
             <label className={styles.field}>
-              Slug <span className={styles.required}>*</span>
+              <span>
+                Slug{' '}
+                <span aria-hidden="true" className={styles.required}>
+                  *
+                </span>
+              </span>
               <input
                 required
                 value={slug}
@@ -200,10 +201,25 @@ export default function LessonCreateForm({ availableNodes, workspaceId, returnTo
                 title="Lowercase letters, numbers and hyphens only"
               />
             </label>
+            <label className={styles.field}>
+              Estimated duration (min)
+              <input
+                type="number"
+                min={1}
+                value={estimatedMinutes}
+                onChange={(e) => setEstimatedMinutes(e.target.value)}
+                placeholder="30"
+              />
+            </label>
           </div>
 
           <label className={styles.field}>
-            Summary <span className={styles.required}>*</span>
+            <span>
+              Summary{' '}
+              <span aria-hidden="true" className={styles.required}>
+                *
+              </span>
+            </span>
             <input
               required
               value={summary}
@@ -243,7 +259,7 @@ export default function LessonCreateForm({ availableNodes, workspaceId, returnTo
 
         {error && <p className={styles.error}>{error}</p>}
 
-        <div className={styles.actions}>
+        <div className={styles.createActions}>
           <a href={returnTo} className={styles.cancelLink}>
             Cancel
           </a>
