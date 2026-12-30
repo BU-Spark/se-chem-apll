@@ -57,6 +57,15 @@ function buildStops(timeline: TimelineItem[], questions: QuizQuestion[], resumeA
   return [...timed, ...leftover].sort((a, b) => (a.at ?? Infinity) - (b.at ?? Infinity));
 }
 
+// When the video pauses partway: each time once, however many questions and notes share it.
+// Pauses at (or timed past) the end don't split the video.
+function pauseTimes(timeline: TimelineItem[], duration: number): number[] {
+  const times = timeline.flatMap(({ at }) => (at != null && at > 0 ? [at] : []));
+  return [...new Set(times)]
+    .filter((at) => duration === 0 || at < duration - END_TOLERANCE_SECONDS)
+    .sort((a, b) => a - b);
+}
+
 // Saves where the student is in the video, in the background: a failed save only means resuming a
 // bit earlier next time. Saves can also finish out of order; at worst that moves the position back
 // by one save interval. keepalive lets it finish while the student is leaving the page.
@@ -105,6 +114,8 @@ export default function QevLesson({
   // All answers saved (nothing to save without questions); the student can move on once the
   // video has ended.
   const [saved, setSaved] = useState(!hasQuestions);
+  // 0 until the player knows it.
+  const [duration, setDuration] = useState(0);
   const { post, run, busy, error } = useAttemptApi(courseLessonId);
 
   // Start (or resume) the video-question attempt once.
@@ -167,6 +178,12 @@ export default function QevLesson({
   const questionCount = restoredCount + (stops?.filter((s) => s.kind === 'QUESTION').length ?? 0);
   const questionsDone = restoredCount + (stops?.slice(0, stopIndex).filter((s) => s.kind === 'QUESTION').length ?? 0);
 
+  // The pauses split the video into segments. A video that never pauses partway has none, so it
+  // counts questions instead.
+  const pauses = useMemo(() => (hasVideo ? pauseTimes(timeline, duration) : []), [hasVideo, timeline, duration]);
+  // How many of those pauses the video has reached.
+  const [pausesReached, setPausesReached] = useState(() => pauses.filter((at) => at <= resumeAt).length);
+
   // While the video plays, pause it at the next stop's time, and notice when it ends
   // (untimed stops appear then).
   useEffect(() => {
@@ -177,6 +194,8 @@ export default function QevLesson({
       const ended = hasEnded(player);
       // At the end, YouTube can still report an older time, so use the full length.
       position.current = Math.max(position.current, ended ? player.duration() : player.currentTime());
+      setDuration(player.duration());
+      setPausesReached(pauses.filter((at) => at <= position.current).length);
       if (ended) setVideoEnded(true);
       if (!stop) return;
       // At the end, every remaining stop opens, even one timed past the video's real length.
@@ -186,7 +205,7 @@ export default function QevLesson({
       }
     }, POLL_MS);
     return () => clearInterval(timer);
-  }, [stop, stopOpen, videoEnded]);
+  }, [stop, stopOpen, videoEnded, pauses]);
 
   // Dev-only: jump to the next stop's time (or the end) instead of watching.
   function devSkip() {
@@ -239,6 +258,24 @@ export default function QevLesson({
   }
 
   const openStop = stopOpen || videoEnded ? stop : undefined;
+  // An open question or note belongs to the segment it ends.
+  const segmentCount = pauses.length + 1;
+  const pauseIndex = openStop?.at != null ? pauses.indexOf(openStop.at) : -1;
+  const segment = videoEnded ? segmentCount : pauseIndex >= 0 ? pauseIndex + 1 : pausesReached + 1;
+  const questionOpen = openStop?.kind === 'QUESTION';
+  const progress =
+    pauses.length > 0
+      ? {
+          unit: 'Segments' as const,
+          filled: openStop || videoEnded ? segment : segment - 1,
+          current: segment,
+          total: segmentCount,
+        }
+      : {
+          filled: questionsDone + (questionOpen ? 1 : 0),
+          current: Math.min(questionsDone + 1, questionCount),
+          total: questionCount,
+        };
   // Every pause handled, answers saved and the video over: the student can move on.
   const done = Boolean(stops) && !stop && videoEnded;
 
@@ -247,12 +284,7 @@ export default function QevLesson({
       {/* While nothing is open, the video plays large; a question or note brings back the side panel. */}
       <div className={`${styles.layout} ${openStop ? '' : styles.watching}`}>
         <section className={styles.panel} aria-label="Video questions and notes">
-          <QuizProgress
-            title={`${nodeTitle} Video Lesson`}
-            filled={questionsDone + (openStop?.kind === 'QUESTION' ? 1 : 0)}
-            current={Math.min(questionsDone + 1, questionCount)}
-            total={questionCount}
-          />
+          <QuizProgress title={`${nodeTitle} Video Lesson`} {...progress} />
 
           {openStop?.kind === 'QUESTION' && (
             <QuizQuestionView
@@ -293,6 +325,7 @@ export default function QevLesson({
             onReady={(c) => (controls.current = c)}
             playLocked={Boolean(openStop)}
             startAt={resumeAt}
+            checkpoints={timeline.flatMap(({ at }) => (at != null ? [at] : []))}
           />
           {!stopOpen && !videoEnded && <DevSkipButton onClick={devSkip}>Skip to next pause (dev only)</DevSkipButton>}
         </div>
