@@ -1,10 +1,15 @@
-/**
- * Quiz tries before a node becomes incomplete. Foundational: the knowledge check, then two
- * after the video. Regular: the quiz after the video, then one retry.
- */
-export const quizAttemptsAllowed = (isFoundational: boolean) => (isFoundational ? 3 : 2);
+// Null keeps the legacy default, including the foundational knowledge check.
+export const quizAttemptsAllowed = (isFoundational: boolean, limit?: number | null) =>
+  limit ?? (isFoundational ? 3 : 2);
 
-export type OutcomeNode = { id: string; isFoundational: boolean; completionKind?: 'CHECKPOINT' | 'REVIEW' };
+export const validAttemptLimit = (value: number) => Number.isInteger(value) && value >= 1 && value <= 2147483647;
+
+export type OutcomeNode = {
+  id: string;
+  allowedAttempts?: number | null;
+  isFoundational: boolean;
+  completionKind?: 'CHECKPOINT' | 'REVIEW';
+};
 
 // Only existence is needed by progress readers, not question content or answer keys.
 export const outcomeContentSelect = {
@@ -17,6 +22,7 @@ export const outcomeContentSelect = {
 
 type OutcomeSource = {
   id: string;
+  allowedAttempts?: number | null;
   isRequired: boolean;
   node?: {
     nodeType?: import('@prisma/client').NodeType;
@@ -26,8 +32,9 @@ type OutcomeSource = {
 };
 
 // The instructor's "Foundational" checkbox is stored on a lesson node as isRequired.
-export const toOutcomeNode = ({ id, isRequired, node }: OutcomeSource): OutcomeNode => ({
+export const toOutcomeNode = ({ id, isRequired, allowedAttempts, node }: OutcomeSource): OutcomeNode => ({
   id,
+  allowedAttempts,
   isFoundational: node?.nodeType !== 'QUIZ_ONLY' && isRequired,
   ...(node?.quizQuestions?.length === 0
     ? {
@@ -41,6 +48,7 @@ export const toOutcomeNode = ({ id, isRequired, node }: OutcomeSource): OutcomeN
 export type FinishedQuiz = {
   lessonNodeId: string | null;
   isPassing: boolean | null;
+  purpose?: 'STANDARD' | 'IMPROVEMENT';
   kind?: 'QUIZ' | 'CHECKPOINT' | 'REVIEW';
 };
 
@@ -51,11 +59,12 @@ export type FinishedQuiz = {
 export function quizOutcomes(nodes: OutcomeNode[], quizzes: FinishedQuiz[]) {
   const completedIds = new Set<string>();
   const failures = new Map<string, number>();
-  for (const { lessonNodeId, isPassing, kind } of quizzes) {
+  for (const { lessonNodeId, isPassing, kind, purpose } of quizzes) {
     if (!lessonNodeId) continue;
     if (kind && kind !== 'QUIZ') continue;
     if (isPassing) completedIds.add(lessonNodeId);
-    else if (isPassing === false) failures.set(lessonNodeId, (failures.get(lessonNodeId) ?? 0) + 1);
+    else if (isPassing === false && purpose !== 'IMPROVEMENT')
+      failures.set(lessonNodeId, (failures.get(lessonNodeId) ?? 0) + 1);
   }
   const incompleteIds = new Set<string>();
   for (const node of nodes) {
@@ -64,7 +73,8 @@ export function quizOutcomes(nodes: OutcomeNode[], quizzes: FinishedQuiz[]) {
       continue;
     }
     const failed = failures.get(node.id) ?? 0;
-    if (!completedIds.has(node.id) && failed >= quizAttemptsAllowed(node.isFoundational)) incompleteIds.add(node.id);
+    if (!completedIds.has(node.id) && failed >= quizAttemptsAllowed(node.isFoundational, node.allowedAttempts))
+      incompleteIds.add(node.id);
   }
   return { completedIds, incompleteIds };
 }

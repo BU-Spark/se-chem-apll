@@ -213,6 +213,7 @@ export async function POST(req: NextRequest) {
                     nodeId: copy.nodeIds.get(node.id)!,
                     sortOrder: offset + index,
                     passingPercent: settings?.passingPercent ?? 80,
+                    allowedAttempts: settings?.allowedAttempts,
                     quizQuestionCount: settings?.quizQuestionCount ?? selectableQuizQuestionCount(node.quizQuestions),
                     isRequired: node.nodeType !== 'QUIZ_ONLY' && (settings?.isRequired ?? true),
                   };

@@ -109,6 +109,7 @@ export function buildContentCopy(lessons: CopyLesson[], nodes: CopyNode[], owner
           nodeId: nodeIds.get(entry.nodeId)!,
           sortOrder: entry.sortOrder,
           passingPercent: entry.passingPercent,
+          allowedAttempts: entry.allowedAttempts,
           quizQuestionCount: entry.quizQuestionCount,
           isRequired: entry.node.nodeType !== 'QUIZ_ONLY' && entry.isRequired,
         })),

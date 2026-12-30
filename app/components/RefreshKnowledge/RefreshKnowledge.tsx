@@ -9,6 +9,7 @@ interface RefreshKnowledgeProps {
   lessonHref: string;
   videoHref: string;
   learningObjectives: string[];
+  remaining?: number;
   correct: number;
   total: number;
   coursePercent: number;
@@ -19,6 +20,7 @@ export default function RefreshKnowledge({
   lessonHref,
   videoHref,
   learningObjectives,
+  remaining,
   correct,
   total,
   coursePercent,
@@ -30,6 +32,11 @@ export default function RefreshKnowledge({
       <p className={screen.lead}>
         Ready to refresh? Take your first step in learning this topic. Click continue to begin the video lesson.
       </p>
+      {remaining !== undefined && (
+        <p className={screen.text}>
+          {remaining} quiz attempt{remaining === 1 ? '' : 's'} left
+        </p>
+      )}
       <LearningObjectives objectives={learningObjectives} />
       <div className={screen.actions}>
         <Link href={lessonHref} className={buttons.secondary}>

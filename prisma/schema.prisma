@@ -355,6 +355,7 @@ model LessonNode {
   sortOrder         Int
   passingPercent    Int
   quizQuestionCount Int
+  allowedAttempts   Int?
   isRequired        Boolean  @default(true)
   createdAt         DateTime @default(now())
   updatedAt         DateTime @updatedAt
