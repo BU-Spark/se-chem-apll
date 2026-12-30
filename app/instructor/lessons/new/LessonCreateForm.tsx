@@ -124,6 +124,7 @@ export default function LessonCreateForm({ availableNodes, workspaceId, returnTo
             nodeId: entry.nodeId,
             sortOrder: idx,
             passingPercent: Number(entry.passingPercent),
+            allowedAttempts: entry.allowedAttempts ?? null,
             quizQuestionCount: Number(entry.quizQuestionCount),
             isRequired: entry.isRequired,
           })),

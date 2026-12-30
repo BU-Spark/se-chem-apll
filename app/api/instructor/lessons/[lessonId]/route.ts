@@ -68,6 +68,7 @@ export async function PATCH(req: NextRequest, { params }: RouteContext) {
       nodeId: string;
       sortOrder: number;
       passingPercent?: number;
+      allowedAttempts?: number | null;
       quizQuestionCount?: number;
       isRequired?: boolean;
     }>;
@@ -158,6 +159,20 @@ export async function PATCH(req: NextRequest, { params }: RouteContext) {
       const settings = await lessonNodeSettings(tx, effectiveLessonNodes, savingAsDraft);
       if (settings.error) return NextResponse.json({ error: settings.error }, { status: 422 });
 
+      // Keep the IDs used by attempts and video progress on settings-only edits.
+      const existing = new Map(owned.lessonNodes.map((n) => [n.sortOrder, n]));
+      const sameLayout =
+        lessonNodes?.length === existing.size &&
+        lessonNodes.every((n) => existing.get(n.sortOrder)?.nodeId === n.nodeId) &&
+        new Set(lessonNodes.map((n) => n.sortOrder)).size === existing.size;
+      const rows = lessonNodes?.map((ln) => ({
+        nodeId: ln.nodeId,
+        sortOrder: ln.sortOrder,
+        passingPercent: ln.passingPercent ?? 0,
+        allowedAttempts: ln.allowedAttempts,
+        quizQuestionCount: ln.quizQuestionCount ?? 0,
+        isRequired: !settings.quizOnlyIds.has(ln.nodeId) && (ln.isRequired ?? true),
+      }));
       const updated = await tx.lesson.update({
         where: { id: lessonId },
         data: {
@@ -168,16 +183,12 @@ export async function PATCH(req: NextRequest, { params }: RouteContext) {
           ...(estimatedMinutes !== undefined && { estimatedMinutes: estimatedMinutes ?? null }),
           ...(isDraft !== undefined && { isDraft }),
           ...(lessonNodes !== undefined && {
-            lessonNodes: {
-              deleteMany: {},
-              create: lessonNodes.map((ln) => ({
-                nodeId: ln.nodeId,
-                sortOrder: ln.sortOrder,
-                passingPercent: ln.passingPercent ?? 0,
-                quizQuestionCount: ln.quizQuestionCount ?? 0,
-                isRequired: !settings.quizOnlyIds.has(ln.nodeId) && (ln.isRequired ?? true),
-              })),
-            },
+            ...(edges !== undefined && { lessonNodeEdges: { deleteMany: {} } }),
+            lessonNodes: sameLayout
+              ? {
+                  update: rows?.map((data) => ({ where: { id: existing.get(data.sortOrder)!.id }, data })),
+                }
+              : { deleteMany: {}, create: rows },
           }),
         },
         include: {

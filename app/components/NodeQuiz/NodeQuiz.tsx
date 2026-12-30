@@ -15,6 +15,7 @@ import NotSureDialog from './NotSureDialog';
 import styles from './NodeQuiz.module.css';
 
 interface NodeQuizProps {
+  quizAttempts?: { limit: number; remaining: number };
   courseLessonId: string;
   lessonNodeId: string;
   nodeTitle: string;
@@ -33,6 +34,7 @@ interface NodeQuizProps {
  * reloads its data and shows "Node complete" or "Refresh your knowledge".
  */
 export default function NodeQuiz({
+  quizAttempts,
   courseLessonId,
   lessonNodeId,
   nodeTitle,
@@ -81,6 +83,11 @@ export default function NodeQuiz({
     if (startImmediately) start();
   });
 
+  const attemptLabel = purpose === 'STANDARD' && quizAttempts && (
+    <p className={screen.text}>
+      Attempt {quizAttempts.limit - quizAttempts.remaining + 1} of {quizAttempts.limit}
+    </p>
+  );
   if (!attempt && startImmediately) {
     return (
       <NodeScreenFrame closeHref={lessonHref}>
@@ -99,6 +106,7 @@ export default function NodeQuiz({
     return (
       <NodeScreenFrame closeHref={lessonHref}>
         <h1 className={screen.title}>{nodeTitle}</h1>
+        {attemptLabel}
         <p className={screen.lead}>Take your first step forward in your learning journey.</p>
         <p className={screen.text}>
           We&rsquo;ll take a quick look at what you already know. If you don&rsquo;t know an answer, that&rsquo;s
@@ -139,6 +147,7 @@ export default function NodeQuiz({
     <NodeScreenFrame closeHref={lessonHref}>
       {/* While the dialog is open, the quiz behind it can't be reached by keyboard or screen reader. */}
       <div className={styles.quizBody} inert={notSureOpen}>
+        {attemptLabel}
         <QuizProgress
           title={`${nodeTitle} Knowledge Check`}
           filled={index + 1}

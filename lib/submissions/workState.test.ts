@@ -50,3 +50,25 @@ it('requires only a quiz, applies two attempts and unlocks downstream work after
     expect(dependent.prerequisitesReady).toBe(true);
   }
 });
+
+it.each(['QUIZ_ONLY', 'STANDARD'] as const)('preserves %s work when the limit changes', (nodeType) => {
+  const node = workNode('quiz', 'Quiz', false);
+  node.node.nodeType = nodeType;
+  node.allowedAttempts = 1;
+  const failed = workAttempt(node, { isPassing: false });
+  const state = (attempts = [failed]) => evaluateWork([node], attempts, true).states[0];
+  expect(state()).toMatchObject({ outcome: 'INCOMPLETE', canStartQuiz: false, canImprove: true });
+  node.allowedAttempts = 4;
+  const failures = [failed, ...['2', '3'].map((id) => workAttempt(node, { id, isPassing: false }))];
+  expect(state(failures)).toMatchObject({ outcome: null, canStartQuiz: true, needsUpdatedWork: false });
+  expect(
+    state([...failures, workAttempt(node, { id: 'extra', purpose: 'IMPROVEMENT', isPassing: false })]).canStartQuiz
+  ).toBe(true);
+  expect(state([...failures, workAttempt(node, { id: '4', isPassing: false })]).outcome).toBe('INCOMPLETE');
+  expect(state([failed, workAttempt(node, { id: 'pass' })])).toMatchObject({
+    outcome: 'COMPLETED',
+    canStartQuiz: false,
+  });
+  node.allowedAttempts = 2;
+  expect(state(failures).outcome).toBe('INCOMPLETE');
+});

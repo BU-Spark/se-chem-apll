@@ -175,6 +175,8 @@ export async function startAttempt(
       assignment.lesson.lessonNodeEdges
     ).states.find((state) => state.id === node.id)!;
     if (!state.prerequisitesReady) throw new SubmissionError('Finish the updated prerequisite nodes first.', 409);
+    if (purpose === 'STANDARD' && kind === 'QUIZ' && !state.canStartQuiz)
+      throw new SubmissionError('No standard quiz attempts remain. Use Improve grade if it is available.', 409);
     const unfinished = await tx.nodeAttempt.findFirst({
       where: {
         ...(attemptId ? { id: attemptId } : {}),
@@ -191,8 +193,6 @@ export async function startAttempt(
     if (attemptId) throw new SubmissionError('Attempt is no longer available to resume. Reload the assignment.', 409);
     if (purpose === 'IMPROVEMENT' && (kind !== 'QUIZ' || !state.canImprove))
       throw new SubmissionError('One improvement attempt is available per node after submitting the lesson.', 409);
-    if (purpose === 'STANDARD' && kind === 'QUIZ' && !state.canStartQuiz)
-      throw new SubmissionError('No standard quiz attempts remain. Use Improve grade if it is available.', 409);
     let questions: QuestionSnapshot[] =
       kind === 'QUIZ'
         ? node.node.quizQuestions
@@ -352,7 +352,9 @@ export async function finishAttempt(
       if (!videoEnded) throw new SubmissionError('Finish the video before completing this attempt.', 409);
       await tx.nodeAttempt.update({ where: { id: attempt.id }, data: { videoCompletedAt: now } });
     }
-    await checkPrerequisites(tx, assignment, progress.id, node.id);
+    const state = await checkPrerequisites(tx, assignment, progress.id, node.id);
+    if (attempt.kind === 'QUIZ' && attempt.purpose === 'STANDARD' && !state.canStartQuiz)
+      throw new SubmissionError('No standard quiz attempts remain.', 409);
     return finalizeAttempt(tx, assignment, progress, attempt, answers, now, submitWhenReady);
   });
 }
@@ -371,6 +373,7 @@ async function checkPrerequisites(
     assignment.lesson.lessonNodeEdges
   ).states.find((s) => s.id === nodeId);
   if (!state?.prerequisitesReady) throw new SubmissionError('Finish the updated prerequisite nodes first.', 409);
+  return state;
 }
 
 async function finalizeAttempt(

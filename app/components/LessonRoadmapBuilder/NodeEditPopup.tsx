@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
+import { useAttemptLimit } from './useAttemptLimit';
 import styles from './LessonRoadmapBuilder.module.css';
 
 interface Props {
@@ -9,9 +10,15 @@ interface Props {
   quizBankCount: number;
   quizSelectableCount?: number;
   initialPassingPercent: string;
+  initialAllowedAttempts?: number | null;
   initialQuizQuestionCount: string;
   initialIsRequired: boolean;
-  onSave: (settings: { passingPercent: string; quizQuestionCount: string; isRequired: boolean }) => void;
+  onSave: (settings: {
+    passingPercent: string;
+    allowedAttempts: number | null;
+    quizQuestionCount: string;
+    isRequired: boolean;
+  }) => void;
   onClose: () => void;
 }
 
@@ -21,6 +28,7 @@ export default function NodeEditPopup({
   quizBankCount,
   quizSelectableCount,
   initialPassingPercent,
+  initialAllowedAttempts,
   initialQuizQuestionCount,
   initialIsRequired,
   onSave,
@@ -29,6 +37,7 @@ export default function NodeEditPopup({
   const [passingPercent, setPassingPercent] = useState(initialPassingPercent);
   const [quizQuestionCount, setQuizQuestionCount] = useState(initialQuizQuestionCount);
   const [isRequired, setIsRequired] = useState(!quizOnly && initialIsRequired);
+  const attempts = useAttemptLimit(isRequired, initialAllowedAttempts);
   const [formError, setFormError] = useState<string | null>(null);
   const selectableCount = quizSelectableCount ?? quizBankCount;
 
@@ -51,6 +60,10 @@ export default function NodeEditPopup({
       return;
     }
 
+    if (quizBankCount > 0 && !attempts.valid) {
+      setFormError('Allowed attempts must be a positive whole number.');
+      return;
+    }
     if (quizBankCount === 0) {
       if (quizQuestionCount !== '0' && quizQuestionCount !== '') {
         setFormError('Quiz question count must be 0 when there is no quiz bank.');
@@ -65,7 +78,7 @@ export default function NodeEditPopup({
       return;
     }
 
-    onSave({ passingPercent, quizQuestionCount, isRequired });
+    onSave({ allowedAttempts: attempts.allowedAttempts, passingPercent, quizQuestionCount, isRequired });
   }
 
   const requestedCount = Number(quizQuestionCount);
@@ -124,7 +137,7 @@ export default function NodeEditPopup({
           )}
 
           {quizOnly ? (
-            <p className={styles.popupHint}>Quiz Only · Students get two attempts.</p>
+            <p className={styles.popupHint}>Quiz Only</p>
           ) : (
             <label className={styles.popupCheckbox}>
               <input type="checkbox" checked={isRequired} onChange={(e) => setIsRequired(e.target.checked)} />
@@ -132,6 +145,7 @@ export default function NodeEditPopup({
             </label>
           )}
 
+          {quizBankCount > 0 && attempts.field}
           {showEqualMessage && (
             <p className={styles.popupHint}>
               {selectableCount < quizBankCount

@@ -72,6 +72,7 @@ export async function POST(req: NextRequest) {
       nodeId: string;
       sortOrder: number;
       passingPercent?: number;
+      allowedAttempts?: number | null;
       quizQuestionCount?: number;
       isRequired?: boolean;
     }>;
@@ -158,6 +159,7 @@ export async function POST(req: NextRequest) {
               nodeId: ln.nodeId,
               sortOrder: ln.sortOrder,
               passingPercent: ln.passingPercent ?? 0,
+              allowedAttempts: ln.allowedAttempts,
               quizQuestionCount: ln.quizQuestionCount ?? 0,
               isRequired: !settings.quizOnlyIds.has(ln.nodeId) && (ln.isRequired ?? true),
             })),
