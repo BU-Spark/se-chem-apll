@@ -6,6 +6,7 @@ export function workNode(id: string, title = id, isRequired = true): WorkNode {
     id,
     isRequired,
     passingPercent: 70,
+    allowedAttempts: null,
     quizQuestionCount: 1,
     node: {
       title,

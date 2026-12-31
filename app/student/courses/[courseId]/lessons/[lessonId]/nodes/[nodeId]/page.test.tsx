@@ -63,6 +63,7 @@ const view = (
   isFoundational = true
 ) => ({
   node: { id: 'ln1', title: 'Atoms', isFoundational, learningObjectives: [] },
+  quizAttempts: { limit: 4, remaining: 3 },
   screen: screenName,
   lastQuiz,
   lastVideo: { correct: 4, total: 5, passed: true },

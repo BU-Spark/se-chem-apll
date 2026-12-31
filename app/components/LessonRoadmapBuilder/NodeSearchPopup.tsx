@@ -2,11 +2,13 @@
 
 import { useState, useEffect } from 'react';
 import type { PaletteNode } from '@/app/types';
+import { useAttemptLimit } from './useAttemptLimit';
 import styles from './LessonRoadmapBuilder.module.css';
 
 export type NodeSelectPayload = {
   node: PaletteNode;
   passingPercent: string;
+  allowedAttempts: number | null;
   quizQuestionCount: string;
   isRequired: boolean;
 };
@@ -23,6 +25,7 @@ export default function NodeSearchPopup({ nodes, onSelect, onClose }: Props) {
   const [passingPercent, setPassingPercent] = useState('');
   const [quizQuestionCount, setQuizQuestionCount] = useState('0');
   const [isRequired, setIsRequired] = useState(true);
+  const attempts = useAttemptLimit(isRequired);
   const [formError, setFormError] = useState<string | null>(null);
   const selectedSelectableCount = selected ? (selected.quizSelectableCount ?? selected.quizBankCount) : 0;
 
@@ -47,6 +50,7 @@ export default function NodeSearchPopup({ nodes, onSelect, onClose }: Props) {
   );
 
   function handlePickNode(node: PaletteNode) {
+    attempts.reset();
     setSelected(node);
     setPassingPercent('');
     const selectableCount = node.quizSelectableCount ?? node.quizBankCount;
@@ -68,6 +72,10 @@ export default function NodeSearchPopup({ nodes, onSelect, onClose }: Props) {
       return;
     }
 
+    if (selected.quizBankCount > 0 && !attempts.valid) {
+      setFormError('Allowed attempts must be a positive whole number.');
+      return;
+    }
     if (selected.quizBankCount === 0) {
       if (quizQuestionCount !== '0' && quizQuestionCount !== '') {
         setFormError('Quiz question count must be 0 when there is no quiz bank.');
@@ -84,6 +92,7 @@ export default function NodeSearchPopup({ nodes, onSelect, onClose }: Props) {
 
     onSelect({
       node: selected,
+      allowedAttempts: attempts.allowedAttempts,
       passingPercent,
       quizQuestionCount,
       isRequired,
@@ -184,7 +193,7 @@ export default function NodeSearchPopup({ nodes, onSelect, onClose }: Props) {
             )}
 
             {selected.nodeType === 'QUIZ_ONLY' ? (
-              <p className={styles.popupHint}>Quiz Only · Students get two attempts.</p>
+              <p className={styles.popupHint}>Quiz Only</p>
             ) : (
               <label className={styles.popupCheckbox}>
                 <input type="checkbox" checked={isRequired} onChange={(e) => setIsRequired(e.target.checked)} />
@@ -192,6 +201,7 @@ export default function NodeSearchPopup({ nodes, onSelect, onClose }: Props) {
               </label>
             )}
 
+            {selected.quizBankCount > 0 && attempts.field}
             {showEqualMessage && (
               <p className={styles.popupHint}>
                 {selected.quizSelectableCount !== undefined && selectedSelectableCount < selected.quizBankCount

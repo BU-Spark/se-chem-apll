@@ -131,10 +131,32 @@ describe('getStudentNode', () => {
     responses: Array.from({ length: total }, (_, i) => ({ isCorrect: i < correct })),
   });
 
+  it('routes an exhausted knowledge check to outstanding video work without offering a retry', async () => {
+    mockGetStudentLessonRoadmap.mockResolvedValue({
+      nodes: [
+        {
+          id: 'ln1',
+          isFoundational: true,
+          allowedAttempts: 1,
+          status: 'IN_PROGRESS',
+          canOpen: true,
+          needsCheckpoint: true,
+        },
+      ],
+      availability: 'OPEN',
+    });
+    mockAttemptFindMany.mockResolvedValue([quiz(10, false, 1, 3)]);
+    expect(await getStudentNode('student-1', 'course-1', 'cl-1', 'ln1')).toMatchObject({
+      screen: 'INTRO',
+      quizAttempts: { limit: 1, remaining: 0 },
+    });
+  });
+
   it('shows Refresh after a first failed quiz, with the score, objectives, video, and course progress', async () => {
     mockAttemptFindMany.mockResolvedValue([quiz(10, false, 1, 3)]);
 
     expect(await getStudentNode('student-1', 'course-1', 'cl-1', 'ln1')).toEqual({
+      quizAttempts: { limit: 3, remaining: 2 },
       hasQuiz: true,
       courseTitle: 'Course #3',
       lessonTitle: 'Lesson 2',

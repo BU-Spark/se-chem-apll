@@ -58,6 +58,7 @@ export default async function StudentNodePage({ params }: PageProps) {
     case 'REFRESH':
       return (
         <RefreshKnowledge
+          remaining={view.quizAttempts.remaining}
           lessonHref={lessonHref}
           videoHref={videoHref}
           learningObjectives={view.node.learningObjectives}
@@ -69,6 +70,7 @@ export default async function StudentNodePage({ params }: PageProps) {
     case 'RETRY':
       return (
         <KeepMovingForward
+          remaining={view.quizAttempts.remaining}
           {...quizScore}
           coursePercent={view.coursePercent}
           lessonHref={lessonHref}
@@ -108,6 +110,7 @@ export default async function StudentNodePage({ params }: PageProps) {
     default:
       return (
         <NodeQuiz
+          quizAttempts={view.quizAttempts}
           courseLessonId={lessonId}
           lessonNodeId={nodeId}
           nodeTitle={view.node.title}

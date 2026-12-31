@@ -10,6 +10,7 @@ import { bestSubmissionSelect, lessonPolicySelect } from '@/lib/studentLessonSub
 export interface RoadmapNode {
   id: string;
   title: string;
+  allowedAttempts?: number | null;
   isFoundational: boolean;
   quizOnly?: boolean;
   status: NodeStatus;

@@ -6,7 +6,7 @@ import type { Lesson, LessonNode, Node } from '@prisma/client';
 import { generateClientId } from '@/lib/generateClientId';
 import LessonRoadmapBuilder from '@/app/components/LessonRoadmapBuilder';
 import type { PaletteNode, LessonNodeEntry, LessonEdgeEntry } from '@/app/types';
-import styles from './page.module.css';
+import styles from '../../LessonForm.module.css';
 
 interface Props {
   returnTo?: string;
@@ -62,6 +62,7 @@ export default function LessonEditForm({
         nodeId: ln.nodeId,
         title: ln.node.title,
         passingPercent: ln.passingPercent.toString(),
+        allowedAttempts: ln.allowedAttempts,
         quizQuestionCount: savedCount !== undefined ? String(savedCount) : selectable > 0 ? String(selectable) : '0',
         nodeType: ln.node.nodeType,
         isRequired: ln.node.nodeType !== 'QUIZ_ONLY' && ln.isRequired,
@@ -163,6 +164,7 @@ export default function LessonEditForm({
             nodeId: entry.nodeId,
             sortOrder: idx,
             passingPercent: Number(entry.passingPercent),
+            allowedAttempts: entry.allowedAttempts ?? null,
             quizQuestionCount: Number(entry.quizQuestionCount),
             isRequired: entry.isRequired,
           })),
@@ -218,36 +220,32 @@ export default function LessonEditForm({
   return (
     <div>
       <header className={styles.pageHeader}>
-        <h1 className={styles.pageTitle}>Edit lesson</h1>
-        <p className={styles.pageSubtitle}>
-          {lesson.lessonNodes.length} node{lesson.lessonNodes.length !== 1 ? 's' : ''}
-        </p>
-      </header>
+        <div>
+          <h1 className={styles.pageTitle}>Edit lesson</h1>
+          <p className={styles.pageSubtitle}>
+            {lesson.lessonNodes.length} node{lesson.lessonNodes.length !== 1 ? 's' : ''}
+          </p>
+        </div>
 
-      {!lesson.workspaceId && (
-        <p>
-          <Link href={`/instructor/copy?mode=nodes&destinationId=${lesson.id}`}>Copy nodes from another course</Link>
-        </p>
-      )}
+        {!lesson.workspaceId && (
+          <Link className={styles.copyLink} href={`/instructor/copy?mode=nodes&destinationId=${lesson.id}`}>
+            Copy nodes from another course
+          </Link>
+        )}
+      </header>
       <form onSubmit={handleSubmit} className={styles.form}>
         {/* ── Metadata ── */}
         <section className={styles.section}>
           <h2 className={styles.sectionTitle}>Lesson details</h2>
 
-          <label className={styles.field}>
-            Estimated duration (min)
-            <input
-              type="number"
-              min={1}
-              value={estimatedMinutes}
-              onChange={(e) => setEstimatedMinutes(e.target.value)}
-              placeholder="30"
-            />
-          </label>
-
-          <div className={styles.fieldRow2}>
+          <div className={styles.detailsRow}>
             <label className={styles.field}>
-              Title <span className={styles.required}>*</span>
+              <span>
+                Title{' '}
+                <span aria-hidden="true" className={styles.required}>
+                  *
+                </span>
+              </span>
               <input
                 required
                 value={title}
@@ -256,7 +254,12 @@ export default function LessonEditForm({
               />
             </label>
             <label className={styles.field}>
-              Slug <span className={styles.required}>*</span>
+              <span>
+                Slug{' '}
+                <span aria-hidden="true" className={styles.required}>
+                  *
+                </span>
+              </span>
               <input
                 required
                 value={slug}
@@ -266,10 +269,25 @@ export default function LessonEditForm({
                 title="Lowercase letters, numbers and hyphens only"
               />
             </label>
+            <label className={styles.field}>
+              Estimated duration (min)
+              <input
+                type="number"
+                min={1}
+                value={estimatedMinutes}
+                onChange={(e) => setEstimatedMinutes(e.target.value)}
+                placeholder="30"
+              />
+            </label>
           </div>
 
           <label className={styles.field}>
-            Summary <span className={styles.required}>*</span>
+            <span>
+              Summary{' '}
+              <span aria-hidden="true" className={styles.required}>
+                *
+              </span>
+            </span>
             <input
               required
               value={summary}

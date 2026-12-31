@@ -6,6 +6,7 @@ import buttons from '@/app/styles/buttons.module.css';
 import screen from '@/app/components/NodeScreenFrame/nodeScreen.module.css';
 
 interface KeepMovingForwardProps {
+  remaining?: number;
   correct: number;
   total: number;
   coursePercent: number;
@@ -14,8 +15,8 @@ interface KeepMovingForwardProps {
   retryHref: string;
 }
 
-// The student has one standard attempt left.
 export default function KeepMovingForward({
+  remaining,
   correct,
   total,
   coursePercent,
@@ -30,9 +31,10 @@ export default function KeepMovingForward({
       <p className={screen.lead}>Try Again, You&rsquo;ve Got This!</p>
       <Illustration name="plant" className={screen.illustration} />
       <p className={screen.text}>
-        {quizOnly
+        {!quizOnly && 'Give the Video Lesson another try. Review what you learned and take another shot. '}
+        {remaining === undefined || remaining === 1
           ? 'You have one quiz attempt left.'
-          : 'Give the Video Lesson another try. Review what you learned and take another shot.'}
+          : `You have ${remaining} quiz attempts left.`}
       </p>
       <div className={screen.actions}>
         <Link href={lessonHref} className={buttons.secondary}>

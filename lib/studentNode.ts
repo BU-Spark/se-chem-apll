@@ -1,4 +1,5 @@
 import type { NodeStatus } from '@/app/utils/progressStatus';
+import { quizAttemptsAllowed } from './nodeOutcomes';
 import { prisma } from '@/lib/prisma';
 import { courseProgressPercent, getStudentCourse } from '@/lib/studentCourses';
 import { getStudentLessonRoadmap } from '@/lib/studentLessonRoadmap';
@@ -122,7 +123,13 @@ export async function getStudentNode(
         completedAt: { not: null },
       },
       orderBy: { completedAt: 'desc' },
-      select: { kind: true, isPassing: true, completedAt: true, responses: { select: { isCorrect: true } } },
+      select: {
+        purpose: true,
+        kind: true,
+        isPassing: true,
+        completedAt: true,
+        responses: { select: { isCorrect: true } },
+      },
     }),
     node.quizOnly
       ? null
@@ -154,6 +161,8 @@ export async function getStudentNode(
 
   const hasQuiz = details.node.quizQuestions.length > 0;
 
+  const limit = quizAttemptsAllowed(node.isFoundational, node.allowedAttempts);
+  const used = quizzes.filter((a) => a.purpose !== 'IMPROVEMENT').length;
   // Nodes the map can't open show as locked; past due, every node shows the review screen.
   let screen: NodeScreen;
   if (!node.canOpen) screen = 'LOCKED';
@@ -161,7 +170,7 @@ export async function getStudentNode(
   else if (
     node.needsCheckpoint &&
     !['LOCKED', 'COMPLETED', 'INCOMPLETE'].includes(node.status) &&
-    quizzes.some((attempt) => attempt.isPassing)
+    (used >= limit || quizzes.some((attempt) => attempt.isPassing))
   )
     screen = 'INTRO';
   else
@@ -173,6 +182,7 @@ export async function getStudentNode(
     });
 
   return {
+    quizAttempts: { limit, remaining: Math.max(0, limit - used) },
     hasQuiz,
     courseTitle: roadmap.courseTitle,
     lessonTitle: roadmap.lessonTitle,

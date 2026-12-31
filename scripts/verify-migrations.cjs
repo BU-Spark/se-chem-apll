@@ -57,6 +57,7 @@ async function main() {
       checks.map((row) => row.conname).sort(),
       [
         'CourseLesson_late_policy_check',
+        'LessonNode_allowedAttempts_check',
         'NodeCheckpoint_nonnegative_timestamp',
         'NodeResponse_at_most_one_question_check',
         'attempt_score_valid',

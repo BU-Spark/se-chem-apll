@@ -62,7 +62,7 @@ export function evaluateWork<T extends WorkAttempt>(
       activeAttemptId: active?.id ?? null,
       improvementAttemptId: improvement && !improvement.completedAt ? improvement.id : null,
       canImprove: hasSubmission && terminal && node.node.quizQuestions.length > 0 && !improvement,
-      canStartQuiz: !quizTerminal && standard.length < quizAttemptsAllowed(isFoundational),
+      canStartQuiz: !quizTerminal && standard.length < quizAttemptsAllowed(isFoundational, node.allowedAttempts),
       needsCheckpoint: tasks.some((t) => t.kind === 'CHECKPOINT' && !t.attempt),
       prerequisitesReady: true,
     };
