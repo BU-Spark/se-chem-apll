@@ -1,8 +1,8 @@
 'use client';
 
-import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react';
+import { useCallback, useEffect, useId, useRef, useState, type CSSProperties } from 'react';
 import Hls from 'hls.js';
-import YouTubeAuthoringPlayer from '@/app/components/NodeForm/YouTubeAuthoringPlayer';
+import YouTubeAuthoringPlayer, { type YTPlayer } from '@/app/components/NodeForm/YouTubeAuthoringPlayer';
 import { parseYouTubeId } from '@/app/utils/youtube';
 import styles from './QevVideo.module.css';
 
@@ -17,6 +17,8 @@ export interface VideoControls {
   seekTo: (seconds: number) => void;
   setCaptions: (on: boolean) => void;
   setSpeed: (rate: number) => void;
+  // 0 (muted) to 1.
+  setVolume: (volume: number) => void;
 }
 
 interface QevVideoProps {
@@ -30,6 +32,8 @@ interface QevVideoProps {
   onEnded?: () => void;
   // Where to start, in seconds (to resume where the student left); counts as already watched.
   startAt?: number;
+  // When the video pauses, in seconds; marked on the progress bar.
+  checkpoints?: number[];
 }
 
 // YouTube without its own controls or keyboard shortcuts, so students can't skip ahead.
@@ -54,9 +58,39 @@ export const hasEnded = (controls: VideoControls) =>
 const SPEEDS = [1, 0.75, 0.5];
 const REWIND_SECONDS = 10;
 
+// English when there is one, otherwise the first.
+const pickCaptions = <T,>(tracks: T[], languageOf: (track: T) => string | undefined) =>
+  tracks.find((track) => languageOf(track)?.startsWith('en')) ?? tracks[0];
+
+// YouTube can show captions on its own (it depends on the browser), so "off" has to be set too.
+// Unloading the captions module isn't enough: YouTube loads it again when the video starts.
+function setYouTubeCaptions(player: YTPlayer, on: boolean) {
+  if (!on) return player.setOption('captions', 'track', {});
+  player.loadModule('captions');
+  const track = pickCaptions(player.getOption('captions', 'tracklist') ?? [], (t) => t.languageCode);
+  if (track) player.setOption('captions', 'track', track);
+}
+
+function setYouTubeVolume(player: YTPlayer, volume: number) {
+  player.setVolume(Math.round(volume * 100));
+  if (volume > 0) player.unMute();
+  else player.mute();
+}
+
+// Shows one caption track, or none. Only writes real changes, since each write fires "change".
+function setNativeCaptions(video: HTMLVideoElement, on: boolean) {
+  const tracks = Array.from(video.textTracks).filter((t) => t.kind === 'captions' || t.kind === 'subtitles');
+  const shown = on ? pickCaptions(tracks, (t) => t.language) : undefined;
+  for (const track of tracks) {
+    const mode = track === shown ? 'showing' : 'disabled';
+    if (track.mode !== mode) track.mode = mode;
+  }
+}
+
 function MuxVideo({ playbackId, onReady }: { playbackId: string; onReady: (controls: VideoControls) => void }) {
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const hlsRef = useRef<Hls | null>(null);
+  const captionsOn = useRef(false);
 
   useEffect(() => {
     const video = videoRef.current;
@@ -73,7 +107,16 @@ function MuxVideo({ playbackId, onReady }: { playbackId: string; onReady: (contr
         hlsRef.current = null;
       };
     }
+    // Safari only adds the caption tracks once the video plays, and may turn them on or off itself,
+    // so apply the student's choice again each time.
+    const applyCaptions = () => setNativeCaptions(video, captionsOn.current);
+    video.textTracks.addEventListener('addtrack', applyCaptions);
+    video.textTracks.addEventListener('change', applyCaptions);
     video.src = hlsUrl;
+    return () => {
+      video.textTracks.removeEventListener('addtrack', applyCaptions);
+      video.textTracks.removeEventListener('change', applyCaptions);
+    };
   }, [playbackId]);
 
   return (
@@ -92,8 +135,14 @@ function MuxVideo({ playbackId, onReady }: { playbackId: string; onReady: (contr
           play: () => void video.play(),
           seekTo: (seconds) => (video.currentTime = seconds),
           setSpeed: (rate) => (video.playbackRate = rate),
+          setVolume: (volume) => {
+            video.volume = volume;
+            video.muted = volume === 0;
+          },
           setCaptions: (on) => {
-            if (hlsRef.current) hlsRef.current.subtitleDisplay = on;
+            captionsOn.current = on;
+            if (!hlsRef.current) return setNativeCaptions(video, on);
+            hlsRef.current.subtitleDisplay = on;
             for (const track of Array.from(video.textTracks)) track.mode = on ? 'showing' : 'hidden';
           },
         });
@@ -108,7 +157,8 @@ const formatTime = (seconds: number) =>
 /**
  * The node's video (YouTube or Mux) with the lesson's own controls: Play/Pause, a seek bar that
  * only goes back (to anything already watched, never past the furthest point), Back 10 seconds,
- * slower speeds, and captions. It pauses when the student leaves the tab.
+ * slower speeds, volume, and captions. Checkpoints are marked on the seek bar. It pauses when the
+ * student leaves the tab.
  */
 export default function QevVideo({
   videoUrl,
@@ -117,12 +167,17 @@ export default function QevVideo({
   playLocked = false,
   onEnded,
   startAt = 0,
+  checkpoints = [],
 }: QevVideoProps) {
   const youTubeId = videoUrl ? parseYouTubeId(videoUrl) : null;
   const controlsRef = useRef<VideoControls | null>(null);
   const [ready, setReady] = useState(false);
   const [playing, setPlaying] = useState(false);
   const [captions, setCaptions] = useState(false);
+  const [volume, setVolume] = useState(1);
+  // What unmuting goes back to.
+  const lastVolume = useRef(1);
+  const checkpointsId = useId();
   const [progress, setProgress] = useState({ time: startAt, duration: 0 });
   const [ended, setEnded] = useState(false);
   // The furthest point watched: the student can go back to anything before it, never past it.
@@ -150,6 +205,9 @@ export default function QevVideo({
         controls.seekTo(startAt);
         controls.pause();
       }
+      // YouTube can start at the volume from an earlier visit, so make it match the slider.
+      controls.setVolume(1);
+      setVolume(1);
       controlsRef.current = tracked;
       setReady(true);
       onReady?.(tracked);
@@ -200,6 +258,12 @@ export default function QevVideo({
     setProgress((previous) => ({ ...previous, time: target }));
   }
 
+  function changeVolume(next: number) {
+    if (next > 0) lastVolume.current = next;
+    controlsRef.current?.setVolume(next);
+    setVolume(next);
+  }
+
   // Tell the page once per video load, even if it re-renders or the student watches the end again.
   const reportedEnd = useRef(false);
   useEffect(() => {
@@ -212,6 +276,9 @@ export default function QevVideo({
   const percentOf = (seconds: number) =>
     progress.duration > 0 ? Math.min(100, (100 * seconds) / progress.duration) : 0;
 
+  // Several questions can share a checkpoint; one timed past the end only opens at the end.
+  const markers = [...new Set(checkpoints)].filter((at) => at <= progress.duration).sort((a, b) => a - b);
+
   return (
     <div className={styles.player}>
       <div className={styles.frame}>
@@ -219,6 +286,7 @@ export default function QevVideo({
           <YouTubeAuthoringPlayer
             videoId={youTubeId}
             playerVars={NO_SKIP_YOUTUBE}
+            onApiChange={(player) => setYouTubeCaptions(player, captions)}
             onReady={(player) =>
               handleReady({
                 currentTime: () => player.getCurrentTime(),
@@ -228,7 +296,8 @@ export default function QevVideo({
                 play: () => player.playVideo(),
                 seekTo: (seconds) => player.seekTo(seconds, true),
                 setSpeed: (rate) => player.setPlaybackRate(rate),
-                setCaptions: (on) => (on ? player.loadModule('captions') : player.unloadModule('captions')),
+                setVolume: (level) => setYouTubeVolume(player, level),
+                setCaptions: (on) => setYouTubeCaptions(player, on),
               })
             }
           />
@@ -259,23 +328,64 @@ export default function QevVideo({
           >
             ↺ {REWIND_SECONDS}
           </button>
+          <div className={styles.seek}>
+            <input
+              type="range"
+              className={styles.track}
+              min={0}
+              max={Math.max(progress.duration, 1)}
+              step={0.1}
+              value={progress.time}
+              onChange={(event) => seek(Number(event.currentTarget.value))}
+              disabled={!ready || playLocked}
+              aria-label="Video position"
+              aria-describedby={markers.length > 0 ? checkpointsId : undefined}
+              aria-valuetext={`${formatTime(progress.time)} of ${formatTime(progress.duration)}`}
+              // Colors the bar: played, then watched (can go back to), then not watched yet.
+              style={
+                { '--played': `${percentOf(progress.time)}%`, '--watched': `${percentOf(furthest)}%` } as CSSProperties
+              }
+            />
+            {markers.map((at) => (
+              <span
+                key={at}
+                data-testid="checkpoint-marker"
+                className={styles.marker}
+                style={{ '--at': at / progress.duration } as CSSProperties}
+                aria-hidden="true"
+              />
+            ))}
+            {markers.length > 0 && (
+              <span id={checkpointsId} hidden>
+                Checkpoints at {markers.map(formatTime).join(', ')}
+              </span>
+            )}
+          </div>
+          <span className={styles.time}>
+            {formatTime(progress.time)} / {formatTime(progress.duration)}
+          </span>
+          <button
+            type="button"
+            className={styles.pill}
+            onClick={() => changeVolume(volume > 0 ? 0 : lastVolume.current)}
+            disabled={!ready}
+            aria-label={volume > 0 ? 'Mute' : 'Unmute'}
+          >
+            {volume > 0 ? '🔊' : '🔇'}
+          </button>
           <input
             type="range"
-            className={styles.track}
+            className={`${styles.track} ${styles.volume}`}
             min={0}
-            max={Math.max(progress.duration, 1)}
-            step={0.1}
-            value={progress.time}
-            onChange={(event) => seek(Number(event.currentTarget.value))}
-            disabled={!ready || playLocked}
-            aria-label="Video position"
-            aria-valuetext={`${formatTime(progress.time)} of ${formatTime(progress.duration)}`}
-            // Colors the bar: played, then watched (can go back to), then not watched yet.
-            style={
-              { '--played': `${percentOf(progress.time)}%`, '--watched': `${percentOf(furthest)}%` } as CSSProperties
-            }
+            max={1}
+            step={0.05}
+            value={volume}
+            onChange={(event) => changeVolume(Number(event.currentTarget.value))}
+            disabled={!ready}
+            aria-label="Volume"
+            aria-valuetext={`${Math.round(volume * 100)}%`}
+            style={{ '--played': `${volume * 100}%`, '--watched': `${volume * 100}%` } as CSSProperties}
           />
-          <span className={styles.time}>{formatTime(progress.time)}</span>
           <select
             className={styles.pill}
             value={speed}
