@@ -4,7 +4,9 @@ import { useRouter } from 'next/navigation';
 import styles from './page.module.css';
 export default function RoleEditor({
   user,
+  allowUnset = false,
 }: {
+  allowUnset?: boolean;
   user: {
     id: string;
     email: string;
@@ -32,7 +34,7 @@ export default function RoleEditor({
           const response = await fetch(`/api/admin/users/${user.id}/roles`, {
             method: 'PATCH',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ appRole: appRole || null, platformRole }),
+            body: JSON.stringify({ ...(appRole !== saved.appRole && { appRole: appRole || null }), platformRole }),
           });
           const result = await response.json().catch(() => ({}));
           if (!response.ok) throw new Error(result.error ?? 'Unable to update roles.');
@@ -57,7 +59,11 @@ export default function RoleEditor({
             setMessage('');
           }}
         >
-          <option value="">Not selected</option>
+          {(allowUnset || !appRole) && (
+            <option disabled={!allowUnset} value="">
+              Not selected
+            </option>
+          )}
           <option value="STUDENT">Student</option>
           <option value="INSTRUCTOR">Instructor</option>
         </select>

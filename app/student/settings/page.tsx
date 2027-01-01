@@ -1,3 +1,4 @@
+import { roleSwitchingEnabled } from '@/lib/auth/roleSwitching';
 import Link from 'next/link';
 import { isAdmin, requireStudent } from '@/lib/auth/server';
 import { ROUTES } from '@/app/routes';
@@ -20,7 +21,7 @@ export default async function StudentSettingsPage() {
       </InfoCard>
       <AccountActions />
       <nav className={styles.links} aria-label="More settings">
-        <Link href={ROUTES.switchRole}>Switch role</Link>
+        {roleSwitchingEnabled() && <Link href={ROUTES.switchRole}>Switch role</Link>}
         {isAdmin(student) && <Link href={ROUTES.admin}>Administration</Link>}
       </nav>
     </CenteredPage>

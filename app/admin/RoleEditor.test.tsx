@@ -22,7 +22,7 @@ it('saves the selected user roles and refreshes the directory', async () => {
   await userEvent.click(screen.getByRole('button', { name: 'Save' }));
   expect(mockFetch).toHaveBeenCalledWith(
     '/api/admin/users/local-1/roles',
-    expect.objectContaining({ body: JSON.stringify({ appRole: 'STUDENT', platformRole: 'ADMIN' }) })
+    expect.objectContaining({ body: JSON.stringify({ platformRole: 'ADMIN' }) })
   );
   expect(mockRefresh).toHaveBeenCalled();
 });

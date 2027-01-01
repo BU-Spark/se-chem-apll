@@ -1,3 +1,4 @@
+import { roleSwitchingEnabled } from '@/lib/auth/roleSwitching';
 import { redirect } from 'next/navigation';
 import { getAppUser } from './identity';
 import { AuthError, canTeach, homeFor, isAdmin } from './policy';
@@ -27,6 +28,6 @@ export async function requireAdmin() {
 }
 export async function requireStudent() {
   const user = await requireAppUser();
-  if (user.appRole !== 'STUDENT') redirect(isAdmin(user) ? '/select-role' : homeFor(user));
+  if (user.appRole !== 'STUDENT') redirect(isAdmin(user) && roleSwitchingEnabled() ? '/select-role' : homeFor(user));
   return user;
 }

@@ -1,3 +1,4 @@
+import { roleSwitchingEnabled } from '@/lib/auth/roleSwitching';
 import { UserButton } from '@clerk/nextjs';
 import { canTeach, homeFor, isAdmin, type Principal } from '@/lib/auth/policy';
 import { APP_NAME } from '@/app/brand';
@@ -23,7 +24,7 @@ export default function InstructorShell({
         ]
       : [{ href: homeFor(user), label: 'My dashboard' }]),
     ...(isAdmin(user) ? [{ href: '/admin', label: 'Administration' }] : []),
-    { href: '/debug-role', label: 'Switch role' },
+    ...(roleSwitchingEnabled() ? [{ href: '/debug-role', label: 'Switch role' }] : []),
   ];
   return (
     <div className={styles.shell}>

@@ -15,6 +15,10 @@ jest.mock('@/app/components/AccountActions/AccountActions', () => ({
 
 describe('StudentSettingsPage', () => {
   it('shows the display name read-only, the account actions, and Switch role', async () => {
+    process.env.APP_ENV = 'staging';
+    process.env.ENABLE_ROLE_SWITCHING = 'true';
+    delete process.env.VERCEL_ENV;
+    delete process.env.VERCEL_TARGET_ENV;
     mockRequireStudent.mockResolvedValue({ id: 'student-1', name: 'Hannah Yu', platformRole: 'USER' });
     render(await StudentSettingsPage());
 
@@ -33,4 +37,10 @@ describe('StudentSettingsPage', () => {
 
     expect(screen.getByRole('link', { name: 'Administration' })).toHaveAttribute('href', '/admin');
   });
+});
+it('hides switching in production', async () => {
+  process.env.APP_ENV = 'production';
+  mockRequireStudent.mockResolvedValue({ platformRole: 'MEMBER' });
+  render(await StudentSettingsPage());
+  expect(screen.queryByRole('link', { name: 'Switch role' })).not.toBeInTheDocument();
 });

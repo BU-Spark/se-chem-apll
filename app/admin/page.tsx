@@ -1,3 +1,4 @@
+import { roleSwitchingEnabled } from '@/lib/auth/roleSwitching';
 import Link from 'next/link';
 import { prisma } from '@/lib/prisma';
 import { requireAdmin } from '@/lib/auth/server';
@@ -6,7 +7,7 @@ import RoleEditor from './RoleEditor';
 import styles from './page.module.css';
 export const dynamic = 'force-dynamic';
 export default async function AdminPage({ searchParams }: { searchParams?: Promise<{ q?: string; page?: string }> }) {
-  await requireAdmin();
+  const actor = await requireAdmin();
   const params = await searchParams;
   const q = (params?.q ?? '').trim().slice(0, 200);
   const page = Math.max(1, Math.min(10000, Number.parseInt(params?.page ?? '1', 10) || 1));
@@ -85,7 +86,15 @@ export default async function AdminPage({ searchParams }: { searchParams?: Promi
                     {user.name && <div className={styles.email}>{user.email}</div>}
                   </td>
                   <td>
-                    <RoleEditor key={`${user.id}:${user.appRole}:${user.platformRole}`} user={user} />
+                    {roleSwitchingEnabled() || actor.id !== user.id ? (
+                      <RoleEditor
+                        allowUnset={roleSwitchingEnabled()}
+                        key={`${user.id}:${user.appRole}:${user.platformRole}`}
+                        user={user}
+                      />
+                    ) : (
+                      'Your account'
+                    )}
                   </td>
                 </tr>
               ))}

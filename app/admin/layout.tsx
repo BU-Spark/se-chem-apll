@@ -1,3 +1,4 @@
+import { roleSwitchingEnabled } from '@/lib/auth/roleSwitching';
 import Link from 'next/link';
 import { UserButton } from '@clerk/nextjs';
 import { requireAdmin } from '@/lib/auth/server';
@@ -39,11 +40,13 @@ export default async function AdminLayout({ children }: { children: React.ReactN
               Enrollments
             </Link>
           </li>
-          <li>
-            <Link className={styles.navItem} href="/debug-role">
-              Switch role
-            </Link>
-          </li>
+          {roleSwitchingEnabled() && (
+            <li>
+              <Link className={styles.navItem} href="/debug-role">
+                Switch role
+              </Link>
+            </li>
+          )}
         </ul>
       </nav>
       <main className={styles.main}>{children}</main>
