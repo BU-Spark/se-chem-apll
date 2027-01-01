@@ -32,6 +32,10 @@ const suite = enabled ? describe : describe.skip;
 suite('database-backed auth concurrency', () => {
   jest.setTimeout(30000);
   beforeEach(async () => {
+    process.env.APP_ENV = 'staging';
+    process.env.ENABLE_ROLE_SWITCHING = 'true';
+    delete process.env.VERCEL_ENV;
+    delete process.env.VERCEL_TARGET_ENV;
     // This suite is guarded to an explicit disposable database. Clear dependent
     // demo/submission rows too, so it can run after the seed verification.
     await prisma.$executeRaw`TRUNCATE TABLE "RoleAudit", "Student", "Lesson" CASCADE`;

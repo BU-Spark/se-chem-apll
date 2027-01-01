@@ -31,6 +31,10 @@ const req = (body: unknown, origin = 'http://localhost:3000') =>
     body: JSON.stringify(body),
   });
 beforeEach(() => {
+  process.env.APP_ENV = 'staging';
+  process.env.ENABLE_ROLE_SWITCHING = 'true';
+  delete process.env.VERCEL_ENV;
+  delete process.env.VERCEL_TARGET_ENV;
   jest.resetAllMocks();
   delete process.env.APP_ORIGINS;
   mockIdentity.mockResolvedValue(member);
@@ -101,4 +105,16 @@ it('does not grant admin to an unlinked seed/enrollment record', async () => {
 it('checks invariants even if the role service is called outside an endpoint', async () => {
   await expect(changeRoles('u1', 'victim', { appRole: 'INSTRUCTOR' }, 'DEBUG')).rejects.toMatchObject({ status: 403 });
   await expect(changeRoles('u1', 'u1', { platformRole: 'ADMIN' }, 'DEBUG')).rejects.toMatchObject({ status: 403 });
+});
+it.each(['production', ''])('blocks self-service even with the flag enabled in %s', async (environment) => {
+  process.env.APP_ENV = environment;
+  expect((await debugPatch(req({ appRole: 'INSTRUCTOR' }))).status).toBe(403);
+  for (const source of ['DEBUG', 'ADMIN'] as const) {
+    await expect(changeRoles('u1', 'u1', { appRole: 'INSTRUCTOR' }, source)).rejects.toMatchObject({ status: 403 });
+  }
+  expect(mockUpdate).not.toHaveBeenCalled();
+});
+it('honors the production deployment guard over staging settings', async () => {
+  process.env.VERCEL_ENV = 'production';
+  expect((await debugPatch(req({ appRole: 'INSTRUCTOR' }))).status).toBe(403);
 });

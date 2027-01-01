@@ -1,3 +1,4 @@
+import { roleSwitchingEnabled } from '@/lib/auth/roleSwitching';
 import { NextResponse } from 'next/server';
 import { apiAccess } from '@/lib/auth/api';
 import { requireSameOrigin, roleBody } from '@/lib/auth/mutation';
@@ -7,6 +8,7 @@ export async function PATCH(request: Request) {
   const access = await apiAccess();
   if (access.error) return access.error;
   try {
+    if (!roleSwitchingEnabled()) throw new AuthError('Role switching is disabled.', 403);
     requireSameOrigin(request);
     const patch = await roleBody(request);
     const user = await changeRoles(access.user.id, access.user.id, patch, 'DEBUG');

@@ -1,3 +1,4 @@
+import { roleSwitchingEnabled } from '@/lib/auth/roleSwitching';
 import type { AppRole, PlatformRole } from '@prisma/client';
 import { prisma } from '@/lib/prisma';
 import { AuthError, identitySelect } from './policy';
@@ -8,6 +9,11 @@ export async function changeRoles(
   patch: { appRole?: AppRole | null; platformRole?: PlatformRole },
   source: 'ADMIN' | 'DEBUG'
 ) {
+  if (!roleSwitchingEnabled()) {
+    if (source === 'DEBUG' || (actorId === targetId && patch.appRole !== undefined))
+      throw new AuthError('Role switching is disabled.', 403);
+    if (patch.appRole === null) throw new AuthError('Select a student or instructor role.', 400);
+  }
   return prisma.$transaction(async (tx) => {
     // Serialize role writes across replicas. Also used by the bootstrap CLI.
     await tx.$queryRaw`SELECT pg_advisory_xact_lock(261015, 1)::text`;
