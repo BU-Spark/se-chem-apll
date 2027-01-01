@@ -14,6 +14,7 @@ declare global {
           playerVars?: Record<string, number | string>;
           events?: {
             onReady?: (event: { target: YTPlayer }) => void;
+            onApiChange?: (event: { target: YTPlayer }) => void;
           };
         }
       ) => YTPlayer;
@@ -22,6 +23,8 @@ declare global {
   }
 }
 
+export type YTCaptionTrack = { languageCode?: string };
+
 export type YTPlayer = {
   getCurrentTime: () => number;
   getDuration: () => number;
@@ -29,9 +32,15 @@ export type YTPlayer = {
   pauseVideo: () => void;
   playVideo: () => void;
   setPlaybackRate: (rate: number) => void;
-  // Show or hide captions ('captions' module).
+  // Loads captions ('captions' module).
   loadModule: (module: string) => void;
-  unloadModule: (module: string) => void;
+  getOption: (module: 'captions', option: 'tracklist') => YTCaptionTrack[] | undefined;
+  // An empty track shows no captions.
+  setOption: (module: 'captions', option: 'track', value: YTCaptionTrack) => void;
+  // 0 to 100.
+  setVolume: (volume: number) => void;
+  mute: () => void;
+  unMute: () => void;
   seekTo: (seconds: number, allowSeekAhead: boolean) => void;
   destroy: () => void;
 };
@@ -39,6 +48,8 @@ export type YTPlayer = {
 type Props = {
   videoId: string;
   onReady?: (player: YTPlayer) => void;
+  // YouTube has loaded (or changed) the captions, so caption options can be set now.
+  onApiChange?: (player: YTPlayer) => void;
   // Extra YouTube player settings, e.g. { controls: 0 } to hide YouTube's own controls.
   playerVars?: Record<string, number | string>;
 };
@@ -74,15 +85,17 @@ function loadYouTubeApi(): Promise<void> {
   return apiPromise;
 }
 
-export default function YouTubeAuthoringPlayer({ videoId, onReady, playerVars }: Props) {
+export default function YouTubeAuthoringPlayer({ videoId, onReady, onApiChange, playerVars }: Props) {
   const wrapperRef = useRef<HTMLDivElement | null>(null);
   const mountRef = useRef<HTMLDivElement | null>(null);
   const playerRef = useRef<YTPlayer | null>(null);
   const onReadyRef = useRef(onReady);
+  const onApiChangeRef = useRef(onApiChange);
 
   useEffect(() => {
     onReadyRef.current = onReady;
-  }, [onReady]);
+    onApiChangeRef.current = onApiChange;
+  }, [onReady, onApiChange]);
 
   useEffect(() => {
     let cancelled = false;
@@ -110,6 +123,9 @@ export default function YouTubeAuthoringPlayer({ videoId, onReady, playerVars }:
           events: {
             onReady: (event) => {
               if (!cancelled) onReadyRef.current?.(event.target);
+            },
+            onApiChange: (event) => {
+              if (!cancelled) onApiChangeRef.current?.(event.target);
             },
           },
         });
