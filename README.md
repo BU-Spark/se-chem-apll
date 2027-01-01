@@ -217,9 +217,21 @@ headers. Clerk metadata is not used for authorization.
 - `appRole`: `STUDENT`, `INSTRUCTOR`, or null (role selection is incomplete).
 - `platformRole`: `MEMBER` by default, or `ADMIN`. Admin access is independent of
   the student/instructor debug mode.
-- `/select-role` and `/debug-role` remain available to signed-in users. They can
-  update only their own application role. This intentionally permits instructor
-  self-selection during the current development/demo phase.
+- Production uses `APP_ENV=production` and `ENABLE_ROLE_SWITCHING=false`. New
+  accounts and unassigned members become students on first authenticated access,
+  including linked enrollment records. Assigned roles and admin access are preserved.
+  Both role pages redirect home and `PATCH /api/me/role` returns 403 for signed-in users.
+  Admins can assign application roles to other accounts.
+- Staging requires **both** `APP_ENV=staging` and `ENABLE_ROLE_SWITCHING=true`.
+  Signed-in users can choose, switch or reset their own application role via
+  `/select-role` or `/debug-role`. For local development use `APP_ENV=development`
+  and the same flag with `next dev`. Missing settings disable switching.
+  Vercel production deployments always disable switching, including a staging
+  project deployed with `VERCEL_ENV=production`. Use a non-production target for staging.
+- Before launch, set these server variables separately and redeploy. Verify database
+  isolation, review existing instructor and admin assignments, and confirm the
+  designated admin can manage users. Test signup with a fresh identity in each
+  environment and verify that only staging exposes switching.
 - `/admin` provides user search, role management, and links to platform-wide
   content, enrollment, and gradebook management. Only admins can grant/revoke
   admin access. Unlinked email-only records cannot become admins.
