@@ -24,6 +24,8 @@ const linked = {
   platformRole: 'MEMBER',
 };
 beforeEach(() => {
+  process.env.APP_ENV = 'production';
+  process.env.ENABLE_ROLE_SWITCHING = 'true';
   jest.resetAllMocks();
   mockAuth.mockResolvedValue({ userId: 'user_verified' });
   mockFind.mockResolvedValue(null);
@@ -53,7 +55,7 @@ it('provisions once using verified normalized email and never copies metadata pr
   });
   expect(await resolveAppUser()).toEqual(linked);
   expect(mockCreate).toHaveBeenCalledWith({
-    data: { clerkUserId: 'user_verified', email: 'student@example.com', name: 'Student' },
+    data: { clerkUserId: 'user_verified', email: 'student@example.com', name: 'Student', appRole: 'STUDENT' },
   });
   await resolveAppUser();
   expect(mockProfile).toHaveBeenCalledTimes(1);
@@ -101,4 +103,21 @@ it('accepts a same-user link completed between the ID lookup and email lookup', 
   expect(await resolveAppUser()).toEqual(linked);
   expect(mockLink).not.toHaveBeenCalled();
   expect(mockCreate).not.toHaveBeenCalled();
+});
+it('assigns unassigned members without overwriting existing roles', async () => {
+  mockFind.mockResolvedValue({ ...linked, appRole: null });
+  mockLink.mockResolvedValue({ count: 1 });
+  expect(await resolveAppUser()).toEqual(linked);
+  expect(mockLink).toHaveBeenCalledWith({
+    where: { id: linked.id, clerkUserId: linked.clerkUserId, appRole: null, platformRole: 'MEMBER' },
+    data: { appRole: 'STUDENT' },
+  });
+});
+it('keeps staging onboarding open for role selection', async () => {
+  process.env.APP_ENV = 'staging';
+  delete process.env.VERCEL_ENV;
+  delete process.env.VERCEL_TARGET_ENV;
+  mockCreate.mockImplementation(async () => mockFind.mockResolvedValue({ ...linked, appRole: null }));
+  expect((await resolveAppUser())?.appRole).toBeNull();
+  expect(mockCreate.mock.calls[0][0].data.appRole).toBeNull();
 });
