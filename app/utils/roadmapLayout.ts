@@ -1,13 +1,8 @@
 import type { LessonEdgeEntry } from '@/app/types';
-
-interface LayoutNode {
-  id: string;
-  width: number;
-  height: number;
-}
+import { clearRoadmapLines, NODE_GAP, type LayoutNode, type LineShape, type Positions } from './clearRoadmapLines';
 
 /** Deterministic, top-to-bottom DAG layout, with disconnected components side by side. */
-export function layoutRoadmap(nodes: LayoutNode[], edges: LessonEdgeEntry[]): Record<string, { x: number; y: number }> {
+export function layoutRoadmap(nodes: LayoutNode[], edges: LessonEdgeEntry[], lineShape: LineShape): Positions {
   const byId = new Map(nodes.map((node) => [node.id, node]));
   const order = new Map(nodes.map((node, index) => [node.id, index]));
   const children = new Map(nodes.map((node) => [node.id, new Set<string>()]));
@@ -31,7 +26,7 @@ export function layoutRoadmap(nodes: LayoutNode[], edges: LessonEdgeEntry[]): Re
   }
   if (queue.length !== nodes.length) throw new Error('Cannot tidy a roadmap that contains a cycle.');
 
-  const positions: Record<string, { x: number; y: number }> = {};
+  const positions: Positions = {};
   const visited = new Set<string>();
   let componentX = 0;
   for (const node of nodes) {
@@ -73,19 +68,30 @@ export function layoutRoadmap(nodes: LayoutNode[], edges: LessonEdgeEntry[]): Re
     }
 
     const layerWidths = layers.map(
-      (layer) => layer.reduce((sum, id) => sum + byId.get(id)!.width, 0) + (layer.length - 1) * 70
+      (layer) => layer.reduce((sum, id) => sum + byId.get(id)!.width, 0) + (layer.length - 1) * NODE_GAP
     );
     const componentWidth = Math.max(...layerWidths);
+    const centered: Positions = {};
     let y = 0;
     layers.forEach((layer, rank) => {
-      let x = componentX + (componentWidth - layerWidths[rank]) / 2;
+      let x = (componentWidth - layerWidths[rank]) / 2;
       for (const id of layer) {
-        positions[id] = { x, y };
-        x += byId.get(id)!.width + 70;
+        centered[id] = { x, y };
+        x += byId.get(id)!.width + NODE_GAP;
       }
       y += Math.max(...layer.map((id) => byId.get(id)!.height)) + 100;
     });
-    componentX += componentWidth + 140;
+
+    // Clear the lines, then put this component to the right of the previous one.
+    const cleared = clearRoadmapLines(
+      component.map((id) => byId.get(id)!),
+      edges.filter((edge) => edge.sourceInstanceId in centered && edge.targetInstanceId in centered),
+      centered,
+      lineShape
+    );
+    const left = Math.min(...component.map((id) => cleared[id].x));
+    for (const id of component) positions[id] = { x: componentX + cleared[id].x - left, y: cleared[id].y };
+    componentX = Math.max(...component.map((id) => positions[id].x + byId.get(id)!.width)) + 140;
   }
   return positions;
 }
