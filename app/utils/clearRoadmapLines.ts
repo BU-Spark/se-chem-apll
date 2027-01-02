@@ -14,52 +14,54 @@ export type Positions = Record<string, Point>;
 export type LineShape = 'straight' | 'curved';
 
 export const NODE_GAP = 70;
-const LINE_MARGIN = 8; // px kept free between a line and a node
-const LINE_SAMPLES = 60;
+const LINE_MARGIN = 4; // px kept free between the middle of a line and a node
 // How a node looks for a clear spot: in quarter-node steps, up to three node widths per node on the map.
 const STEPS_PER_NODE = 4;
 const SEARCH_WIDTH = 3;
 
-/** Points along the line between two nodes, as the map draws it. */
-function linePoints(source: LayoutNode, from: Point, target: LayoutNode, to: Point, shape: LineShape): Point[] {
-  const isStraight = shape === 'straight';
-  const start = { x: from.x + source.width / 2, y: from.y + (isStraight ? source.height / 2 : source.height) };
-  const end = { x: to.x + target.width / 2, y: to.y + (isStraight ? target.height / 2 : 0) };
-  return Array.from({ length: LINE_SAMPLES + 1 }, (_, i) => {
-    const t = i / LINE_SAMPLES;
-    // The curve is React Flow's default one: it leaves and arrives vertically.
-    const alongX = isStraight ? t : t * t * (3 - 2 * t);
-    const alongY = isStraight ? t : 1.5 * t * (1 - t) + t * t * t;
-    return { x: start.x + (end.x - start.x) * alongX, y: start.y + (end.y - start.y) * alongY };
-  });
+/** Where a line is, left to right, at height y. */
+function lineXAt(y: number, start: Point, end: Point, shape: LineShape) {
+  const down = (y - start.y) / (end.y - start.y);
+  if (shape === 'straight') return start.x + (end.x - start.x) * down;
+  // React Flow's default curve, which leaves and arrives vertically. Its height is t³ - 1.5t² + 1.5t,
+  // solved here for t; its sideways position is then 3t² - 2t³.
+  const t = 0.5 + Math.sinh(Math.asinh(4 * down - 2) / 3);
+  return start.x + (end.x - start.x) * t * t * (3 - 2 * t);
 }
 
 /**
  * Moves nodes sideways, within their own step, so lines don't run through nodes they don't connect.
- * Very large, tangled maps can still have a few that do.
+ * Each move must leave fewer problems, so very large, tangled maps can get stuck with a few left.
  */
 export function clearRoadmapLines(
   nodes: LayoutNode[],
   edges: LessonEdgeEntry[],
-  start: Positions,
+  initial: Positions,
   shape: LineShape
 ): Positions {
-  const positions: Positions = Object.fromEntries(Object.entries(start).map(([id, spot]) => [id, { ...spot }]));
+  const positions: Positions = Object.fromEntries(Object.entries(initial).map(([id, spot]) => [id, { ...spot }]));
   const byId = new Map(nodes.map((node) => [node.id, node]));
+
+  // The point on a node where its lines start or end: its center if straight, its bottom or top if curved.
+  const anchor = (id: string, curvedSide: 'top' | 'bottom'): Point => {
+    const { width, height } = byId.get(id)!;
+    const { x, y } = positions[id];
+    if (shape === 'straight') return { x: x + width / 2, y: y + height / 2 };
+    return { x: x + width / 2, y: curvedSide === 'bottom' ? y + height : y };
+  };
 
   const isOnLine = (node: LayoutNode, { sourceInstanceId, targetInstanceId }: LessonEdgeEntry) => {
     if (node.id === sourceInstanceId || node.id === targetInstanceId) return false;
+    const start = anchor(sourceInstanceId, 'bottom');
+    const end = anchor(targetInstanceId, 'top');
     const box = positions[node.id];
-    const from = positions[sourceInstanceId];
-    const to = positions[targetInstanceId];
-    if (box.y < from.y || box.y > to.y) return false; // the line doesn't reach this step
-    return linePoints(byId.get(sourceInstanceId)!, from, byId.get(targetInstanceId)!, to, shape).some(
-      ({ x, y }) =>
-        x > box.x - LINE_MARGIN &&
-        x < box.x + node.width + LINE_MARGIN &&
-        y > box.y - LINE_MARGIN &&
-        y < box.y + node.height + LINE_MARGIN
-    );
+    const top = Math.max(box.y - LINE_MARGIN, start.y);
+    const bottom = Math.min(box.y + node.height + LINE_MARGIN, end.y);
+    if (top >= bottom) return false; // the line doesn't reach this node's height
+
+    // A line only ever goes one way sideways, so where it passes the node's top and bottom is enough.
+    const xs = [lineXAt(top, start, end, shape), lineXAt(bottom, start, end, shape)];
+    return Math.max(...xs) > box.x - LINE_MARGIN && Math.min(...xs) < box.x + node.width + LINE_MARGIN;
   };
 
   // Problems this node is part of: lines running through it, and nodes its own lines run through.
