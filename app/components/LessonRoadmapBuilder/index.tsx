@@ -241,7 +241,8 @@ function LessonRoadmapBuilderInner({ availableNodes, lessonNodes, edges, onEdges
             height: rendered?.measured?.height ?? 100,
           };
         }),
-        edges
+        edges,
+        'curved'
       );
       positionsRef.current = positions;
       setNodes((current) => current.map((node) => ({ ...node, position: positions[node.id] ?? node.position })));
