@@ -110,4 +110,34 @@ describe('PATCH /api/instructor/lessons/[lessonId]', () => {
     expect(await response.json()).toEqual({ error: 'Draft nodes cannot be added to a lesson.' });
     expect(mockLessonUpdate).not.toHaveBeenCalled();
   });
+
+  it('updates the existing lesson node when only the attempt limit changes', async () => {
+    const entry = { nodeId: 'node', sortOrder: 0, passingPercent: 80, quizQuestionCount: 1, isRequired: false };
+    mockLessonFindFirst.mockResolvedValue({
+      id: 'lesson-1',
+      title: 'Lesson',
+      slug: 'lesson',
+      summary: 'Summary',
+      isDraft: false,
+      lessonNodes: [{ ...entry, id: 'original' }],
+    });
+    mockNodeFindMany.mockResolvedValue([{ id: 'node', isDraft: false, nodeType: 'QUIZ_ONLY' }]);
+    const response = await PATCH(
+      patchRequest({ lessonNodes: [{ ...entry, allowedAttempts: 4 }], edges: [] }) as never,
+      context
+    );
+    expect(response.status).toBe(200);
+    expect(mockLessonUpdate.mock.calls[0][0].data.lessonNodes).toEqual({
+      update: [{ where: { id: 'original' }, data: { ...entry, allowedAttempts: 4 } }],
+    });
+  });
+
+  it.each([0, -1, 1.5, '2', 2147483648])('rejects invalid attempt limit %p', async (allowedAttempts) => {
+    const response = await PATCH(
+      patchRequest({ isDraft: true, lessonNodes: [{ nodeId: 'node', sortOrder: 0, allowedAttempts }] }) as never,
+      context
+    );
+    expect(response.status).toBe(422);
+    expect(mockLessonUpdate).not.toHaveBeenCalled();
+  });
 });

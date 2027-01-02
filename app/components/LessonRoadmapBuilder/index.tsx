@@ -31,6 +31,7 @@ import NodeSearchPopup from './NodeSearchPopup';
 import { generateClientId } from '@/lib/generateClientId';
 import { wouldCreateCycle } from '@/app/utils/dagValidation';
 import { layoutRoadmap } from '@/app/utils/roadmapLayout';
+import { quizAttemptsAllowed } from '@/lib/nodeOutcomes';
 import styles from './LessonRoadmapBuilder.module.css';
 import type { NodeSelectPayload } from './NodeSearchPopup';
 import NodeEditPopup from './NodeEditPopup';
@@ -47,6 +48,7 @@ interface RoadmapNodeData {
   nodeType?: LessonNodeEntry['nodeType'];
   label: string;
   passingPercent: string;
+  allowedAttempts: number;
   quizQuestionCount: string;
   isRequired: boolean;
   quizBankCount: number;
@@ -73,7 +75,11 @@ function RoadmapNode({ id, data }: NodeProps & { data: RoadmapNodeData }) {
       <span className={styles.graphNodeLabel}>{data.label}</span>
       <div className={styles.graphNodeMeta}>
         {data.passingPercent !== '' && <span className={styles.graphNodeChip}>{data.passingPercent}%</span>}
-        {data.quizBankCount > 0 && <span className={styles.graphNodeChip}>{data.quizQuestionCount} Q</span>}
+        {data.quizBankCount > 0 && (
+          <span className={styles.graphNodeChip}>
+            {data.quizQuestionCount} Q · {data.allowedAttempts} attempt{data.allowedAttempts === 1 ? '' : 's'}
+          </span>
+        )}
         {data.nodeType === 'QUIZ_ONLY' ? (
           <span className={styles.graphNodeFoundational}>Quiz Only</span>
         ) : (
@@ -151,6 +157,7 @@ function toXYNodes(nodes: LessonNodeEntry[]): XYNode[] {
       label: n.title,
       nodeType: n.nodeType,
       passingPercent: n.passingPercent,
+      allowedAttempts: quizAttemptsAllowed(n.isRequired, n.allowedAttempts),
       quizQuestionCount: n.quizQuestionCount,
       isRequired: n.isRequired,
       quizBankCount: n.quizBankCount,
@@ -234,7 +241,8 @@ function LessonRoadmapBuilderInner({ availableNodes, lessonNodes, edges, onEdges
             height: rendered?.measured?.height ?? 100,
           };
         }),
-        edges
+        edges,
+        'curved'
       );
       positionsRef.current = positions;
       setNodes((current) => current.map((node) => ({ ...node, position: positions[node.id] ?? node.position })));
@@ -276,6 +284,7 @@ function LessonRoadmapBuilderInner({ availableNodes, lessonNodes, edges, onEdges
             nodeType: n.nodeType,
             onDelete: deleteLessonNode,
             passingPercent: n.passingPercent,
+            allowedAttempts: quizAttemptsAllowed(n.isRequired, n.allowedAttempts),
             quizQuestionCount: n.quizQuestionCount,
             isRequired: n.isRequired,
             quizBankCount: n.quizBankCount,
@@ -336,7 +345,7 @@ function LessonRoadmapBuilderInner({ availableNodes, lessonNodes, edges, onEdges
   );
 
   const handleSelect = useCallback(
-    ({ node, passingPercent, quizQuestionCount, isRequired }: NodeSelectPayload) => {
+    ({ node, passingPercent, quizQuestionCount, allowedAttempts, isRequired }: NodeSelectPayload) => {
       const instanceId = generateClientId('lesson-node');
       const i = lessonNodes.length;
       const fallback = { x: 220 * (i % 4), y: 130 * Math.floor(i / 4) };
@@ -349,6 +358,7 @@ function LessonRoadmapBuilderInner({ availableNodes, lessonNodes, edges, onEdges
           nodeType: node.nodeType,
           title: node.title,
           passingPercent,
+          allowedAttempts,
           quizQuestionCount,
           isRequired,
           quizBankCount: node.quizBankCount,
@@ -444,13 +454,16 @@ function LessonRoadmapBuilderInner({ availableNodes, lessonNodes, edges, onEdges
             quizBankCount={editingNode.quizBankCount}
             quizSelectableCount={editingNode.quizSelectableCount}
             initialPassingPercent={editingNode.passingPercent}
+            initialAllowedAttempts={editingNode.allowedAttempts}
             initialQuizQuestionCount={editingNode.quizQuestionCount}
             initialIsRequired={editingNode.isRequired}
             onClose={() => setEditingInstanceId(null)}
-            onSave={({ passingPercent, quizQuestionCount, isRequired }) => {
+            onSave={({ passingPercent, quizQuestionCount, allowedAttempts, isRequired }) => {
               onLessonNodesChange(
                 lessonNodes.map((n) =>
-                  n.instanceId === editingNode.instanceId ? { ...n, passingPercent, quizQuestionCount, isRequired } : n
+                  n.instanceId === editingNode.instanceId
+                    ? { ...n, passingPercent, quizQuestionCount, allowedAttempts, isRequired }
+                    : n
                 )
               );
               setEditingInstanceId(null);

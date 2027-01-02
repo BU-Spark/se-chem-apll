@@ -16,6 +16,7 @@ export interface LessonNodeEntry {
   nodeId: string;
   title: string;
   passingPercent: string;
+  allowedAttempts?: number | null;
   quizQuestionCount: string;
   isRequired: boolean;
   nodeType?: import('@prisma/client').NodeType;

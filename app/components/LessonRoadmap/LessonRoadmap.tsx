@@ -23,7 +23,8 @@ export default function LessonRoadmap({
       edgeId: `${edge.sourceId}-${edge.targetId}`,
       sourceInstanceId: edge.sourceId,
       targetInstanceId: edge.targetId,
-    }))
+    })),
+    'straight'
   );
   const position = (id: string) => ({ left: topDown[id].y, top: topDown[id].x });
   const center = (id: string) => ({ x: position(id).left + NODE_SIZE / 2, y: position(id).top + NODE_SIZE / 2 });

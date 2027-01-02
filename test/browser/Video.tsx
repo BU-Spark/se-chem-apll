@@ -12,6 +12,7 @@ export default function Video({ onReady, onEnded }: { onReady?: (c: VideoControl
       duration: () => 100,
       ended: () => time.current >= 100,
       setSpeed() {},
+      setVolume() {},
       play() {},
       pause() {},
       seekTo(t: number) {

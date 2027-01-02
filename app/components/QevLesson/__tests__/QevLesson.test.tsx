@@ -20,6 +20,7 @@ const player: VideoControls = {
   seekTo: jest.fn(),
   setCaptions: jest.fn(),
   setSpeed: jest.fn(),
+  setVolume: jest.fn(),
 };
 jest.mock('@/app/components/QevVideo/QevVideo', () => ({
   __esModule: true,
@@ -363,6 +364,30 @@ describe('QevLesson', () => {
     expect(mockPush).toHaveBeenCalledWith('/node');
   });
 
+  describe('segments', () => {
+    it('counts pauses at the same time once, and ones at or past the end not at all', async () => {
+      mockApi({ id: 'attempt-1', questions: ['a', 'b', 'end', 'typo'].map((id) => question(id, id)) });
+      renderLesson([asked('a', 20), asked('b', 20), asked('end', null), asked('typo', 500)]);
+      await screen.findByText(WAITING);
+      await advanceTo(5);
+      expect(screen.getByText('1/2 Segments')).toBeInTheDocument();
+      await advanceTo(100);
+      expect(screen.getByText('2/2 Segments')).toBeInTheDocument();
+    });
+
+    it('starts from the segment the student left in', async () => {
+      mockApi();
+      renderLesson([note('n1', 10, 'One'), note('n2', 50, 'Two')], '/quiz', 30);
+      expect(screen.getByText('2/3 Segments')).toBeInTheDocument();
+    });
+
+    it('counts questions when the video never pauses partway', async () => {
+      mockApi({ id: 'attempt-1', questions: [question('e1', 'E1'), question('e2', 'E2')] });
+      renderLesson([asked('e1', null), asked('e2', null)]);
+      expect(await screen.findByText('1/2 Questions')).toBeInTheDocument();
+    });
+  });
+
   describe('notes', () => {
     it('pauses at a note, shows it, and resumes on Continue without checking or counting it', async () => {
       const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
@@ -373,17 +398,19 @@ describe('QevLesson', () => {
       );
       renderLesson([note('n', 10, 'Watch the **flame** color.'), asked('q', 30)]);
       await screen.findByText(WAITING);
-      expect(screen.getByText('1/1 Questions')).toBeInTheDocument();
+      // Two pauses split the video into three segments.
+      expect(screen.getByText('1/3 Segments')).toBeInTheDocument();
 
       await advanceTo(10);
       expect(player.pause).toHaveBeenCalled();
       expect(
         within(screen.getByRole('region', { name: 'Note' })).getByText('flame', { selector: 'strong' })
       ).toBeInTheDocument();
-      expect(screen.getByText('1/1 Questions')).toBeInTheDocument();
+      expect(screen.getByText('1/3 Segments')).toBeInTheDocument();
 
       await user.click(screen.getByRole('button', { name: 'Continue' }));
       expect(player.play).toHaveBeenCalled();
+      expect(screen.getByText('2/3 Segments')).toBeInTheDocument();
       expect(screen.queryByRole('region', { name: 'Note' })).not.toBeInTheDocument();
 
       // Only the question is checked and saved.

@@ -34,6 +34,7 @@ export default async function StudentNodeQuizPage({ params, searchParams }: Page
 
   return (
     <NodeQuiz
+      quizAttempts={view.quizAttempts}
       courseLessonId={lessonId}
       lessonNodeId={nodeId}
       nodeTitle={view.node.title}
