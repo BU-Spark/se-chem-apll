@@ -60,6 +60,25 @@ const blockedLines = (boxes: Boxes, lines: Line[], shape: Shape) =>
       .map(([id]) => `${id} on ${line.join('-')}`);
   });
 
+// Pairs of lines that swap sides between the heights they share.
+const crossings = (boxes: Boxes, lines: Line[], shape: Shape) => {
+  const xAt = (points: { x: number; y: number }[], y: number) =>
+    points.reduce((a, b) => (Math.abs(b.y - y) < Math.abs(a.y - y) ? b : a)).x;
+  return lines.flatMap((a, index) =>
+    lines
+      .slice(index + 1)
+      .filter((b) => !b.some((id) => a.includes(id)))
+      .filter((b) => {
+        const [pointsA, pointsB] = [drawnPoints(boxes, a, shape), drawnPoints(boxes, b, shape)];
+        const top = Math.max(pointsA[0].y, pointsB[0].y);
+        const bottom = Math.min(pointsA.at(-1)!.y, pointsB.at(-1)!.y);
+        const gapAt = (y: number) => xAt(pointsA, y) - xAt(pointsB, y);
+        return top < bottom && gapAt(top) * gapAt(bottom) < 0;
+      })
+      .map((b) => `${a.join('-')} and ${b.join('-')}`)
+  );
+};
+
 const overlaps = (boxes: Boxes) =>
   Object.entries(boxes).flatMap(([id, a], index, all) =>
     all
@@ -109,6 +128,27 @@ describe('layoutRoadmap', () => {
         ['a', 'd'],
       ];
       expect(blockedLines(layout(['a', 'b', 'c', 'd'], lines, shape), lines, shape)).toEqual([]);
+    });
+
+    it('clears a line without making other lines cross', () => {
+      const lines: Line[] = [
+        ['start', 'a1'],
+        ['a1', 'a2'],
+        ['a2', 'a3'],
+        ['a3', 'a4'],
+        ['a4', 'end'],
+        ['start', 'b1'],
+        ['b1', 'b2'],
+        ['b2', 'b3'],
+        ['b3', 'b4'],
+        ['b4', 'end'],
+        ['b2', 'c3'],
+        ['c3', 'end'],
+      ];
+      const ids = ['start', 'a1', 'b1', 'a2', 'b2', 'a3', 'b3', 'c3', 'a4', 'b4', 'end'];
+      const boxes = layout(ids, lines, shape);
+      expect(blockedLines(boxes, lines, shape)).toEqual([]);
+      expect(crossings(boxes, lines, shape)).toEqual([]);
     });
 
     it('handles nodes of different sizes without overlapping them', () => {

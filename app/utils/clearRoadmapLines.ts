@@ -12,15 +12,26 @@ export interface LayoutNode {
 export type Positions = Record<string, Point>;
 // How the map draws its lines: straight between the nodes' centers, or curved from bottom to top.
 export type LineShape = 'straight' | 'curved';
+interface Line {
+  start: Point;
+  end: Point;
+}
+interface Move {
+  id: string;
+  x: number;
+  cleared: number; // problems it solves
+  cost: number; // distance in steps, plus CROSSING_COST for every crossing it adds
+}
 
 export const NODE_GAP = 70;
 const LINE_MARGIN = 4; // px kept free between the middle of a line and a node
-// How a node looks for a clear spot: in quarter-node steps, up to three node widths per node on the map.
+// How a node looks for a clear spot: in quarter-node steps, up to 30 node widths away.
 const STEPS_PER_NODE = 4;
-const SEARCH_WIDTH = 3;
+const MAX_STEPS = 30 * STEPS_PER_NODE;
+const CROSSING_COST = STEPS_PER_NODE; // avoiding a crossing is worth moving one node width
 
 /** Where a line is, left to right, at height y. */
-function lineXAt(y: number, start: Point, end: Point, shape: LineShape) {
+function lineXAt(y: number, { start, end }: Line, shape: LineShape) {
   const down = (y - start.y) / (end.y - start.y);
   if (shape === 'straight') return start.x + (end.x - start.x) * down;
   // React Flow's default curve, which leaves and arrives vertically. Its height is t³ - 1.5t² + 1.5t,
@@ -29,8 +40,11 @@ function lineXAt(y: number, start: Point, end: Point, shape: LineShape) {
   return start.x + (end.x - start.x) * t * t * (3 - 2 * t);
 }
 
+const isBetter = (a: Move, b: Move) => a.cleared > b.cleared || (a.cleared === b.cleared && a.cost < b.cost);
+
 /**
  * Moves nodes sideways, within their own step, so lines don't run through nodes they don't connect.
+ * Of the moves that help, it prefers short ones that don't make lines cross.
  * Each move must leave fewer problems, so very large, tangled maps can get stuck with a few left.
  */
 export function clearRoadmapLines(
@@ -42,34 +56,61 @@ export function clearRoadmapLines(
   const positions: Positions = Object.fromEntries(Object.entries(initial).map(([id, spot]) => [id, { ...spot }]));
   const byId = new Map(nodes.map((node) => [node.id, node]));
 
-  // The point on a node where its lines start or end: its center if straight, its bottom or top if curved.
-  const anchor = (id: string, curvedSide: 'top' | 'bottom'): Point => {
-    const { width, height } = byId.get(id)!;
-    const { x, y } = positions[id];
-    if (shape === 'straight') return { x: x + width / 2, y: y + height / 2 };
-    return { x: x + width / 2, y: curvedSide === 'bottom' ? y + height : y };
+  // Straight lines join the nodes' centers; curved ones go from the bottom of one to the top of the other.
+  const lineOf = ({ sourceInstanceId, targetInstanceId }: LessonEdgeEntry): Line => {
+    const source = byId.get(sourceInstanceId)!;
+    const target = byId.get(targetInstanceId)!;
+    const from = positions[sourceInstanceId];
+    const to = positions[targetInstanceId];
+    const isStraight = shape === 'straight';
+    return {
+      start: { x: from.x + source.width / 2, y: from.y + (isStraight ? source.height / 2 : source.height) },
+      end: { x: to.x + target.width / 2, y: to.y + (isStraight ? target.height / 2 : 0) },
+    };
   };
 
-  const isOnLine = (node: LayoutNode, { sourceInstanceId, targetInstanceId }: LessonEdgeEntry) => {
-    if (node.id === sourceInstanceId || node.id === targetInstanceId) return false;
-    const start = anchor(sourceInstanceId, 'bottom');
-    const end = anchor(targetInstanceId, 'top');
+  const isOwnLine = (node: LayoutNode, edge: LessonEdgeEntry) =>
+    edge.sourceInstanceId === node.id || edge.targetInstanceId === node.id;
+
+  const isOnLine = (node: LayoutNode, edge: LessonEdgeEntry) => {
+    if (isOwnLine(node, edge)) return false;
     const box = positions[node.id];
-    const top = Math.max(box.y - LINE_MARGIN, start.y);
-    const bottom = Math.min(box.y + node.height + LINE_MARGIN, end.y);
-    if (top >= bottom) return false; // the line doesn't reach this node's height
+    const isBetweenEnds = box.y >= positions[edge.sourceInstanceId].y && box.y <= positions[edge.targetInstanceId].y;
+    if (!isBetweenEnds) return false;
+
+    const line = lineOf(edge);
+    const top = Math.max(box.y - LINE_MARGIN, line.start.y);
+    const bottom = Math.min(box.y + node.height + LINE_MARGIN, line.end.y);
+    if (top >= bottom) return false;
 
     // A line only ever goes one way sideways, so where it passes the node's top and bottom is enough.
-    const xs = [lineXAt(top, start, end, shape), lineXAt(bottom, start, end, shape)];
+    const xs = [lineXAt(top, line, shape), lineXAt(bottom, line, shape)];
     return Math.max(...xs) > box.x - LINE_MARGIN && Math.min(...xs) < box.x + node.width + LINE_MARGIN;
+  };
+
+  // Two lines cross if they swap sides between the heights they share.
+  const doCross = (a: LessonEdgeEntry, b: LessonEdgeEntry) => {
+    if (a.sourceInstanceId === b.sourceInstanceId || a.targetInstanceId === b.targetInstanceId) return false;
+    const lineA = lineOf(a);
+    const lineB = lineOf(b);
+    const top = Math.max(lineA.start.y, lineB.start.y);
+    const bottom = Math.min(lineA.end.y, lineB.end.y);
+    if (top >= bottom) return false;
+    const gapAt = (y: number) => lineXAt(y, lineA, shape) - lineXAt(y, lineB, shape);
+    return gapAt(top) * gapAt(bottom) < 0;
   };
 
   // Problems this node is part of: lines running through it, and nodes its own lines run through.
   const countProblems = (node: LayoutNode) =>
     edges.reduce((count, edge) => {
-      const isOwnLine = edge.sourceInstanceId === node.id || edge.targetInstanceId === node.id;
-      return count + (isOwnLine ? nodes : [node]).filter((other) => isOnLine(other, edge)).length;
+      const inTheWay = (isOwnLine(node, edge) ? nodes : [node]).filter((other) => isOnLine(other, edge));
+      return count + inTheWay.length;
     }, 0);
+
+  const countCrossings = (node: LayoutNode) =>
+    edges
+      .filter((edge) => isOwnLine(node, edge))
+      .reduce((count, own) => count + edges.filter((edge) => doCross(own, edge)).length, 0);
 
   const overlapsNeighbor = (node: LayoutNode, x: number) =>
     nodes.some(
@@ -80,29 +121,35 @@ export function clearRoadmapLines(
         x + node.width + NODE_GAP > positions[other.id].x
     );
 
-  // Moves the node to the nearest free spot with the fewest problems; false if no spot is better.
-  const moveToClearSpot = (node: LayoutNode) => {
-    const current = { x: positions[node.id].x, problems: countProblems(node) };
+  const findBestMove = (node: LayoutNode): Move | null => {
+    const spot = positions[node.id];
+    const startX = spot.x;
+    const problems = countProblems(node);
+    if (problems === 0) return null;
+    const crossings = countCrossings(node);
     const stepSize = (node.width + NODE_GAP) / STEPS_PER_NODE;
-    const maxSteps = STEPS_PER_NODE * SEARCH_WIDTH * nodes.length;
-    let best = current;
-    for (let step = 1; step <= maxSteps && best.problems > 0; step++) {
-      for (const x of [current.x + step * stepSize, current.x - step * stepSize]) {
+    let best: Move | null = null;
+    for (let step = 1; step <= MAX_STEPS; step++) {
+      // Stop once even removing every crossing wouldn't make up for the distance.
+      if (best?.cleared === problems && step - crossings * CROSSING_COST >= best.cost) break;
+      for (const x of [startX + step * stepSize, startX - step * stepSize]) {
         if (overlapsNeighbor(node, x)) continue;
-        positions[node.id].x = x;
-        const problems = countProblems(node);
-        if (problems < best.problems) best = { x, problems };
+        spot.x = x;
+        const cleared: number = problems - countProblems(node);
+        if (cleared < (best?.cleared ?? 1)) continue;
+        const move: Move = { id: node.id, x, cleared, cost: step + (countCrossings(node) - crossings) * CROSSING_COST };
+        if (!best || isBetter(move, best)) best = move;
       }
     }
-    positions[node.id].x = best.x;
-    return best !== current;
+    spot.x = startX;
+    return best;
   };
 
-  // First move a node that's in the way; if none can move, a node at the end of a blocked line.
-  // Every move leaves fewer problems, so this always ends.
-  const isInTheWay = (node: LayoutNode) => edges.some((edge) => isOnLine(node, edge));
-  let moved = true;
-  while (moved) moved = nodes.filter(isInTheWay).some(moveToClearSpot) || nodes.some(moveToClearSpot);
-
-  return positions;
+  // Make the best move on the whole map until none helps. Every move leaves fewer problems, so this always ends.
+  while (true) {
+    const moves = nodes.map(findBestMove).filter((move) => move !== null);
+    if (moves.length === 0) return positions;
+    const best = moves.reduce((a, b) => (isBetter(b, a) ? b : a));
+    positions[best.id].x = best.x;
+  }
 }
